@@ -100,6 +100,17 @@ function renderMap() {
   $("#mapVisited").textContent = state.map.visitedNodeIds.map((id) => nodeNames[id] || id).join(" ← ");
 }
 
+function renderMarket() {
+  const sectors = Object.entries(state.market.sectors).map(([id, sector]) => {
+    const range = sector.revealedDemandRange
+      ? " · بازه برآوردشده: " + sector.revealedDemandRange[0] + " تا " + sector.revealedDemandRange[1]
+      : " · هنوز بررسی نشده";
+    return '<div class="list-row"><div><strong>' + esc(sectorNames[id] || id) +
+      '</strong><small>شاخص تقاضای فعلی: ' + sector.demand + range + '</small></div></div>';
+  }).join("");
+  $("#marketInfo").innerHTML = sectors;
+}
+
 function renderCounterparty() {
   const actorId = state.map.currentNodeId === "supplier-lane" ? "supplierNorth" :
     state.map.currentNodeId === "customer-square" ? "customerLocal" : null;
@@ -199,6 +210,7 @@ function render() {
     ? "برای این دور " + p.actionPoints + " امتیاز اقدام باقی مانده است."
     : "امتیاز اقدام تمام شده؛ دور را به پایان برسانید.";
   renderMap();
+  renderMarket();
   renderCounterparty();
   renderProjects();
   renderContracts();
