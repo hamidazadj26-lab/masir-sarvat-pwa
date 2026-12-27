@@ -34,13 +34,12 @@ export function createInitialGameState({ seed, roleId = "starter", cashMinor = 5
         supplierNorth: { id: "supplierNorth", name: "تأمین‌کننده شمال", hiddenRisk: 35, knownRisk: null, verified: false },
         customerLocal: { id: "customerLocal", name: "مشتری محلی", hiddenRisk: 55, knownRisk: null, verified: false }
       },
-      sectors: {
-        general: { demand: 50, hiddenDemand: 50 },
-        supply: { demand: 50, hiddenDemand: 50 },
-        demand: { demand: 50, hiddenDemand: 50 },
-        operations: { demand: 50, hiddenDemand: 50 },
-        trade: { demand: 50, hiddenDemand: 50 }
-      },
+      sectors: Object.fromEntries(
+        ["general", "supply", "demand", "operations", "trade"].map((id, index) => [
+          id,
+          { demand: 50, hiddenDemand: randomInt(normalizedSeed, index, 35, 65) }
+        ])
+      ),
       activeEvents: [], eventQueue: []
     },
     map: { nodes: nodeMap, currentNodeId: "local-market", visitedNodeIds: ["local-market"], unlockedNodeIds: ["local-market"] },
@@ -134,13 +133,15 @@ export function reduceGame(previousState, action) {
     case "END_TURN": {
       state.campaign.turn += 1;
       state.player.actionPoints = state.player.maxActionPoints;
-      const streamCounter = state.rng.streams.events;
-      const marketShift = randomInt(state.campaign.seed, streamCounter, -5, 5);
-      state.rng.streams.events += 1;
-      for (const sector of Object.values(state.market.sectors)) {
-        sector.demand = Math.max(0, Math.min(100, sector.demand + marketShift));
+      const shifts = {};
+      for (const [sectorId, sector] of Object.entries(state.market.sectors)) {
+        const streamCounter = state.rng.streams.events;
+        const shift = randomInt(state.campaign.seed, streamCounter, -5, 5);
+        state.rng.streams.events += 1;
+        sector.demand = Math.max(0, Math.min(100, sector.demand + shift));
+        shifts[sectorId] = shift;
       }
-      events.push({ type: "turn-ended", marketShift });
+      events.push({ type: "turn-ended", marketShifts: shifts });
       break;
     }
     default:
