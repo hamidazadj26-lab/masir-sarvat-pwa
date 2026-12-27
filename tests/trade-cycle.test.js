@@ -102,6 +102,7 @@ test("receivables cannot be collected before their contractual due turn", () => 
     unitPriceMinor: 2000, quantity: 1, paymentTermsTurns: 2
   });
   state = act(state, "SELL_INVENTORY", { contractId: "sale", cashReceivedMinor: 0 });
+  state = act(state, "END_TURN");
   assert.throws(() => reduceGame(state, { type: "COLLECT_RECEIVABLES" }), /no receivables are due/);
 });
 
