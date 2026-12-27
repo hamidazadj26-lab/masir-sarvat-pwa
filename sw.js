@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "masir-sarvat-v4-pwa";
-const CACHE = `${CACHE_PREFIX}:1`;
+const CACHE = `${CACHE_PREFIX}:2`;
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 
 self.addEventListener("install", event => {
@@ -24,6 +24,24 @@ self.addEventListener("fetch", event => {
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
+
+    // Keep navigations fresh after deployment; use the cached shell only offline.
+    if (event.request.mode === "navigate" || url.pathname.endsWith("/index.html")) {
+      try {
+        const response = await fetch(new Request(event.request, { cache: "no-store" }));
+        if (response.ok) {
+          await cache.put(event.request, response.clone());
+          await cache.put("./index.html", response.clone());
+        }
+        return response;
+      } catch (error) {
+        return (await cache.match(event.request)) ||
+          (await cache.match("./index.html")) ||
+          (await cache.match("./")) ||
+          Response.error();
+      }
+    }
+
     const cached = await cache.match(event.request);
     if (cached) return cached;
 
@@ -32,9 +50,6 @@ self.addEventListener("fetch", event => {
       if (response.ok) await cache.put(event.request, response.clone());
       return response;
     } catch (error) {
-      if (event.request.mode === "navigate") {
-        return (await cache.match("./index.html")) || Response.error();
-      }
       return Response.error();
     }
   })());
