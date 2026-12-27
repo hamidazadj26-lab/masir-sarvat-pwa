@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151515">
+<meta name="description" content="نسخه آزمایشی موتور جدید بازی مسیر ثروت">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./src/app.css">
+<title>مسیر ثروت — نسخه آزمایشی موتور جدید</title>
+</head>
+<body>
+<main class="shell">
+<header class="top">
+  <div><h1>مسیر ثروت</h1><div class="muted">نسخه آزمایشی موتور جدید · فصل پایه‌گذاری</div></div>
+  <div class="actions"><span class="tag">دور <b id="turn">۱</b></span><span class="tag">امتیاز اقدام <b id="actionPoints">۲ / ۲</b></span></div>
+</header>
+<div id="notice" class="notice" role="status" hidden></div>
+<div id="legacyWarning" class="warning" hidden></div>
+<section class="grid" aria-label="وضعیت مالی">
+  <div class="metric"><span>وجه نقد</span><strong id="cash">۰</strong></div>
+  <div class="metric"><span>موجودی کالا</span><strong id="inventory">۰</strong></div>
+  <div class="metric"><span>مطالبات</span><strong id="receivables">۰</strong></div>
+  <div class="metric"><span>بدهی عملیاتی</span><strong id="payables">۰</strong></div>
+  <div class="metric"><span>اصل و بهره وام</span><strong id="debt">۰</strong></div>
+  <div class="metric"><span>ارزش مالکانه مدل</span><strong id="equity">۰</strong></div>
+</section>
+<section class="panel">
+  <div class="panel-head"><h2>موقعیت در نقشه بازار</h2><span class="tag" id="campaignStatus">در جریان</span></div>
+  <p>موقعیت فعلی: <strong id="currentPlace">بازار محلی</strong></p>
+  <div class="map-links" id="mapLinks"></div>
+  <p class="subnote">مسیر پیموده‌شده: <span id="mapVisited"></span></p>
+  <div class="panel-head" style="margin-top:12px"><strong id="actionHint"></strong><button id="endTurn">پایان دور و تسویه ماهانه</button></div>
+</section>
+<section class="panel" id="counterpartyPanel" hidden>
+  <div class="panel-head"><h2>طرف معامله</h2><strong id="counterpartyName"></strong></div>
+  <p id="counterpartyRisk" class="muted"></p>
+  <button id="verifyActor">بررسی طرف معامله</button>
+  <p class="subnote">بررسی فقط اطلاعات ریسک را آشکار می‌کند؛ احتمال نکول یا تأخیر را تغییر نمی‌دهد.</p>
+</section>
+<section class="panel">
+  <div class="panel-head"><h2>فرصت‌های کسب‌وکار</h2><span class="tag">هزینه و درآمد بر حسب واحد خرد بازی</span></div>
+  <div class="two-col" id="projectCatalog"></div>
+  <h3 style="margin-top:16px">پروژه‌های شما</h3>
+  <div id="ownedProjects"></div>
+</section>
+<section class="panel">
+  <div class="panel-head"><h2>چرخه تجارت</h2><span class="tag">خرید در راسته تأمین‌کنندگان · فروش در میدان مشتریان</span></div>
+  <div class="two-col">
+    <form id="purchaseForm" class="mini-card">
+      <h3>مذاکره خرید موجودی</h3>
+      <div class="form-grid">
+        <div class="field"><label>قیمت واحد</label><input name="unitPrice" type="number" min="1" value="10000" required></div>
+        <div class="field"><label>تعداد</label><input name="quantity" type="number" min="1" value="10" required></div>
+        <div class="field"><label>مهلت پرداخت (دور)</label><select name="terms"><option value="0">نقدی</option><option value="1">۱ دور</option><option value="2">۲ دور</option><option value="3">۳ دور</option></select></div>
+      </div>
+      <div class="form-actions"><button type="submit">ثبت مذاکره خرید · ۱ امتیاز</button></div>
+      <p class="subnote">ابتدا به راسته تأمین‌کنندگان بروید. اجرای قرارداد از فهرست قراردادها انجام می‌شود.</p>
+    </form>
+    <form id="saleForm" class="mini-card">
+      <h3>مذاکره فروش موجودی</h3>
+      <div class="form-grid">
+        <div class="field"><label>قیمت فروش واحد</label><input name="unitPrice" type="number" min="1" value="15000" required></div>
+        <div class="field"><label>تعداد</label><input name="quantity" type="number" min="1" value="10" required></div>
+        <div class="field"><label>مهلت وصول (دور)</label><select name="terms"><option value="0">همین دور</option><option value="1" selected>۱ دور</option><option value="2">۲ دور</option><option value="3">۳ دور</option></select></div>
+      </div>
+      <div class="field" style="margin-top:8px"><label>مبلغ دریافتی نقدی هنگام فروش</label><input id="cashReceived" type="number" min="0" value="50000"></div>
+      <div class="form-actions"><button type="submit">ثبت مذاکره فروش · ۱ امتیاز</button></div>
+      <p class="subnote">ابتدا به میدان مشتریان بروید. مبلغ باقی‌مانده به‌صورت طلب ثبت می‌شود.</p>
+    </form>
+  </div>
+  <h3 style="margin-top:14px">قراردادهای آماده اجرا</h3><div id="contractList"></div>
+</section>
+<section class="panel">
+  <div class="panel-head"><h2>وصول مطالبات و ریسک اعتباری</h2><button id="collectDue">وصول مطالبات سررسیدشده · ۱ امتیاز</button></div>
+  <p id="receivableSummary" class="muted"></p><div id="badDebtList"></div>
+</section>
+<section class="panel">
+  <div class="panel-head"><h2>تعهدات تأمین‌کننده</h2><button id="paySupplier">پرداخت بدهی‌های سررسیدشده · ۱ امتیاز</button></div>
+  <p id="payableSummary" class="muted"></p><div id="payableList"></div>
+</section>
+<section class="panel">
+  <div class="panel-head"><h2>تأمین مالی و بدهی</h2><span class="tag">بهره به‌صورت درصد هر دور</span></div>
+  <div class="two-col">
+    <form id="loanForm" class="mini-card">
+      <h3>دریافت وام</h3><div class="form-grid">
+        <div class="field"><label>مبلغ</label><input name="amount" type="number" min="1" value="50000" required></div>
+        <div class="field"><label>نرخ بهره (واحد پایه)</label><input name="rate" type="number" min="0" max="5000" value="100" required></div>
+      </div><div class="form-actions"><button type="submit">دریافت وام · ۱ امتیاز</button></div>
+    </form>
+    <form id="debtForm" class="mini-card">
+      <h3>بازپرداخت وام</h3><div class="form-grid">
+        <div class="field"><label>بازپرداخت اصل</label><input name="principal" type="number" min="0" value="0"></div>
+        <div class="field"><label>پرداخت بهره انباشته</label><input name="interest" type="number" min="0" value="0"></div>
+      </div><div class="form-actions"><button type="submit">ثبت پرداخت · ۱ امتیاز</button></div>
+    </form>
+  </div>
+</section>
+<section class="panel">
+  <div class="panel-head"><h2>رویدادهای اخیر</h2><button id="inspectMarket" class="muted-button">بررسی تقاضای بازار · ۱ امتیاز</button></div>
+  <div class="field" style="max-width:260px;margin-bottom:10px"><label for="sector">بخش بازار</label><select id="sector"><option value="general">عمومی</option><option value="supply">تأمین</option><option value="demand">تقاضا</option><option value="operations">عملیات</option><option value="trade">تجارت</option></select></div>
+  <ul id="eventLog" class="log"><li>هنوز رویدادی ثبت نشده است.</li></ul>
+</section>
+<section class="panel">
+  <div class="panel-head"><h2>ذخیره و پشتیبان</h2><span id="saveState" class="muted">ذخیره خودکار فعال</span></div>
+  <div class="actions"><button id="exportSave" class="muted-button">خروجی پشتیبان JSON</button><label class="tag" for="importSave" style="cursor:pointer">ورود ذخیره JSON</label><input id="importSave" type="file" accept="application/json,.json" hidden><button id="startNew" class="danger">شروع کمپین تازه</button></div>
+  <p class="subnote">ذخیره این نسخه جدا از ذخیره‌های قدیمی است. داده‌های V2 و V4 به‌صورت خودکار تبدیل یا حذف نمی‌شوند.</p>
+</section>
+<footer class="footer"><span>نسخه آزمایشی موتور جدید · ارقام فرضی و آموزشی</span><a href="./index.html" style="color:var(--gold)">بازگشت به نسخه قبلی</a></footer>
+</main>
+<script type="module" src="./src/app.js"></script>
+</body></html>
