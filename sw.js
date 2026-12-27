@@ -1,6 +1,6 @@
 const CACHE_PREFIX = "masir-sarvat-v4-pwa";
-const CACHE = `${CACHE_PREFIX}:2`;
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
+const CACHE = `${CACHE_PREFIX}:3`;
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./game-v1.html", "./src/app.js", "./src/app.css", "./src/game-engine.js", "./src/trade-cycle.js", "./src/economy.js", "./src/rng.js", "./src/save-data.js"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)));
