@@ -22,3 +22,11 @@ test("Monte Carlo reports uncertainty intervals and distribution quantiles", () 
     assert.ok(row.netWorthProxyMinor.median <= row.netWorthProxyMinor.p90);
   }
 });
+
+test("higher customer risk increases simulated defaults and supplier-credit stress exposes failure", () => {
+  const report = runMonteCarlo({ runs: 100, baseSeed: 4000 });
+  const row = id => report.results.find(item => item.strategy === id);
+  assert.ok(row("trade_low_risk").meanDefaults < row("trade_base_risk").meanDefaults);
+  assert.ok(row("trade_base_risk").meanDefaults < row("trade_high_risk").meanDefaults);
+  assert.ok(row("supplier_credit_stress").failureRate > 0);
+});
