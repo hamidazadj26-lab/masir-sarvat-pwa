@@ -125,3 +125,105 @@ test("supplier credit creates a payable that can only be settled when due", () =
   assert.equal(paid.state.player.operatingPayablesMinor, 0);
   assert.equal(paid.state.player.payableItems[0].status, "paid");
 });
+
+
+function createDueReceivable(seed) {
+  let state = createInitialGameState({ seed, cashMinor: 500000 });
+  state.market.actors.customerLocal.hiddenRisk = 100;
+  state = act(state, "MOVE_TO_NODE", { nodeId: "supplier-lane" });
+  state = act(state, "NEGOTIATE_CONTRACT", {
+    contractId: "risk-buy", kind: "purchase", actorId: "supplierNorth",
+    unitPriceMinor: 10000, quantity: 10
+  });
+  state = act(state, "END_TURN");
+  state = act(state, "BUY_INVENTORY", { contractId: "risk-buy" });
+  state = act(state, "END_TURN");
+  state = act(state, "MOVE_TO_NODE", { nodeId: "local-market" });
+  state = act(state, "MOVE_TO_NODE", { nodeId: "customer-square" });
+  state = act(state, "END_TURN");
+  state = act(state, "NEGOTIATE_CONTRACT", {
+    contractId: "risk-sale", kind: "sale", actorId: "customerLocal",
+    unitPriceMinor: 15000, quantity: 10, paymentTermsTurns: 1
+  });
+  state = act(state, "SELL_INVENTORY", { contractId: "risk-sale", cashReceivedMinor: 0 });
+  return act(state, "END_TURN");
+}
+
+test("seeded customer risk can cause a delayed collection without losing the receivable", () => {
+  const state = createDueReceivable(6);
+  const result = reduceGame(state, { type: "COLLECT_RECEIVABLES" });
+  const outcome = result.events[0].outcomes[0];
+  assert.equal(outcome.outcome, "delayed");
+  assert.equal(result.state.player.receivablesMinor, 150000);
+  assert.equal(result.state.player.receivableItems[0].status, "open");
+  assert.equal(result.state.player.receivableItems[0].dueTurn, state.campaign.turn + 1);
+});
+
+test("seeded customer default moves receivable into bad debt and recovery can reclaim part", () => {
+  const state = createDueReceivable(7);
+  const collected = reduceGame(state, { type: "COLLECT_RECEIVABLES" });
+  assert.equal(collected.events[0].outcomes[0].outcome, "defaulted");
+  assert.equal(collected.state.player.receivablesMinor, 0);
+  assert.equal(collected.state.player.badDebtMinor, 150000);
+  assert.equal(collected.state.player.equityMinor, 350000);
+  const recovered = reduceGame(collected.state, {
+    type: "RECOVER_BAD_DEBT", payload: { receivableId: "receivable-risk-sale" }
+  });
+  assert.equal(recovered.events[0].type, "bad-debt-recovered");
+  assert.equal(recovered.events[0].amountMinor, 75000);
+  assert.equal(recovered.state.player.badDebtMinor, 75000);
+  assert.equal(recovered.state.player.cashMinor, 425000);
+  assert.equal(recovered.state.player.receivableItems[0].amountMinor, 75000);
+});
+
+test("low-risk deterministic collection can settle a due receivable normally", () => {
+  const state = createDueReceivable(1);
+  const result = reduceGame(state, { type: "COLLECT_RECEIVABLES" });
+  assert.equal(result.events[0].outcomes[0].outcome, "collected");
+  assert.equal(result.state.player.receivablesMinor, 0);
+  assert.equal(result.state.player.cashMinor, 650000);
+});
+
+test("overdue supplier debt can be restructured with a disclosed fee", () => {
+  let state = createInitialGameState({ seed: 801, cashMinor: 20000 });
+  state = act(state, "MOVE_TO_NODE", { nodeId: "supplier-lane" });
+  state = act(state, "NEGOTIATE_CONTRACT", {
+    contractId: "distress-buy", kind: "purchase", actorId: "supplierNorth",
+    unitPriceMinor: 20000, quantity: 2, paymentTermsTurns: 1
+  });
+  state = act(state, "END_TURN");
+  state = act(state, "BUY_INVENTORY", { contractId: "distress-buy" });
+  state = act(state, "END_TURN");
+  state = act(state, "END_TURN");
+  assert.equal(state.player.distress.status, "warning");
+  assert.equal(state.player.distress.arrearsTurns, 1);
+  const result = reduceGame(state, {
+    type: "RESTRUCTURE_PAYABLE",
+    payload: { payableId: "payable-distress-buy", extraTurns: 2 }
+  });
+  assert.equal(result.events[0].feeMinor, 2000);
+  assert.equal(result.state.player.payableItems[0].amountMinor, 42000);
+  assert.equal(result.state.player.payableItems[0].dueTurn, state.campaign.turn + 2);
+  assert.equal(result.state.player.operatingPayablesMinor, 42000);
+  assert.equal(result.state.player.distress.status, "stable");
+});
+
+test("three consecutive turns of unaffordable supplier arrears end the campaign", () => {
+  let state = createInitialGameState({ seed: 802, cashMinor: 20000 });
+  state = act(state, "MOVE_TO_NODE", { nodeId: "supplier-lane" });
+  state = act(state, "NEGOTIATE_CONTRACT", {
+    contractId: "failure-buy", kind: "purchase", actorId: "supplierNorth",
+    unitPriceMinor: 20000, quantity: 2, paymentTermsTurns: 1
+  });
+  state = act(state, "END_TURN");
+  state = act(state, "BUY_INVENTORY", { contractId: "failure-buy" });
+  state = act(state, "END_TURN");
+  state = act(state, "END_TURN");
+  state = act(state, "END_TURN");
+  assert.equal(state.player.distress.arrearsTurns, 2);
+  state = act(state, "END_TURN");
+  assert.equal(state.player.distress.arrearsTurns, 3);
+  assert.equal(state.campaign.status, "failed");
+  assert.equal(state.campaign.failureReason, "supplier-arrears");
+  assert.throws(() => reduceGame(state, { type: "END_TURN" }), /campaign is not active/);
+});
