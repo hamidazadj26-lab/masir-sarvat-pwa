@@ -104,3 +104,23 @@ test("receivables cannot be collected before their contractual due turn", () => 
   state = act(state, "SELL_INVENTORY", { contractId: "sale", cashReceivedMinor: 0 });
   assert.throws(() => reduceGame(state, { type: "COLLECT_RECEIVABLES" }), /no receivables are due/);
 });
+
+test("supplier credit creates a payable that can only be settled when due", () => {
+  let state = createInitialGameState({ seed: 705, cashMinor: 50000 });
+  state = act(state, "MOVE_TO_NODE", { nodeId: "supplier-lane" });
+  state = act(state, "NEGOTIATE_CONTRACT", {
+    contractId: "credit-buy", kind: "purchase", actorId: "supplierNorth",
+    unitPriceMinor: 20000, quantity: 2, paymentTermsTurns: 1
+  });
+  state = act(state, "END_TURN");
+  state = act(state, "BUY_INVENTORY", { contractId: "credit-buy" });
+  assert.equal(state.player.cashMinor, 50000);
+  assert.equal(state.player.inventoryMinor, 40000);
+  assert.equal(state.player.operatingPayablesMinor, 40000);
+  assert.throws(() => reduceGame(state, { type: "PAY_SUPPLIER" }), /no supplier payables are due/);
+  state = act(state, "END_TURN");
+  const paid = reduceGame(state, { type: "PAY_SUPPLIER" });
+  assert.equal(paid.state.player.cashMinor, 10000);
+  assert.equal(paid.state.player.operatingPayablesMinor, 0);
+  assert.equal(paid.state.player.payableItems[0].status, "paid");
+});
