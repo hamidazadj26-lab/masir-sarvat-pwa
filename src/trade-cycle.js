@@ -1,8 +1,10 @@
 import { assertMinor, multiplyRatio, payDebt } from "./economy.js";
+import { randomInt } from "./rng.js";
 
 const CONTRACT_ACTIONS = new Set([
   "NEGOTIATE_CONTRACT", "BUY_INVENTORY", "SELL_INVENTORY",
-  "COLLECT_RECEIVABLES", "PAY_SUPPLIER", "TAKE_LOAN", "PAY_DEBT"
+  "COLLECT_RECEIVABLES", "RECOVER_BAD_DEBT", "PAY_SUPPLIER",
+  "RESTRUCTURE_PAYABLE", "TAKE_LOAN", "PAY_DEBT"
 ]);
 
 function positiveInteger(value, label) {
@@ -27,6 +29,16 @@ function available(state) {
 function recordJournal(state, entry) {
   state.history.journal.push({ turn: state.campaign.turn, ...entry });
 }
+function nextDealRoll(state) {
+  const counter = state.rng.streams.deals;
+  const roll = randomInt(state.campaign.seed, counter, 0, 99);
+  state.rng.streams.deals += 1;
+  return roll;
+}
+function ensureRisk(value) {
+  if (!Number.isSafeInteger(value) || value < 0 || value > 100) throw new RangeError("counterparty risk must be between 0 and 100");
+  return value;
+}
 
 export function applyTradeAction(state, action) {
   if (!CONTRACT_ACTIONS.has(action.type)) return null;
@@ -36,8 +48,10 @@ export function applyTradeAction(state, action) {
   player.contracts ??= [];
   player.receivableItems ??= [];
   player.payableItems ??= [];
+  player.badDebtMinor ??= 0;
   player.loans ??= [];
   player.interestPayableMinor ??= 0;
+  player.distress ??= { status: "stable", arrearsTurns: 0 };
 
   switch (action.type) {
     case "NEGOTIATE_CONTRACT": {
@@ -47,7 +61,8 @@ export function applyTradeAction(state, action) {
       const expectedNode = kind === "purchase" ? "supplier-lane" : kind === "sale" ? "customer-square" : null;
       if (!expectedActor || p.actorId !== expectedActor) throw new Error("contract kind and counterparty do not match");
       requireNode(state, expectedNode);
-      if (!state.market.actors[expectedActor]) throw new Error("unknown counterparty");
+      const actor = state.market.actors[expectedActor];
+      if (!actor) throw new Error("unknown counterparty");
       const unitPriceMinor = positiveInteger(p.unitPriceMinor, "unitPriceMinor");
       const quantity = positiveInteger(p.quantity, "quantity");
       const paymentTermsTurns = p.paymentTermsTurns ?? 0;
@@ -62,10 +77,11 @@ export function applyTradeAction(state, action) {
       const contract = {
         id, kind, actorId: expectedActor, unitPriceMinor, quantity,
         totalMinor, paymentTermsTurns, createdTurn: state.campaign.turn,
+        riskScoreAtNegotiation: actor.verified ? ensureRisk(actor.knownRisk) : null,
         status: "negotiated"
       };
       player.contracts.push(contract);
-      events.push({ type: "contract-negotiated", contractId: id, kind, totalMinor, paymentTermsTurns });
+      events.push({ type: "contract-negotiated", contractId: id, kind, totalMinor, paymentTermsTurns, verifiedRisk: contract.riskScoreAtNegotiation });
       break;
     }
     case "BUY_INVENTORY": {
@@ -78,7 +94,7 @@ export function applyTradeAction(state, action) {
         const dueTurn = state.campaign.turn + contract.paymentTermsTurns;
         if (!Number.isSafeInteger(player.operatingPayablesMinor + contract.totalMinor)) throw new RangeError("supplier payable exceeds safe integer range");
         player.operatingPayablesMinor += contract.totalMinor;
-        player.payableItems.push({ id: "payable-" + contract.id, contractId: contract.id, amountMinor: contract.totalMinor, dueTurn, status: "open" });
+        player.payableItems.push({ id: "payable-" + contract.id, contractId: contract.id, amountMinor: contract.totalMinor, dueTurn, status: "open", restructureCount: 0 });
       }
       if (!Number.isSafeInteger(player.inventoryMinor + contract.totalMinor)) throw new RangeError("inventory value exceeds safe integer range");
       player.inventoryMinor += contract.totalMinor;
@@ -124,13 +140,19 @@ export function applyTradeAction(state, action) {
       const receivableMinor = saleMinor - cashReceivedMinor;
       const dueTurn = state.campaign.turn + contract.paymentTermsTurns;
       if (!Number.isSafeInteger(dueTurn)) throw new RangeError("receivable due turn overflow");
+      if (!Number.isSafeInteger(player.cashMinor + cashReceivedMinor) ||
+          !Number.isSafeInteger(player.receivablesMinor + receivableMinor) ||
+          !Number.isSafeInteger((player.equityMinor ?? 0) + saleMinor - costMinor)) {
+        throw new RangeError("sale exceeds safe integer range");
+      }
       player.inventoryMinor -= costMinor;
       player.cashMinor += cashReceivedMinor;
       player.receivablesMinor += receivableMinor;
       player.equityMinor = (player.equityMinor ?? 0) + saleMinor - costMinor;
       if (receivableMinor) player.receivableItems.push({
         id: "receivable-" + contract.id, contractId: contract.id,
-        amountMinor: receivableMinor, dueTurn, status: "open"
+        actorId: contract.actorId, amountMinor: receivableMinor, dueTurn,
+        status: "open", delayCount: 0, recoveryAttempts: 0
       });
       contract.status = "fulfilled";
       contract.fulfilledTurn = state.campaign.turn;
@@ -154,15 +176,83 @@ export function applyTradeAction(state, action) {
       spendAP(state);
       const due = player.receivableItems.filter(item => item.status === "open" && item.dueTurn <= state.campaign.turn);
       if (!due.length) throw new Error("no receivables are due for collection");
-      const amountMinor = due.reduce((sum, item) => sum + item.amountMinor, 0);
-      if (!Number.isSafeInteger(amountMinor)) throw new RangeError("receivable total exceeds safe integer range");
-      player.receivableItems = player.receivableItems.map(item =>
-        due.some(d => d.id === item.id) ? { ...item, status: "collected", collectedTurn: state.campaign.turn } : item
-      );
-      player.receivablesMinor -= amountMinor;
-      player.cashMinor += amountMinor;
-      recordJournal(state, { type: "receivable-collected", debit: "cash", credit: "receivables", amountMinor });
-      events.push({ type: "receivables-collected", amountMinor, count: due.length });
+      let collectedMinor = 0;
+      let defaultedMinor = 0;
+      const outcomes = [];
+      for (const item of due) {
+        const contract = player.contracts.find(c => c.id === item.contractId);
+        const actor = state.market.actors[item.actorId ?? contract?.actorId];
+        if (!actor) throw new Error("receivable has no valid counterparty");
+        const risk = ensureRisk(actor.hiddenRisk);
+        const defaultChance = Math.floor(risk * 0.15);
+        const delayChance = Math.min(55, 10 + Math.floor(risk * 0.35));
+        const roll = nextDealRoll(state);
+        if (roll < defaultChance) {
+          item.status = "defaulted";
+          item.defaultedTurn = state.campaign.turn;
+          player.receivablesMinor -= item.amountMinor;
+          player.badDebtMinor += item.amountMinor;
+          player.equityMinor -= item.amountMinor;
+          defaultedMinor += item.amountMinor;
+          recordJournal(state, { type: "receivable-defaulted", debit: "bad-debt-expense", credit: "receivables", amountMinor: item.amountMinor });
+          outcomes.push({ receivableId: item.id, outcome: "defaulted", amountMinor: item.amountMinor, risk, roll });
+        } else if (roll < defaultChance + delayChance) {
+          item.dueTurn += 1;
+          item.delayCount = (item.delayCount ?? 0) + 1;
+          outcomes.push({ receivableId: item.id, outcome: "delayed", nextDueTurn: item.dueTurn, risk, roll });
+        } else {
+          item.status = "collected";
+          item.collectedTurn = state.campaign.turn;
+          collectedMinor += item.amountMinor;
+          outcomes.push({ receivableId: item.id, outcome: "collected", amountMinor: item.amountMinor, risk, roll });
+        }
+      }
+      if (!Number.isSafeInteger(collectedMinor) || !Number.isSafeInteger(defaultedMinor) ||
+          !Number.isSafeInteger(player.cashMinor + collectedMinor) || !Number.isSafeInteger(player.badDebtMinor)) {
+        throw new RangeError("receivable settlement exceeds safe integer range");
+      }
+      player.receivablesMinor -= collectedMinor;
+      player.cashMinor += collectedMinor;
+      if (collectedMinor) recordJournal(state, { type: "receivable-collected", debit: "cash", credit: "receivables", amountMinor: collectedMinor });
+      events.push({ type: "receivables-assessed", collectedMinor, defaultedMinor, outcomes });
+      break;
+    }
+    case "RECOVER_BAD_DEBT": {
+      spendAP(state);
+      const item = player.receivableItems.find(entry => entry.id === p.receivableId && entry.status === "defaulted");
+      if (!item) throw new Error("defaulted receivable not found");
+      const actor = state.market.actors[item.actorId];
+      if (!actor) throw new Error("defaulted receivable has no valid counterparty");
+      const risk = ensureRisk(actor.hiddenRisk);
+      const recoveryChance = Math.max(20, Math.min(70, 30 + Math.floor((100 - risk) * 0.4)));
+      const roll = nextDealRoll(state);
+      item.recoveryAttempts = (item.recoveryAttempts ?? 0) + 1;
+      if (roll < recoveryChance) {
+        const recoveredMinor = Math.max(1, Math.floor(item.amountMinor / 2));
+        const actualRecoveredMinor = Math.min(item.amountMinor, recoveredMinor);
+        if (!Number.isSafeInteger(player.cashMinor + actualRecoveredMinor) ||
+            !Number.isSafeInteger(player.equityMinor + actualRecoveredMinor)) {
+          throw new RangeError("debt recovery exceeds safe integer range");
+        }
+        item.amountMinor -= actualRecoveredMinor;
+        player.badDebtMinor -= actualRecoveredMinor;
+        player.cashMinor += actualRecoveredMinor;
+        player.equityMinor += actualRecoveredMinor;
+        if (item.amountMinor === 0) {
+          item.status = "recovered";
+          item.recoveredTurn = state.campaign.turn;
+        }
+        recordJournal(state, { type: "bad-debt-recovered", debit: "cash", credit: "bad-debt-recovery", amountMinor: actualRecoveredMinor });
+        events.push({ type: "bad-debt-recovered", receivableId: item.id, amountMinor: actualRecoveredMinor, remainingMinor: item.amountMinor, roll, recoveryChance });
+      } else {
+        if (item.recoveryAttempts >= 3) {
+          item.status = "written-off";
+          player.badDebtMinor -= item.amountMinor;
+          events.push({ type: "bad-debt-written-off", receivableId: item.id, amountMinor: item.amountMinor, attempts: item.recoveryAttempts, roll, recoveryChance });
+        } else {
+          events.push({ type: "bad-debt-recovery-failed", receivableId: item.id, attempts: item.recoveryAttempts, roll, recoveryChance });
+        }
+      }
       break;
     }
     case "PAY_SUPPLIER": {
@@ -176,21 +266,32 @@ export function applyTradeAction(state, action) {
       player.operatingPayablesMinor -= amountMinor;
       player.payableItems = player.payableItems.map(item => due.some(d => d.id === item.id) ? { ...item, status: "paid", paidTurn: state.campaign.turn } : item);
       recordJournal(state, { type: "supplier-payable-settled", debit: "accounts-payable", credit: "cash", amountMinor });
+      player.distress = { status: "stable", arrearsTurns: 0 };
       events.push({ type: "supplier-payables-paid", amountMinor, count: due.length });
       break;
     }
-    case "PAY_SUPPLIER": {
+    case "RESTRUCTURE_PAYABLE": {
       spendAP(state);
-      const due = player.payableItems.filter(item => item.status === "open" && item.dueTurn <= state.campaign.turn);
-      if (!due.length) throw new Error("no supplier payables are due");
-      const amountMinor = due.reduce((sum, item) => sum + item.amountMinor, 0);
-      if (!Number.isSafeInteger(amountMinor)) throw new RangeError("supplier payable total exceeds safe integer range");
-      if (available(state) < amountMinor) throw new Error("insufficient available cash to pay supplier");
-      player.cashMinor -= amountMinor;
-      player.operatingPayablesMinor -= amountMinor;
-      player.payableItems = player.payableItems.map(item => due.some(d => d.id === item.id) ? { ...item, status: "paid", paidTurn: state.campaign.turn } : item);
-      recordJournal(state, { type: "supplier-payable-settled", debit: "accounts-payable", credit: "cash", amountMinor });
-      events.push({ type: "supplier-payables-paid", amountMinor, count: due.length });
+      const item = player.payableItems.find(entry => entry.id === p.payableId && entry.status === "open" && entry.dueTurn <= state.campaign.turn);
+      if (!item) throw new Error("overdue supplier payable not found");
+      const extraTurns = p.extraTurns ?? 2;
+      if (!Number.isSafeInteger(extraTurns) || extraTurns < 1 || extraTurns > 3) throw new RangeError("restructure extension must be 1 to 3 turns");
+      const feeMinor = Math.max(1, multiplyRatio(item.amountMinor, 500, 10000));
+      const nextAmount = item.amountMinor + feeMinor;
+      const nextDue = state.campaign.turn + extraTurns;
+      if (![nextAmount, nextDue, player.operatingPayablesMinor + feeMinor].every(Number.isSafeInteger) ||
+          !Number.isSafeInteger(player.equityMinor - feeMinor)) {
+        throw new RangeError("payable restructuring exceeds safe integer range");
+      }
+      item.amountMinor = nextAmount;
+      item.dueTurn = nextDue;
+      item.restructureCount = (item.restructureCount ?? 0) + 1;
+      item.lastRestructuredTurn = state.campaign.turn;
+      player.operatingPayablesMinor += feeMinor;
+      player.equityMinor -= feeMinor;
+      player.distress = { status: "stable", arrearsTurns: 0 };
+      recordJournal(state, { type: "supplier-payable-restructured", debit: "financing-expense", credit: "accounts-payable", amountMinor: feeMinor });
+      events.push({ type: "supplier-payable-restructured", payableId: item.id, feeMinor, newAmountMinor: nextAmount, newDueTurn: nextDue });
       break;
     }
     case "TAKE_LOAN": {
@@ -244,9 +345,12 @@ export function accrueLoanInterest(state) {
   let accruedMinor = 0;
   for (const loan of player.loans ?? []) {
     if (loan.status !== "active" || loan.principalMinor <= 0 || loan.rateBps === 0) continue;
-    accruedMinor += multiplyRatio(loan.principalMinor, loan.rateBps, 10000);
+    const interest = multiplyRatio(loan.principalMinor, loan.rateBps, 10000);
+    accruedMinor += interest;
+    if (!Number.isSafeInteger(accruedMinor)) throw new RangeError("interest accrual exceeds safe integer range");
   }
   if (!Number.isSafeInteger(player.interestPayableMinor + accruedMinor)) throw new RangeError("interest balance exceeds safe integer range");
   player.interestPayableMinor += accruedMinor;
+  if (accruedMinor > 0) recordJournal(state, { type: "interest-accrued", debit: "interest-expense", credit: "interest-payable", amountMinor: accruedMinor });
   return accruedMinor;
 }

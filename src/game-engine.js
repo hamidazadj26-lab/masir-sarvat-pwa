@@ -56,7 +56,8 @@ export function createInitialGameState({ seed, roleId = "starter", cashMinor = 5
       actionPoints: 2, maxActionPoints: 2, debtPrincipalMinor: 0,
       receivablesMinor: 0, inventoryMinor: 0, fixedAssetsMinor: 0,
       operatingPayablesMinor: 0, projects: [], equityMinor: cashMinor,
-      contracts: [], receivableItems: [], inventoryLots: [], loans: [], interestPayableMinor: 0
+      contracts: [], receivableItems: [], inventoryLots: [], payableItems: [], loans: [], interestPayableMinor: 0,
+      badDebtMinor: 0, distress: { status: "stable", arrearsTurns: 0 }
     },
     market: {
       actors: {
@@ -128,6 +129,35 @@ function settleProjects(state, turn, events) {
       passiveMinor,
       ownerDependencyBps: project.ownerDependencyBps
     });
+  }
+}
+
+function assessSupplierDistress(state, turn, events) {
+  const player = state.player;
+  player.distress ??= { status: "stable", arrearsTurns: 0 };
+  const due = (player.payableItems ?? []).filter(item => item.status === "open" && item.dueTurn <= turn);
+  const dueMinor = due.reduce((sum, item) => sum + item.amountMinor, 0);
+  if (!Number.isSafeInteger(dueMinor)) throw new RangeError("due supplier payable total exceeds safe integer range");
+  const available = player.cashMinor - player.reservedCashMinor;
+  if (dueMinor > available) {
+    player.distress.arrearsTurns += 1;
+    player.distress.status = player.distress.arrearsTurns >= 2 ? "critical" : "warning";
+    events.push({
+      type: "supplier-arrears",
+      dueMinor,
+      availableCashMinor: available,
+      arrearsTurns: player.distress.arrearsTurns,
+      status: player.distress.status
+    });
+    if (player.distress.arrearsTurns >= 3) {
+      state.campaign.status = "failed";
+      state.campaign.failureReason = "supplier-arrears";
+      events.push({ type: "campaign-failed", reason: "supplier-arrears", dueMinor, availableCashMinor: available });
+    }
+  } else if (due.length === 0) {
+    player.distress = { status: "stable", arrearsTurns: 0 };
+  } else {
+    player.distress = { status: "warning", arrearsTurns: 0 };
   }
 }
 
@@ -254,6 +284,7 @@ export function reduceGame(previousState, action) {
       settleProjects(state, actionTurn, events);
       const interestAccruedMinor = accrueLoanInterest(state);
       if (interestAccruedMinor > 0) events.push({ type: "loan-interest-accrued", amountMinor: interestAccruedMinor });
+      assessSupplierDistress(state, actionTurn, events);
       state.campaign.turn += 1;
       state.player.actionPoints = state.player.maxActionPoints;
       const shifts = {};
