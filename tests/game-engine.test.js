@@ -83,3 +83,62 @@ test("campaign status blocks actions after terminal state", () => {
   terminal.campaign.status = "failed";
   assert.throws(() => reduceGame(terminal, { type: "END_TURN" }), /not active/);
 });
+
+test("project acquisition exchanges cash for a productive asset", () => {
+  const initial = createInitialGameState({ seed: 11, cashMinor: 200000 });
+  const result = reduceGame(initial, {
+    type: "ACQUIRE_PROJECT", payload: { projectId: "repairService" }
+  });
+  assert.equal(result.state.player.cashMinor, 110000);
+  assert.equal(result.state.player.fixedAssetsMinor, 90000);
+  assert.equal(result.state.player.projects.length, 1);
+  assert.equal(result.state.player.projects[0].ownerDependencyBps, 10000);
+  assert.throws(() => reduceGame(result.state, {
+    type: "ACQUIRE_PROJECT", payload: { projectId: "repairService" }
+  }), /already acquired/);
+});
+
+test("systemization requires operating history and reduces owner dependence", () => {
+  const initial = createInitialGameState({ seed: 12, cashMinor: 200000 });
+  const acquired = reduceGame(initial, {
+    type: "ACQUIRE_PROJECT", payload: { projectId: "repairService" }
+  }).state;
+  const projectId = acquired.player.projects[0].id;
+  assert.throws(() => reduceGame(acquired, {
+    type: "SYSTEMIZE_PROJECT", payload: { projectId }
+  }), /operate for one turn/);
+  const nextTurn = reduceGame(acquired, { type: "END_TURN" }).state;
+  const systemized = reduceGame(nextTurn, {
+    type: "SYSTEMIZE_PROJECT", payload: { projectId }
+  }).state;
+  assert.equal(systemized.player.projects[0].ownerDependencyBps, 4000);
+  assert.equal(systemized.player.projects[0].systemized, true);
+});
+
+test("monthly project settlement separates active and passive net flow", () => {
+  const initial = createInitialGameState({ seed: 13, cashMinor: 200000 });
+  const acquired = reduceGame(initial, {
+    type: "ACQUIRE_PROJECT", payload: { projectId: "repairService" }
+  }).state;
+  const projectId = acquired.player.projects[0].id;
+  const turn2 = reduceGame(acquired, { type: "END_TURN" }).state;
+  const systemized = reduceGame(turn2, {
+    type: "SYSTEMIZE_PROJECT", payload: { projectId }
+  }).state;
+  const settled = reduceGame(systemized, { type: "END_TURN" });
+  const event = settled.events.find((item) => item.type === "project-monthly-settlement");
+  assert.equal(event.netMinor, 19000);
+  assert.equal(event.activeMinor, 7600);
+  assert.equal(event.passiveMinor, 11400);
+  assert.equal(settled.state.player.cashMinor, 111000);
+});
+
+test("project acquisition rejects insufficient unreserved cash", () => {
+  const initial = createInitialGameState({ seed: 14, cashMinor: 100000 });
+  const reserved = reduceGame(initial, {
+    type: "RESERVE_CASH", payload: { amountMinor: 20000 }
+  }).state;
+  assert.throws(() => reduceGame(reserved, {
+    type: "ACQUIRE_PROJECT", payload: { projectId: "repairService" }
+  }), /insufficient available cash/);
+});
