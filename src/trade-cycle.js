@@ -34,7 +34,8 @@ export function applyTradeAction(state, action) {
   const events = [];
   const player = state.player;
   player.contracts ??= [];
-  player.receivableItems ??= [];\n  player.payableItems ??= [];
+  player.receivableItems ??= [];
+  player.payableItems ??= [];
   player.loans ??= [];
   player.interestPayableMinor ??= 0;
 
@@ -71,8 +72,15 @@ export function applyTradeAction(state, action) {
       spendAP(state);
       const contract = player.contracts.find(c => c.id === p.contractId && c.kind === "purchase" && c.status === "negotiated");
       if (!contract) throw new Error("negotiated purchase contract not found");
-      if (available(state) < contract.totalMinor) throw new Error("insufficient available cash for inventory purchase");
-      player.cashMinor -= contract.totalMinor;
+      if (contract.paymentTermsTurns === 0 && available(state) < contract.totalMinor) throw new Error("insufficient available cash for inventory purchase");
+      if (contract.paymentTermsTurns === 0) player.cashMinor -= contract.totalMinor;
+      else {
+        const dueTurn = state.campaign.turn + contract.paymentTermsTurns;
+        if (!Number.isSafeInteger(player.operatingPayablesMinor + contract.totalMinor)) throw new RangeError("supplier payable exceeds safe integer range");
+        player.operatingPayablesMinor += contract.totalMinor;
+        player.payableItems.push({ id: "payable-" + contract.id, contractId: contract.id, amountMinor: contract.totalMinor, dueTurn, status: "open" });
+      }
+      if (!Number.isSafeInteger(player.inventoryMinor + contract.totalMinor)) throw new RangeError("inventory value exceeds safe integer range");
       player.inventoryMinor += contract.totalMinor;
       player.inventoryLots ??= [];
       player.inventoryLots.push({
@@ -83,9 +91,9 @@ export function applyTradeAction(state, action) {
       contract.fulfilledTurn = state.campaign.turn;
       recordJournal(state, {
         type: "inventory-purchased", contractId: contract.id,
-        debit: "inventory", credit: "cash", amountMinor: contract.totalMinor
+        debit: "inventory", credit: contract.paymentTermsTurns === 0 ? "cash" : "accounts-payable", amountMinor: contract.totalMinor
       });
-      events.push({ type: "inventory-purchased", contractId: contract.id, quantity: contract.quantity, amountMinor: contract.totalMinor });
+      events.push({ type: "inventory-purchased", contractId: contract.id, quantity: contract.quantity, amountMinor: contract.totalMinor, paymentDueTurn: contract.paymentTermsTurns ? state.campaign.turn + contract.paymentTermsTurns : state.campaign.turn });
       break;
     }
     case "SELL_INVENTORY": {
@@ -157,7 +165,35 @@ export function applyTradeAction(state, action) {
       events.push({ type: "receivables-collected", amountMinor, count: due.length });
       break;
     }
-    case "PAY_SUPPLIER": {\n      spendAP(state);\n      const due = player.payableItems.filter(item => item.status === "open" && item.dueTurn <= state.campaign.turn);\n      if (!due.length) throw new Error("no supplier payables are due");\n      const amountMinor = due.reduce((sum, item) => sum + item.amountMinor, 0);\n      if (!Number.isSafeInteger(amountMinor)) throw new RangeError("supplier payable total exceeds safe integer range");\n      if (available(state) < amountMinor) throw new Error("insufficient available cash to pay supplier");\n      player.cashMinor -= amountMinor;\n      player.operatingPayablesMinor -= amountMinor;\n      player.payableItems = player.payableItems.map(item => due.some(d => d.id === item.id) ? { ...item, status: "paid", paidTurn: state.campaign.turn } : item);\n      recordJournal(state, { type: "supplier-payable-settled", debit: "accounts-payable", credit: "cash", amountMinor });\n      events.push({ type: "supplier-payables-paid", amountMinor, count: due.length });\n      break;\n    }\n    case "TAKE_LOAN": {
+    case "PAY_SUPPLIER": {
+      spendAP(state);
+      const due = player.payableItems.filter(item => item.status === "open" && item.dueTurn <= state.campaign.turn);
+      if (!due.length) throw new Error("no supplier payables are due");
+      const amountMinor = due.reduce((sum, item) => sum + item.amountMinor, 0);
+      if (!Number.isSafeInteger(amountMinor)) throw new RangeError("supplier payable total exceeds safe integer range");
+      if (available(state) < amountMinor) throw new Error("insufficient available cash to pay supplier");
+      player.cashMinor -= amountMinor;
+      player.operatingPayablesMinor -= amountMinor;
+      player.payableItems = player.payableItems.map(item => due.some(d => d.id === item.id) ? { ...item, status: "paid", paidTurn: state.campaign.turn } : item);
+      recordJournal(state, { type: "supplier-payable-settled", debit: "accounts-payable", credit: "cash", amountMinor });
+      events.push({ type: "supplier-payables-paid", amountMinor, count: due.length });
+      break;
+    }
+    case "PAY_SUPPLIER": {
+      spendAP(state);
+      const due = player.payableItems.filter(item => item.status === "open" && item.dueTurn <= state.campaign.turn);
+      if (!due.length) throw new Error("no supplier payables are due");
+      const amountMinor = due.reduce((sum, item) => sum + item.amountMinor, 0);
+      if (!Number.isSafeInteger(amountMinor)) throw new RangeError("supplier payable total exceeds safe integer range");
+      if (available(state) < amountMinor) throw new Error("insufficient available cash to pay supplier");
+      player.cashMinor -= amountMinor;
+      player.operatingPayablesMinor -= amountMinor;
+      player.payableItems = player.payableItems.map(item => due.some(d => d.id === item.id) ? { ...item, status: "paid", paidTurn: state.campaign.turn } : item);
+      recordJournal(state, { type: "supplier-payable-settled", debit: "accounts-payable", credit: "cash", amountMinor });
+      events.push({ type: "supplier-payables-paid", amountMinor, count: due.length });
+      break;
+    }
+    case "TAKE_LOAN": {
       spendAP(state);
       const amountMinor = positiveInteger(p.amountMinor, "amountMinor");
       const rateBps = p.rateBps ?? 100;
