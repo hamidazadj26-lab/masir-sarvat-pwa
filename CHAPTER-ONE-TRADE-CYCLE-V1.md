@@ -37,3 +37,6 @@
 
 ## آزمون‌ها
 آزمون‌های جدید، مسیر خرید → فروش اعتباری → وصول، وام و بهره، محدودیت مکان/وجه نقد و اعتبار فروشنده را پوشش می‌دهند. نتیجه CI پس از اجرای GitHub Actions باید پیش از ادعای قبولی ثبت شود.
+
+
+Implementation branch: `redesign/chapter-one-trade-loop-v1`. The implementation remains subject to CI and UI integration gates.
