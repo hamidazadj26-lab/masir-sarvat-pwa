@@ -1,5 +1,6 @@
 import { normalizeSeed, randomInt } from "./rng.js";
 import { multiplyRatio } from "./economy.js";
+import { applyTradeAction, accrueLoanInterest } from "./trade-cycle.js";
 
 export const ACTION_COSTS = Object.freeze({
   INSPECT_MARKET: 1,
@@ -54,7 +55,8 @@ export function createInitialGameState({ seed, roleId = "starter", cashMinor = 5
       roleId, cashMinor, reservedCashMinor: 0, reputation: 0,
       actionPoints: 2, maxActionPoints: 2, debtPrincipalMinor: 0,
       receivablesMinor: 0, inventoryMinor: 0, fixedAssetsMinor: 0,
-      operatingPayablesMinor: 0, projects: []
+      operatingPayablesMinor: 0, projects: [], equityMinor: cashMinor,
+      contracts: [], receivableItems: [], inventoryLots: [], loans: [], interestPayableMinor: 0
     },
     market: {
       actors: {
@@ -146,6 +148,11 @@ export function reduceGame(previousState, action) {
   const actionTurn = state.campaign.turn;
   const events = [];
   const payload = action.payload ?? {};
+  const tradeEvents = applyTradeAction(state, action);
+  if (tradeEvents) {
+    recordAction(state, action, tradeEvents, actionTurn);
+    return { state, events: tradeEvents };
+  }
 
   switch (action.type) {
     case "INSPECT_MARKET": {
@@ -245,6 +252,8 @@ export function reduceGame(previousState, action) {
     }
     case "END_TURN": {
       settleProjects(state, actionTurn, events);
+      const interestAccruedMinor = accrueLoanInterest(state);
+      if (interestAccruedMinor > 0) events.push({ type: "loan-interest-accrued", amountMinor: interestAccruedMinor });
       state.campaign.turn += 1;
       state.player.actionPoints = state.player.maxActionPoints;
       const shifts = {};
