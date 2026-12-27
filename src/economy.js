@@ -91,7 +91,7 @@ export function sellInventory(state, { costMinor, saleMinor, cashReceivedMinor }
   if (cashReceivedMinor > saleMinor) throw new RangeError("cash received cannot exceed sale value");
   const receivableMinor = saleMinor - cashReceivedMinor;
   const journal = [
-    createJournalEntry({ id: `${id}-cash`, turn, debit: "cash", credit: "sales-revenue", amountMinor: cashReceivedMinor || saleMinor, source: "inventory-sale" }),
+    ...(cashReceivedMinor ? [createJournalEntry({ id: `${id}-cash`, turn, debit: "cash", credit: "sales-revenue", amountMinor: cashReceivedMinor, source: "inventory-sale" })] : []),
     ...(receivableMinor ? [createJournalEntry({ id: `${id}-receivable`, turn, debit: "receivables", credit: "sales-revenue", amountMinor: receivableMinor, source: "inventory-sale" })] : []),
     createJournalEntry({ id: `${id}-cogs`, turn, debit: "cost-of-goods-sold", credit: "inventory", amountMinor: costMinor, source: "inventory-cost" })
   ];
