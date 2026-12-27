@@ -150,10 +150,11 @@ export function payDebt(state, { principalMinor, interestMinor }, turn, id = "de
 export function calculateBalanceSheet(state) {
   const assetKeys = ["cashMinor", "fixedAssetsMinor", "inventoryMinor", "receivablesMinor"];
   const liabilityKeys = ["debtPrincipalMinor", "otherLiabilitiesMinor"];
-  for (const key of [...assetKeys, ...liabilityKeys, "equityMinor"]) assertMinor(state[key] ?? 0, key);
+  for (const key of [...assetKeys, ...liabilityKeys]) assertMinor(state[key] ?? 0, key);
+  const equityMinor = state.equityMinor ?? 0;
+  if (!Number.isSafeInteger(equityMinor)) throw new TypeError("equityMinor must be a safe integer");
   const assetsMinor = assetKeys.reduce((sum, key) => sum + (state[key] ?? 0), 0);
   const liabilitiesMinor = liabilityKeys.reduce((sum, key) => sum + (state[key] ?? 0), 0);
-  const equityMinor = state.equityMinor ?? 0;
   if (![assetsMinor, liabilitiesMinor, assetsMinor + liabilitiesMinor].every(Number.isSafeInteger)) {
     throw new RangeError("balance sheet total exceeds safe integer range");
   }
