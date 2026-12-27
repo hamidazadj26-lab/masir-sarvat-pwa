@@ -1,11 +1,37 @@
 import { normalizeSeed, randomInt } from "./rng.js";
+import { multiplyRatio } from "./economy.js";
 
 export const ACTION_COSTS = Object.freeze({
   INSPECT_MARKET: 1,
   VERIFY_COUNTERPARTY: 1,
   MOVE_TO_NODE: 1,
+  ACQUIRE_PROJECT: 1,
+  SYSTEMIZE_PROJECT: 1,
   RESERVE_CASH: 0,
   END_TURN: 0
+});
+
+export const PROJECT_CATALOG = Object.freeze({
+  repairService: Object.freeze({
+    id: "repairService", title: "خدمات تعمیر و نگهداری", sectorId: "operations",
+    entryCostMinor: 90000, monthlyRevenueMinor: 28000, monthlyCostMinor: 9000,
+    systemizationCostMinor: 18000, description: "قرارداد خدمات دوره‌ای با مشتریان محلی."
+  }),
+  wholesaleTrade: Object.freeze({
+    id: "wholesaleTrade", title: "توزیع کالای پرتقاضا", sectorId: "trade",
+    entryCostMinor: 140000, monthlyRevenueMinor: 42000, monthlyCostMinor: 26000,
+    systemizationCostMinor: 22000, description: "خرید و توزیع با نیاز به سرمایه در گردش."
+  }),
+  smallWorkshop: Object.freeze({
+    id: "smallWorkshop", title: "کارگاه تولید کوچک", sectorId: "supply",
+    entryCostMinor: 180000, monthlyRevenueMinor: 56000, monthlyCostMinor: 33000,
+    systemizationCostMinor: 30000, description: "تولید محدود با ظرفیت و هزینه عملیاتی."
+  }),
+  digitalService: Object.freeze({
+    id: "digitalService", title: "خدمات تخصصی قراردادی", sectorId: "general",
+    entryCostMinor: 60000, monthlyRevenueMinor: 22000, monthlyCostMinor: 5000,
+    systemizationCostMinor: 14000, description: "خدمت تخصصی با امکان مستندسازی و واگذاری."
+  })
 });
 
 export const DEFAULT_NODES = Object.freeze({
@@ -27,7 +53,8 @@ export function createInitialGameState({ seed, roleId = "starter", cashMinor = 5
     player: {
       roleId, cashMinor, reservedCashMinor: 0, reputation: 0,
       actionPoints: 2, maxActionPoints: 2, debtPrincipalMinor: 0,
-      receivablesMinor: 0, inventoryMinor: 0, fixedAssetsMinor: 0
+      receivablesMinor: 0, inventoryMinor: 0, fixedAssetsMinor: 0,
+      operatingPayablesMinor: 0, projects: []
     },
     market: {
       actors: {
@@ -59,6 +86,47 @@ function assertActive(state) {
 function spendActionPoint(state, cost) {
   if (state.player.actionPoints < cost) throw new Error("not enough action points");
   state.player.actionPoints -= cost;
+}
+
+function availableCash(state) {
+  return state.player.cashMinor - state.player.reservedCashMinor;
+}
+
+function settleProjects(state, turn, events) {
+  for (const project of state.player.projects) {
+    if (project.status !== "active" || project.startTurn >= turn) continue;
+    const netMinor = project.monthlyRevenueMinor - project.monthlyCostMinor;
+    let cashDeltaMinor = netMinor;
+    if (netMinor < 0) {
+      const payableNow = Math.min(availableCash(state), -netMinor);
+      state.player.cashMinor -= payableNow;
+      const shortfall = -netMinor - payableNow;
+      state.player.operatingPayablesMinor += shortfall;
+      cashDeltaMinor = -payableNow;
+      events.push({
+        type: "project-operating-shortfall",
+        projectId: project.id,
+        payableCreatedMinor: shortfall
+      });
+    } else {
+      state.player.cashMinor += netMinor;
+    }
+    const activeMinor = netMinor > 0
+      ? multiplyRatio(netMinor, project.ownerDependencyBps, 10000)
+      : 0;
+    const passiveMinor = netMinor > 0 ? netMinor - activeMinor : 0;
+    project.turnsActive += 1;
+    project.lastSettledTurn = turn;
+    events.push({
+      type: "project-monthly-settlement",
+      projectId: project.id,
+      netMinor,
+      cashDeltaMinor,
+      activeMinor,
+      passiveMinor,
+      ownerDependencyBps: project.ownerDependencyBps
+    });
+  }
 }
 
 function recordAction(state, action, events, turn = state.campaign.turn) {
@@ -112,6 +180,51 @@ export function reduceGame(previousState, action) {
       events.push({ type: "node-visited", nodeId });
       break;
     }
+    case "ACQUIRE_PROJECT": {
+      const template = PROJECT_CATALOG[payload.projectId];
+      if (!template) throw new Error("unknown project opportunity");
+      if (state.player.projects.some((project) => project.templateId === template.id)) {
+        throw new Error("project already acquired");
+      }
+      spendActionPoint(state, ACTION_COSTS.ACQUIRE_PROJECT);
+      if (availableCash(state) < template.entryCostMinor) throw new Error("insufficient available cash");
+      state.player.cashMinor -= template.entryCostMinor;
+      state.player.fixedAssetsMinor += template.entryCostMinor;
+      state.player.projects.push({
+        id: "project-" + template.id + "-" + state.campaign.turn,
+        templateId: template.id,
+        title: template.title,
+        sectorId: template.sectorId,
+        status: "active",
+        startTurn: state.campaign.turn,
+        turnsActive: 0,
+        monthlyRevenueMinor: template.monthlyRevenueMinor,
+        monthlyCostMinor: template.monthlyCostMinor,
+        systemizationCostMinor: template.systemizationCostMinor,
+        ownerDependencyBps: 10000,
+        lastSettledTurn: null
+      });
+      events.push({ type: "project-acquired", projectId: template.id, entryCostMinor: template.entryCostMinor });
+      break;
+    }
+    case "SYSTEMIZE_PROJECT": {
+      const project = state.player.projects.find((item) => item.id === payload.projectId && item.status === "active");
+      if (!project) throw new Error("active project not found");
+      if (project.ownerDependencyBps <= 4000) throw new Error("project is already systemized");
+      if (state.campaign.turn <= project.startTurn) throw new Error("project must operate for one turn before systemization");
+      spendActionPoint(state, ACTION_COSTS.SYSTEMIZE_PROJECT);
+      if (availableCash(state) < project.systemizationCostMinor) throw new Error("insufficient available cash");
+      state.player.cashMinor -= project.systemizationCostMinor;
+      project.ownerDependencyBps = 4000;
+      project.systemized = true;
+      events.push({
+        type: "project-systemized",
+        projectId: project.id,
+        costMinor: project.systemizationCostMinor,
+        ownerDependencyBps: project.ownerDependencyBps
+      });
+      break;
+    }
     case "RESERVE_CASH": {
       const amountMinor = payload.amountMinor;
       if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0) throw new TypeError("reserve amount must be a positive safe integer");
@@ -131,6 +244,7 @@ export function reduceGame(previousState, action) {
       break;
     }
     case "END_TURN": {
+      settleProjects(state, actionTurn, events);
       state.campaign.turn += 1;
       state.player.actionPoints = state.player.maxActionPoints;
       const shifts = {};
