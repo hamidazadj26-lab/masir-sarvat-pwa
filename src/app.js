@@ -1,0 +1,354 @@
+import { createInitialGameState, reduceGame, PROJECT_CATALOG } from "./game-engine.js";
+import { encodeSave, decodeSave, detectLegacySave } from "./save-data.js";
+
+const SAVE_KEY = "masirSarvatEngineV1";
+const LEGACY_KEYS = ["masirSarvatV4", "masirSarvatV2"];
+const $ = (selector) => document.querySelector(selector);
+const money = (value) => new Intl.NumberFormat("fa-IR").format(value || 0);
+const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[char]));
+const nodeNames = {
+  "local-market": "بازار محلی",
+  "supplier-lane": "راسته تأمین‌کنندگان",
+  "customer-square": "میدان مشتریان",
+  workshop: "کارگاه و عملیات",
+  "trade-hub": "مرکز مبادلات"
+};
+const sectorNames = {
+  general: "عمومی", supply: "تأمین", demand: "تقاضا",
+  operations: "عملیات", trade: "تجارت"
+};
+let state;
+let noticeTimer;
+
+function showNotice(message, type) {
+  const box = $("#notice");
+  box.textContent = message;
+  box.className = "notice " + (type || "info");
+  box.hidden = false;
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => { box.hidden = true; }, 5000);
+}
+
+function save() {
+  try {
+    localStorage.setItem(SAVE_KEY, encodeSave(state));
+    $("#saveState").textContent = "ذخیره خودکار فعال";
+  } catch (error) {
+    $("#saveState").textContent = "ذخیره در این مرورگر ناموفق بود";
+    showNotice("ذخیره‌سازی انجام نشد: " + error.message, "error");
+  }
+}
+
+function dispatch(type, payload) {
+  try {
+    const result = reduceGame(state, { type, payload: payload || {} });
+    state = result.state;
+    save();
+    render(result.events);
+    return true;
+  } catch (error) {
+    showNotice(error.message || "این اقدام انجام نشد.", "error");
+    return false;
+  }
+}
+
+function fmtEvent(event) {
+  const labels = {
+    "node-visited": "جابجایی به " + (nodeNames[event.nodeId] || event.nodeId),
+    "market-inspected": "بررسی بازار انجام شد.",
+    "counterparty-verified": "ریسک طرف معامله آشکار شد: " + event.knownRisk + " از ۱۰۰",
+    "project-acquired": "فرصت کسب‌وکار خریداری شد.",
+    "project-systemized": "فرایند کسب‌وکار سیستم‌سازی شد.",
+    "project-monthly-settlement": "تسویه ماهانه یک پروژه: " + money(event.netMinor) + " واحد خرد",
+    "contract-negotiated": "پیش‌نویس قرارداد ثبت شد: " + money(event.totalMinor) + " واحد خرد",
+    "inventory-purchased": "موجودی خریداری شد: " + money(event.amountMinor) + " واحد خرد",
+    "inventory-sold": "فروش ثبت شد؛ سود ناخالص: " + money(event.grossProfitMinor) + " واحد خرد",
+    "receivables-assessed": "وصول مطالبات: " + money(event.collectedMinor) + "؛ نکول: " + money(event.defaultedMinor),
+    "bad-debt-recovered": "بخشی از طلب سوخت‌شده بازیابی شد: " + money(event.amountMinor),
+    "bad-debt-recovery-failed": "تلاش بازیابی بدهی ناموفق بود.",
+    "bad-debt-written-off": "مانده طلب پس از سه تلاش ناموفق بسته شد.",
+    "supplier-payables-paid": "بدهی سررسیدشده تأمین‌کننده پرداخت شد.",
+    "supplier-payable-restructured": "سررسید بدهی تمدید شد؛ کارمزد: " + money(event.feeMinor),
+    "loan-drawn": "وام دریافت شد: " + money(event.amountMinor),
+    "debt-paid": "بازپرداخت بدهی ثبت شد.",
+    "loan-interest-accrued": "بهره این دور انباشته شد: " + money(event.amountMinor),
+    "supplier-arrears": "هشدار معوقه تأمین‌کننده: " + event.status,
+    "campaign-failed": "کمپین به دلیل تداوم معوقه تأمین‌کننده شکست خورد.",
+    "turn-ended": "دور جدید آغاز شد."
+  };
+  return labels[event.type] || event.type;
+}
+
+function renderEvents(events) {
+  const recent = (events || []).map(fmtEvent);
+  const old = state.history.outcomes.slice(-7).reverse().map(fmtEvent);
+  const items = recent.length ? recent : old;
+  $("#eventLog").innerHTML = items.length
+    ? items.map((item) => "<li>" + esc(item) + "</li>").join("")
+    : "<li>هنوز رویدادی ثبت نشده است.</li>";
+}
+
+function renderMap() {
+  const current = state.map.nodes[state.map.currentNodeId];
+  $("#currentPlace").textContent = nodeNames[current.id] || current.title;
+  $("#mapLinks").innerHTML = current.links.map((id) =>
+    '<button class="map-link" data-move="' + esc(id) + '">' +
+    esc(nodeNames[id] || state.map.nodes[id].title) + "</button>"
+  ).join("");
+  $("#mapVisited").textContent = state.map.visitedNodeIds.map((id) => nodeNames[id] || id).join(" ← ");
+}
+
+function renderCounterparty() {
+  const actorId = state.map.currentNodeId === "supplier-lane" ? "supplierNorth" :
+    state.map.currentNodeId === "customer-square" ? "customerLocal" : null;
+  if (!actorId) {
+    $("#counterpartyPanel").hidden = true;
+    return;
+  }
+  $("#counterpartyPanel").hidden = false;
+  const actor = state.market.actors[actorId];
+  $("#counterpartyName").textContent = actor.name;
+  $("#counterpartyRisk").textContent = actor.verified
+    ? "ریسک آشکارشده: " + actor.knownRisk + " از ۱۰۰"
+    : "ریسک هنوز بررسی نشده است.";
+  $("#verifyActor").dataset.actor = actorId;
+  $("#verifyActor").disabled = actor.verified || state.player.actionPoints < 1;
+  $("#verifyActor").textContent = actor.verified ? "بررسی انجام شده" : "بررسی طرف معامله (۱ امتیاز)";
+}
+
+function renderProjects() {
+  $("#projectCatalog").innerHTML = Object.values(PROJECT_CATALOG).map((project) => {
+    const owned = state.player.projects.some((item) => item.templateId === project.id);
+    return '<article class="mini-card"><h3>' + esc(project.title) + '</h3><p>' +
+      esc(project.description) + '</p><p class="muted">ورود: ' + money(project.entryCostMinor) +
+      ' · درآمد: ' + money(project.monthlyRevenueMinor) + ' · هزینه: ' +
+      money(project.monthlyCostMinor) + '</p><button data-project="' + esc(project.id) +
+      '"' + (owned || state.player.actionPoints < 1 ? " disabled" : "") + ">" +
+      (owned ? "در اختیار شماست" : "شروع این کسب‌وکار · ۱ امتیاز") + "</button></article>";
+  }).join("");
+  $("#ownedProjects").innerHTML = state.player.projects.length
+    ? state.player.projects.map((project) => {
+      const ready = project.status === "active" && project.ownerDependencyBps > 4000 &&
+        state.campaign.turn > project.startTurn;
+      return '<div class="list-row"><div><strong>' + esc(project.title) +
+        '</strong><small>وابستگی به حضور مالک: ' +
+        Math.round(project.ownerDependencyBps / 100) + "%</small></div>" +
+        '<button data-systemize="' + esc(project.id) + '"' +
+        (ready && state.player.actionPoints > 0 ? "" : " disabled") +
+        ">سیستم‌سازی · " + money(project.systemizationCostMinor) + "</button></div>";
+    }).join("")
+    : '<p class="muted">هنوز پروژه‌ای شروع نکرده‌اید.</p>';
+}
+
+function renderContracts() {
+  const open = state.player.contracts.filter((item) => item.status === "negotiated");
+  $("#contractList").innerHTML = open.length ? open.map((item) =>
+    '<div class="list-row"><div><strong>' +
+    (item.kind === "purchase" ? "قرارداد خرید" : "قرارداد فروش") +
+    " · " + money(item.totalMinor) + '</strong><small>تعداد: ' + item.quantity +
+    " · مهلت: " + item.paymentTermsTurns + " دور</small></div>" +
+    '<button data-fulfill="' + esc(item.id) + '"' +
+    (state.player.actionPoints > 0 ? "" : " disabled") + ">" +
+    (item.kind === "purchase" ? "تحویل و خرید موجودی" : "ثبت فروش موجودی") +
+    "</button></div>"
+  ).join("") : '<p class="muted">قرارداد مذاکره‌شده‌ای برای اجرا ندارید.</p>';
+}
+
+function renderReceivables() {
+  const due = state.player.receivableItems.filter((item) => item.status === "open" && item.dueTurn <= state.campaign.turn);
+  const bad = state.player.receivableItems.filter((item) => item.status === "defaulted" && item.recoveryAttempts < 3);
+  $("#receivableSummary").textContent = "مطالبات باز: " + money(state.player.receivablesMinor) +
+    " · طلب‌های سررسیدشده: " + due.length + " · بدهی سوخت‌شده: " + money(state.player.badDebtMinor);
+  $("#collectDue").disabled = !due.length || state.player.actionPoints < 1;
+  $("#badDebtList").innerHTML = bad.length ? bad.map((item) =>
+    '<div class="list-row"><div><strong>' + money(item.amountMinor) +
+    " واحد خرد</strong><small>تلاش بازیابی: " + (item.recoveryAttempts || 0) + " از ۳</small></div>" +
+    '<button data-recover="' + esc(item.id) + '"' +
+    (state.player.actionPoints > 0 ? "" : " disabled") + ">تلاش برای بازیابی</button></div>"
+  ).join("") : '<p class="muted">طلب سوخت‌شده قابل بازیابی ندارید.</p>';
+}
+
+function renderPayables() {
+  const due = state.player.payableItems.filter((item) => item.status === "open" && item.dueTurn <= state.campaign.turn);
+  $("#payableSummary").textContent = "بدهی عملیاتی: " + money(state.player.operatingPayablesMinor) +
+    " · بدهی سررسیدشده: " + due.length + " · وضعیت: " + state.player.distress.status;
+  $("#paySupplier").disabled = !due.length || state.player.actionPoints < 1;
+  $("#payableList").innerHTML = due.length ? due.map((item) =>
+    '<div class="list-row"><div><strong>' + money(item.amountMinor) +
+    " واحد خرد</strong><small>سررسید دور " + item.dueTurn + "</small></div>" +
+    '<button data-restructure="' + esc(item.id) + '"' +
+    (state.player.actionPoints > 0 ? "" : " disabled") + ">تمدید ۲ دور با کارمزد ۵٪</button></div>"
+  ).join("") : '<p class="muted">بدهی سررسیدشده‌ای ندارید.</p>';
+}
+
+function render() {
+  const p = state.player;
+  $("#turn").textContent = money(state.campaign.turn);
+  $("#actionPoints").textContent = p.actionPoints + " / " + p.maxActionPoints;
+  $("#cash").textContent = money(p.cashMinor);
+  $("#inventory").textContent = money(p.inventoryMinor);
+  $("#receivables").textContent = money(p.receivablesMinor);
+  $("#payables").textContent = money(p.operatingPayablesMinor);
+  $("#debt").textContent = money(p.debtPrincipalMinor + p.interestPayableMinor);
+  $("#equity").textContent = money(p.equityMinor);
+  $("#campaignStatus").textContent = state.campaign.status === "active" ? "در جریان" : "پایان‌یافته";
+  $("#endTurn").disabled = state.campaign.status !== "active";
+  $("#actionHint").textContent = p.actionPoints
+    ? "برای این دور " + p.actionPoints + " امتیاز اقدام باقی مانده است."
+    : "امتیاز اقدام تمام شده؛ دور را به پایان برسانید.";
+  renderMap();
+  renderCounterparty();
+  renderProjects();
+  renderContracts();
+  renderReceivables();
+  renderPayables();
+}
+
+function act(type, payload) {
+  const ok = dispatch(type, payload);
+  if (ok) showNotice("اقدام ثبت شد.", "success");
+}
+
+function startNew() {
+  state = createInitialGameState({ seed: Math.floor(Date.now() % 2147483647), cashMinor: 500000 });
+  save();
+  render();
+  renderEvents([]);
+  showNotice("کمپین تازه آغاز شد. این نسخه آزمایشی است و شرط برد نهایی ندارد.", "info");
+}
+
+function loadSaved() {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (raw) {
+    try {
+      state = decodeSave(raw);
+      render();
+      renderEvents([]);
+      return true;
+    } catch (error) {
+      showNotice("ذخیره نسخه جدید قابل خواندن نیست؛ نسخه اصلی دست‌نخورده باقی ماند. " + error.message, "error");
+    }
+  }
+  for (const key of LEGACY_KEYS) {
+    const legacy = localStorage.getItem(key);
+    if (legacy) {
+      try {
+        detectLegacySave(legacy, key);
+        $("#legacyWarning").hidden = false;
+        $("#legacyWarning").textContent = "یک ذخیره قدیمی (" + key + ") پیدا شد. این نسخه هنوز مهاجرت امن آن را پشتیبانی نمی‌کند؛ داده قدیمی حذف یا بازنویسی نمی‌شود. برای حفظ آن، از صفحه نسخه قبلی استفاده کنید.";
+      } catch (error) {
+        $("#legacyWarning").hidden = false;
+        $("#legacyWarning").textContent = "یک داده قدیمی یا ناشناخته در " + key + " وجود دارد. آن را حذف یا بازنویسی نمی‌کنیم.";
+      }
+    }
+  }
+  return false;
+}
+
+$("#startNew").addEventListener("click", () => {
+  if (!state || confirm("کمپین تازه بسازیم؟ ذخیره فعلی نسخه جدید جایگزین می‌شود.")) startNew();
+});
+$("#endTurn").addEventListener("click", () => act("END_TURN"));
+$("#mapLinks").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-move]");
+  if (button) act("MOVE_TO_NODE", { nodeId: button.dataset.move });
+});
+$("#verifyActor").addEventListener("click", (event) => act("VERIFY_COUNTERPARTY", { actorId: event.currentTarget.dataset.actor }));
+$("#projectCatalog").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-project]");
+  if (button) act("ACQUIRE_PROJECT", { projectId: button.dataset.project });
+});
+$("#ownedProjects").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-systemize]");
+  if (button) act("SYSTEMIZE_PROJECT", { projectId: button.dataset.systemize });
+});
+$("#contractList").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-fulfill]");
+  if (!button) return;
+  const contract = state.player.contracts.find((item) => item.id === button.dataset.fulfill);
+  if (!contract) return;
+  if (contract.kind === "purchase") act("BUY_INVENTORY", { contractId: contract.id });
+  else act("SELL_INVENTORY", {
+    contractId: contract.id,
+    cashReceivedMinor: Math.min(contract.totalMinor, Math.max(0, Number($("#cashReceived").value) || 0))
+  });
+});
+$("#collectDue").addEventListener("click", () => act("COLLECT_RECEIVABLES"));
+$("#badDebtList").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-recover]");
+  if (button) act("RECOVER_BAD_DEBT", { receivableId: button.dataset.recover });
+});
+$("#paySupplier").addEventListener("click", () => act("PAY_SUPPLIER"));
+$("#payableList").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-restructure]");
+  if (button) act("RESTRUCTURE_PAYABLE", { payableId: button.dataset.restructure, extraTurns: 2 });
+});
+$("#inspectMarket").addEventListener("click", () => act("INSPECT_MARKET", { sectorId: $("#sector").value }));
+$("#purchaseForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (state.map.currentNodeId !== "supplier-lane") return showNotice("برای خرید باید در راسته تأمین‌کنندگان باشید.", "error");
+  const data = new FormData(event.currentTarget);
+  const id = "buy-" + state.campaign.turn + "-" + (state.history.actions.length + 1);
+  act("NEGOTIATE_CONTRACT", {
+    contractId: id, kind: "purchase", actorId: "supplierNorth",
+    unitPriceMinor: Number(data.get("unitPrice")), quantity: Number(data.get("quantity")),
+    paymentTermsTurns: Number(data.get("terms"))
+  });
+});
+$("#saleForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (state.map.currentNodeId !== "customer-square") return showNotice("برای فروش باید در میدان مشتریان باشید.", "error");
+  const data = new FormData(event.currentTarget);
+  const id = "sell-" + state.campaign.turn + "-" + (state.history.actions.length + 1);
+  act("NEGOTIATE_CONTRACT", {
+    contractId: id, kind: "sale", actorId: "customerLocal",
+    unitPriceMinor: Number(data.get("unitPrice")), quantity: Number(data.get("quantity")),
+    paymentTermsTurns: Number(data.get("terms"))
+  });
+});
+$("#loanForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const data = new FormData(event.currentTarget);
+  act("TAKE_LOAN", {
+    loanId: "loan-" + state.campaign.turn + "-" + (state.history.actions.length + 1),
+    amountMinor: Number(data.get("amount")), rateBps: Number(data.get("rate"))
+  });
+});
+$("#debtForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const data = new FormData(event.currentTarget);
+  act("PAY_DEBT", {
+    principalMinor: Number(data.get("principal")) || 0,
+    interestMinor: Number(data.get("interest")) || 0
+  });
+});
+$("#exportSave").addEventListener("click", () => {
+  const blob = new Blob([encodeSave(state)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "masir-sarvat-save-v1.json";
+  link.click();
+  URL.revokeObjectURL(url);
+});
+$("#importSave").addEventListener("change", async (event) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  try {
+    const imported = decodeSave(await file.text());
+    if (!confirm("ذخیره واردشده جایگزین کمپین فعلی نسخه جدید شود؟")) return;
+    state = imported;
+    save();
+    render();
+    renderEvents([]);
+    showNotice("ذخیره نسخه جدید وارد شد.", "success");
+  } catch (error) {
+    showNotice("فایل ذخیره معتبر نیست: " + error.message, "error");
+  } finally {
+    event.target.value = "";
+  }
+});
+
+if (!loadSaved()) startNew();
