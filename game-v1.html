@@ -108,5 +108,10 @@
 </section>
 <footer class="footer"><span>نسخه آزمایشی موتور جدید · ارقام فرضی و آموزشی</span><a href="./index.html" style="color:var(--gold)">بازگشت به نسخه قبلی</a></footer>
 </main>
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+}
+</script>
 <script type="module" src="./src/app.js"></script>
 </body></html>
