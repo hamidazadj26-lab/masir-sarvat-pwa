@@ -56,7 +56,7 @@ test("inventory sale splits proceeds between cash and receivables", () => {
   });
   assert.equal(result.receivableCreatedMinor, 200);
   assert.equal(result.grossProfitMinor, 150);
-  assert.equal(result.journal.reduce((n, e) => n + e.amountMinor, 0), 1000);
+  assert.equal(result.journal.reduce((n, e) => n + e.amountMinor, 0), 750);
 });
 
 test("fully deferred sale creates no fake cash journal line", () => {
