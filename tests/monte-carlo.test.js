@@ -6,7 +6,7 @@ test("Monte Carlo report is deterministic for the same run count and seed range"
   const first = runMonteCarlo({ runs: 8, baseSeed: 1234 });
   const second = runMonteCarlo({ runs: 8, baseSeed: 1234 });
   assert.deepEqual(first, second);
-  assert.equal(first.results.length, 7);
+  assert.equal(first.results.length, 8);
   assert.equal(first.horizonTurns, 24);
   assert.equal(first.campaignWinCondition, null);
 });
