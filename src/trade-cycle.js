@@ -278,7 +278,7 @@ export function applyTradeAction(state, action) {
       if (!Number.isSafeInteger(extraTurns) || extraTurns < 1 || extraTurns > 3) throw new RangeError("restructure extension must be 1 to 3 turns");
       const feeMinor = Math.max(1, multiplyRatio(item.amountMinor, 500, 10000));
       const nextAmount = item.amountMinor + feeMinor;
-      const nextDue = item.dueTurn + extraTurns;
+      const nextDue = state.campaign.turn + extraTurns;
       if (![nextAmount, nextDue, player.operatingPayablesMinor + feeMinor].every(Number.isSafeInteger) ||
           !Number.isSafeInteger(player.equityMinor - feeMinor)) {
         throw new RangeError("payable restructuring exceeds safe integer range");
