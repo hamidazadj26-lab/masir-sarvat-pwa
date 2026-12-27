@@ -17,7 +17,7 @@ function safeTotal(unitPriceMinor, quantity) {
 function requireNode(state, expected) {
   if (state.map.currentNodeId !== expected) throw new Error("action requires location: " + expected);
 }
-function available(state) {
+function spendAP(state) {\n  if (state.player.actionPoints < 1) throw new Error("not enough action points");\n  state.player.actionPoints -= 1;\n}\nfunction available(state) {
   return state.player.cashMinor - state.player.reservedCashMinor;
 }
 function recordJournal(state, entry) {
@@ -36,7 +36,7 @@ export function applyTradeAction(state, action) {
 
   switch (action.type) {
     case "NEGOTIATE_CONTRACT": {
-      const kind = p.kind;
+      spendAP(state);\n      const kind = p.kind;
       const expectedActor = kind === "purchase" ? "supplierNorth" : kind === "sale" ? "customerLocal" : null;
       const expectedNode = kind === "purchase" ? "supplier-lane" : kind === "sale" ? "customer-square" : null;
       if (!expectedActor || p.actorId !== expectedActor) throw new Error("contract kind and counterparty do not match");
@@ -63,7 +63,7 @@ export function applyTradeAction(state, action) {
       break;
     }
     case "BUY_INVENTORY": {
-      const contract = player.contracts.find(c => c.id === p.contractId && c.kind === "purchase" && c.status === "negotiated");
+      spendAP(state);\n      const contract = player.contracts.find(c => c.id === p.contractId && c.kind === "purchase" && c.status === "negotiated");
       if (!contract) throw new Error("negotiated purchase contract not found");
       if (available(state) < contract.totalMinor) throw new Error("insufficient available cash for inventory purchase");
       player.cashMinor -= contract.totalMinor;
@@ -83,7 +83,7 @@ export function applyTradeAction(state, action) {
       break;
     }
     case "SELL_INVENTORY": {
-      const contract = player.contracts.find(c => c.id === p.contractId && c.kind === "sale" && c.status === "negotiated");
+      spendAP(state);\n      const contract = player.contracts.find(c => c.id === p.contractId && c.kind === "sale" && c.status === "negotiated");
       if (!contract) throw new Error("negotiated sale contract not found");
       const quantity = p.quantity ?? contract.quantity;
       positiveInteger(quantity, "quantity");
@@ -136,7 +136,7 @@ export function applyTradeAction(state, action) {
       break;
     }
     case "COLLECT_RECEIVABLES": {
-      const due = player.receivableItems.filter(item => item.status === "open" && item.dueTurn <= state.campaign.turn);
+      spendAP(state);\n      const due = player.receivableItems.filter(item => item.status === "open" && item.dueTurn <= state.campaign.turn);
       if (!due.length) throw new Error("no receivables are due for collection");
       const amountMinor = due.reduce((sum, item) => sum + item.amountMinor, 0);
       if (!Number.isSafeInteger(amountMinor)) throw new RangeError("receivable total exceeds safe integer range");
@@ -150,7 +150,7 @@ export function applyTradeAction(state, action) {
       break;
     }
     case "TAKE_LOAN": {
-      const amountMinor = positiveInteger(p.amountMinor, "amountMinor");
+      spendAP(state);\n      const amountMinor = positiveInteger(p.amountMinor, "amountMinor");
       const rateBps = p.rateBps ?? 100;
       if (!Number.isSafeInteger(rateBps) || rateBps < 0 || rateBps > 5000) throw new RangeError("loan rate must be between 0 and 5000 basis points per turn");
       const id = p.loanId;
@@ -166,10 +166,10 @@ export function applyTradeAction(state, action) {
       break;
     }
     case "PAY_DEBT": {
-      const principalMinor = p.principalMinor ?? 0;
+      spendAP(state);\n      const principalMinor = p.principalMinor ?? 0;
       const interestMinor = p.interestMinor ?? 0;
       assertMinor(principalMinor, "principalMinor");
-      assertMinor(interestMinor, "interestMinor");
+      assertMinor(interestMinor, "interestMinor");\n      if (principalMinor + interestMinor === 0) throw new RangeError("debt payment must be greater than zero");
       if (interestMinor > player.interestPayableMinor) throw new Error("interest payment exceeds accrued interest");
       const result = payDebt({
         cashMinor: player.cashMinor, debtPrincipalMinor: player.debtPrincipalMinor
