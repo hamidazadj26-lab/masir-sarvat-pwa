@@ -15,7 +15,9 @@ test("market inspection reveals a range but does not alter hidden demand", () =>
   const result = reduceGame(initial, {
     type: "INSPECT_MARKET", payload: { sectorId: "general" }
   });
-  assert.deepEqual(result.state.market.sectors.general.revealedDemandRange, [38, 62]);
+  assert.deepEqual(result.state.market.sectors.general.revealedDemandRange, [
+    Math.max(0, hidden - 12), Math.min(100, hidden + 12)
+  ]);
   assert.equal(result.state.market.sectors.general.hiddenDemand, hidden);
   assert.equal(result.state.player.actionPoints, 1);
   assert.equal(initial.player.actionPoints, 2);
