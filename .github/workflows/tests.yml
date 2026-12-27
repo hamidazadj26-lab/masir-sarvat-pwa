@@ -4,6 +4,7 @@ on:
     branches:
       - "redesign/**"
       - "feature/**"
+      - "integration/**"
   pull_request:
     branches:
       - main
