@@ -2,7 +2,7 @@ import { assertMinor, multiplyRatio, payDebt } from "./economy.js";
 
 const CONTRACT_ACTIONS = new Set([
   "NEGOTIATE_CONTRACT", "BUY_INVENTORY", "SELL_INVENTORY",
-  "COLLECT_RECEIVABLES", "TAKE_LOAN", "PAY_DEBT"
+  "COLLECT_RECEIVABLES", "PAY_SUPPLIER", "TAKE_LOAN", "PAY_DEBT"
 ]);
 
 function positiveInteger(value, label) {
@@ -34,7 +34,7 @@ export function applyTradeAction(state, action) {
   const events = [];
   const player = state.player;
   player.contracts ??= [];
-  player.receivableItems ??= [];
+  player.receivableItems ??= [];\n  player.payableItems ??= [];
   player.loans ??= [];
   player.interestPayableMinor ??= 0;
 
@@ -94,7 +94,7 @@ export function applyTradeAction(state, action) {
       if (!contract) throw new Error("negotiated sale contract not found");
       const quantity = p.quantity ?? contract.quantity;
       positiveInteger(quantity, "quantity");
-      if (quantity > contract.quantity) throw new RangeError("sale quantity exceeds contract quantity");
+      if (quantity !== contract.quantity) throw new RangeError("sale quantity must match the negotiated contract quantity");
       const cashReceivedMinor = p.cashReceivedMinor ?? 0;
       assertMinor(cashReceivedMinor, "cashReceivedMinor");
       const saleMinor = safeTotal(contract.unitPriceMinor, quantity);
@@ -157,7 +157,7 @@ export function applyTradeAction(state, action) {
       events.push({ type: "receivables-collected", amountMinor, count: due.length });
       break;
     }
-    case "TAKE_LOAN": {
+    case "PAY_SUPPLIER": {\n      spendAP(state);\n      const due = player.payableItems.filter(item => item.status === "open" && item.dueTurn <= state.campaign.turn);\n      if (!due.length) throw new Error("no supplier payables are due");\n      const amountMinor = due.reduce((sum, item) => sum + item.amountMinor, 0);\n      if (!Number.isSafeInteger(amountMinor)) throw new RangeError("supplier payable total exceeds safe integer range");\n      if (available(state) < amountMinor) throw new Error("insufficient available cash to pay supplier");\n      player.cashMinor -= amountMinor;\n      player.operatingPayablesMinor -= amountMinor;\n      player.payableItems = player.payableItems.map(item => due.some(d => d.id === item.id) ? { ...item, status: "paid", paidTurn: state.campaign.turn } : item);\n      recordJournal(state, { type: "supplier-payable-settled", debit: "accounts-payable", credit: "cash", amountMinor });\n      events.push({ type: "supplier-payables-paid", amountMinor, count: due.length });\n      break;\n    }\n    case "TAKE_LOAN": {
       spendAP(state);
       const amountMinor = positiveInteger(p.amountMinor, "amountMinor");
       const rateBps = p.rateBps ?? 100;
