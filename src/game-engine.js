@@ -62,14 +62,14 @@ function spendActionPoint(state, cost) {
   state.player.actionPoints -= cost;
 }
 
-function recordAction(state, action, events) {
+function recordAction(state, action, events, turn = state.campaign.turn) {
   state.history.actions.push({
-    turn: state.campaign.turn,
+    turn,
     type: action.type,
     payload: clone(action.payload ?? {}),
     actionId: action.actionId ?? `turn-${state.campaign.turn}-action-${state.history.actions.length + 1}`
   });
-  state.history.outcomes.push(...events.map((event) => ({ turn: state.campaign.turn, ...event })));
+  state.history.outcomes.push(...events.map((event) => ({ turn, ...event })));
 }
 
 export function reduceGame(previousState, action) {
@@ -147,8 +147,7 @@ export function reduceGame(previousState, action) {
       throw new Error(`unsupported action: ${action.type}`);
   }
 
-  recordAction(state, action, events);
-  if (action.type === "END_TURN") state.history.actions[state.history.actions.length - 1].turn = actionTurn;
+  recordAction(state, action, events, actionTurn);
   return { state, events };
 }
 
