@@ -30,6 +30,10 @@ export function createInitialGameState({ seed, roleId = "starter", cashMinor = 5
       receivablesMinor: 0, inventoryMinor: 0, fixedAssetsMinor: 0
     },
     market: {
+      actors: {
+        supplierNorth: { id: "supplierNorth", name: "تأمین‌کننده شمال", hiddenRisk: 35, knownRisk: null, verified: false },
+        customerLocal: { id: "customerLocal", name: "مشتری محلی", hiddenRisk: 55, knownRisk: null, verified: false }
+      },
       sectors: {
         general: { demand: 50, hiddenDemand: 50 },
         supply: { demand: 50, hiddenDemand: 50 },
@@ -72,6 +76,7 @@ export function reduceGame(previousState, action) {
   if (!previousState || !action || typeof action.type !== "string") throw new TypeError("state and typed action are required");
   assertActive(previousState);
   const state = clone(previousState);
+  const actionTurn = state.campaign.turn;
   const events = [];
   const payload = action.payload ?? {};
 
@@ -143,6 +148,7 @@ export function reduceGame(previousState, action) {
   }
 
   recordAction(state, action, events);
+  if (action.type === "END_TURN") state.history.actions[state.history.actions.length - 1].turn = actionTurn;
   return { state, events };
 }
 
