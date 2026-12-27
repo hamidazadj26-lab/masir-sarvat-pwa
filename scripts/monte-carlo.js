@@ -57,7 +57,7 @@ function runTradePolicy(state, memory) {
       const id = "buy-" + memory.cycle;
       state = apply(state, "NEGOTIATE_CONTRACT", {
         contractId: id, kind: "purchase", actorId: "supplierNorth",
-        unitPriceMinor: 10000, quantity: TRADE_QUANTITY, paymentTermsTurns: 0
+        unitPriceMinor: 10000, quantity: TRADE_QUANTITY, paymentTermsTurns: memory.supplierCreditTerms ?? 0
       }).state;
       memory.purchaseId = id;
       memory.phase = "buy";
@@ -84,7 +84,7 @@ function runTradePolicy(state, memory) {
   } else if (memory.phase === "sell") {
     if (p.actionPoints > 0) {
       state = apply(state, "SELL_INVENTORY", {
-        contractId: memory.saleId, cashReceivedMinor: 50000
+        contractId: memory.saleId, cashReceivedMinor: memory.cashReceivedMinor ?? 50000
       }).state;
       memory.phase = "collect";
     }
@@ -97,6 +97,12 @@ function runTradePolicy(state, memory) {
       if (recoverable.length && state.player.actionPoints > 0) {
         state = apply(state, "RECOVER_BAD_DEBT", { receivableId: recoverable[0].id }).state;
       }
+    }
+    const duePayables = state.player.payableItems.filter(item => item.status === "open" && item.dueTurn <= state.campaign.turn);
+    const duePayableMinor = duePayables.reduce((sum, item) => sum + item.amountMinor, 0);
+    if (duePayables.length && state.player.actionPoints > 0 &&
+        state.player.cashMinor - state.player.reservedCashMinor >= duePayableMinor) {
+      state = apply(state, "PAY_SUPPLIER").state;
     }
     const stillOpen = openReceivables(state).length > 0;
     const stillRecoverable = defaultedReceivables(state).length > 0;
@@ -149,15 +155,24 @@ const POLICIES = {
     description: "چرخه خرید نقدی و فروش اعتباری با مشتری پرریسک",
     setup: state => { state.market.actors.customerLocal.hiddenRisk = 90; return state; },
     step: (state, memory) => runTradePolicy(state, memory)
+  },
+  supplier_credit_stress: {
+    description: "خرید اعتباری با سرمایه آغازین اندک و مشتری پرریسک؛ آزمون فشار بدهی تأمین‌کننده",
+    startingCashMinor: 5000,
+    setup: state => { state.market.actors.customerLocal.hiddenRisk = 90; return state; },
+    step: (state, memory) => {
+      memory.supplierCreditTerms = 2;
+      memory.cashReceivedMinor = 0;
+      return runTradePolicy(state, memory);
+    }
   }
 };
 
 function summarizeRun(strategyId, seed) {
   const policy = POLICIES[strategyId];
-  let state = createInitialGameState({ seed, cashMinor: STARTING_CASH });
+  let state = createInitialGameState({ seed, cashMinor: policy.startingCashMinor ?? STARTING_CASH });
   if (policy.setup) state = policy.setup(state);
   const memory = { phase: "purchase", cycle: 1, purchaseId: null, saleId: null };
-  const first = state;
   while (state.campaign.turn <= HORIZON && !terminalCampaign(state)) {
     const beforeTurn = state.campaign.turn;
     state = policy.step(state, memory);
@@ -170,13 +185,12 @@ function summarizeRun(strategyId, seed) {
   const writtenOffMinor = p.receivableItems.filter(x => x.status === "written-off").reduce((s, x) => s + x.amountMinor, 0);
   const defaultCount = p.receivableItems.filter(x => ["defaulted", "recovered", "written-off"].includes(x.status)).length;
   const delayCount = p.receivableItems.reduce((s, x) => s + (x.delayCount ?? 0), 0);
-  const recoveredMinor = first.player.cashMinor <= p.cashMinor ? p.receivableItems.reduce((s, x) => s + (x.recoveredTurn ? Math.max(0, Math.floor(x.amountMinor)) : 0), 0) : 0;
   const netWorthProxyMinor = p.cashMinor + p.inventoryMinor + p.fixedAssetsMinor +
     p.receivablesMinor - p.operatingPayablesMinor - p.debtPrincipalMinor -
     p.interestPayableMinor - p.badDebtMinor;
   return {
     strategy: strategyId, seed,
-    survivedHorizon: p.campaign?.status !== "failed" && state.campaign.turn > HORIZON,
+    survivedHorizon: state.campaign.status !== "failed" && state.campaign.turn > HORIZON,
     failed: state.campaign.status === "failed",
     turns: Math.min(HORIZON, state.campaign.turn - 1),
     cashMinor: p.cashMinor, debtMinor: p.debtPrincipalMinor,
@@ -196,7 +210,7 @@ function quantile(sorted, q) {
   const index = (sorted.length - 1) * q;
   const low = Math.floor(index), high = Math.ceil(index);
   if (low === high) return sorted[low];
-  return sorted[low] + (sorted[high] - sorted[low]) * (index - low);
+  return Math.round(sorted[low] + (sorted[high] - sorted[low]) * (index - low));
 }
 function wilson(successes, total) {
   if (!total) return { low: null, high: null };
