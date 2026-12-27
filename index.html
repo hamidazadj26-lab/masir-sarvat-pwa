@@ -4,61 +4,119 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#17164a">
 <title>مسیر ثروت و کسب‌وکار | نسخه ۴</title>
-<style>
-:root{--bg:#101416;--panel:#1b2226;--panel2:#242d32;--ink:#f2f5f6;--muted:#aab7bd;--yellow:#69e0ad;--green:#73d49b;--red:#ff8585;--blue:#8dc9ff;--line:#39464d;--shadow:0 12px 30px #0003}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b2429 0,#101416 55%);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.85}button,select{font:inherit}header{padding:22px 14px 18px;background:linear-gradient(115deg,#1c252a,#303a40);border-bottom:3px solid var(--yellow)}.wrap{max-width:1120px;margin:auto;padding:14px}h1{font-size:23px;margin:0;color:var(--yellow)}h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:3px 0 7px}.sub{color:var(--muted);font-size:12px}.panel{background:linear-gradient(145deg,var(--panel),#182024);border:1px solid var(--line);border-radius:15px;padding:15px;margin:12px 0;box-shadow:var(--shadow)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}.stat{background:var(--panel2);border:1px solid #354148;padding:11px;border-radius:11px;min-height:77px}.stat span{font-size:11px;color:var(--muted);display:block}.stat b{font-size:18px;color:var(--yellow);display:block;direction:rtl;font-variant-numeric:tabular-nums}.stat small{font-size:10px;color:var(--muted)}label{display:block;color:var(--muted);font-size:12px;margin:7px 0 3px}select{width:100%;padding:10px;background:#303a40;color:var(--ink);border:1px solid var(--line);border-radius:9px}button{border:1px solid var(--line);border-radius:9px;background:#303a40;color:var(--ink);padding:9px 13px;cursor:pointer;transition:.15s}button:hover{filter:brightness(1.15)}button:focus-visible,select:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}button.primary{background:var(--yellow);border-color:var(--yellow);color:#171a1c;font-weight:bold}button:disabled{opacity:.4;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.card{background:var(--panel2);border:1px solid var(--line);padding:12px;border-radius:12px}.card.selected{border:2px solid var(--yellow);padding:11px}.card p{font-size:12px;color:var(--muted);margin:5px 0 9px}.tag{display:inline-block;background:#39464d;color:var(--yellow);padding:1px 8px;border-radius:20px;font-size:10px}.tag.good{color:var(--green)}.tag.bad{color:var(--red)}.note{border-right:3px solid var(--yellow);padding:8px 11px;background:#242d32;color:var(--muted);font-size:11px;border-radius:7px}.good{color:var(--green)}.bad{color:var(--red)}.blue{color:var(--blue)}.hidden{display:none!important}.bar{height:8px;background:#354148;border-radius:10px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--yellow);width:0}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}.tabs button.active{border-color:var(--yellow);color:var(--yellow)}table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--muted);font-weight:normal}.table-wrap{overflow:auto}.log{max-height:290px;overflow:auto}.log div{font-size:12px;padding:8px 4px;border-bottom:1px solid #303a40}.pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:2px 9px;font-size:10px;color:var(--muted)}.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.metric{font-variant-numeric:tabular-nums}.foot{padding:18px;text-align:center;color:var(--muted);font-size:10px}.result{padding:10px;border-radius:9px;background:#263137;margin-top:9px;font-size:12px}.progress{display:flex;gap:6px;align-items:center}.progress .bar{flex:1}.small{font-size:10px;color:var(--muted)}
-@media(max-width:560px){h1{font-size:19px}.wrap{padding:9px}.panel{padding:11px}.stat b{font-size:16px}.cards{grid-template-columns:1fr}}
-
-/* نسخه ۳: خوانایی، راهنمای مرحله‌ای و سلسله‌مراتب بصری */
-:root{--gold:#69e0ad;--panelGlow:0 10px 28px #0005}
-body{background:radial-gradient(ellipse at 50% -10%,#34434a 0,#151c20 42%,#0d1113 100%);line-height:1.9}
-header{position:relative;overflow:hidden;padding:28px 14px 22px;background:linear-gradient(115deg,#182126 0%,#344149 60%,#20292e 100%);border-bottom:4px solid var(--yellow)}
-header:after{content:"";position:absolute;width:220px;height:220px;border:1px solid #69e0ad30;border-radius:50%;left:-55px;top:-115px;box-shadow:0 0 0 24px #69e0ad0c,0 0 0 48px #69e0ad08}
-header .wrap{position:relative;z-index:1}h1{font-size:clamp(22px,4vw,30px);letter-spacing:-.4px}.sub{line-height:1.8}
-.panel{border-radius:18px;padding:17px;border-color:#43525a;box-shadow:var(--panelGlow);background:linear-gradient(145deg,#202a2f,#171f23)}
-.panel h2{display:flex;align-items:center;gap:8px;font-size:17px}.panel h2:before{content:"";width:5px;height:19px;border-radius:8px;background:var(--yellow);display:inline-block}
-.stat{position:relative;overflow:hidden;background:linear-gradient(145deg,#2b373d,#202a2f);border-color:#46545c;min-height:92px;padding:13px;border-radius:14px}
-.stat:after{content:"";position:absolute;inset:auto -15px -30px auto;width:75px;height:75px;border-radius:50%;background:#69e0ad0b}
-.stat b{font-size:clamp(15px,2.2vw,19px);line-height:1.7;overflow-wrap:anywhere}.stat span{font-size:12px;color:#d0dadd}.stat small{font-size:10px}
-.card{border-radius:15px;background:linear-gradient(150deg,#2b373d,#20292e);border-color:#45545c;display:flex;flex-direction:column;min-height:220px}
-.card.selected{background:linear-gradient(145deg,#3b3d2c,#252e30);border:2px solid var(--yellow);box-shadow:0 0 0 2px #69e0ad18,0 8px 20px #0003}
-.card h3{font-size:15px;line-height:1.7}.card p{font-size:12px;line-height:1.9}.card .card-metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto;padding-top:9px}.card-metrics span{display:block;background:#151d21;border-radius:8px;padding:6px;font-size:10px;color:var(--muted)}.card-metrics b{display:block;color:var(--ink);font-size:11px}
-button{border-radius:11px;padding:10px 14px;font-weight:600}button.primary{box-shadow:0 5px 14px #69e0ad20}button.primary:hover{filter:brightness(1.05);transform:translateY(-1px)}
-select{min-height:46px;background:#29343a;border-color:#53616a}label{font-size:12px;color:#d2dce0;font-weight:600}
-.result{border:1px solid #53616a;background:linear-gradient(110deg,#27353b,#20292e);padding:13px;border-radius:12px;line-height:2}
-.guide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.guide-step{background:#202a2f;border:1px solid #3b4a51;border-radius:12px;padding:10px}.guide-step b{display:block;color:var(--yellow);font-size:12px;margin-bottom:3px}.guide-step span{font-size:11px;color:var(--muted);line-height:1.8;display:block}
-.coach{border:1px solid #59636a;border-radius:14px;padding:13px;background:linear-gradient(100deg,#26343a,#1c2529);display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.coach strong{display:block;font-size:14px;margin-bottom:3px}.coach p{margin:0;color:var(--muted);font-size:11px}.coach .coach-value{font-size:15px;color:var(--yellow);font-weight:bold;white-space:nowrap}
-.bar{height:11px;background:#11191d;border:1px solid #46545a}.bar>i{background:linear-gradient(90deg,#69e0ad,#69e0ad);border-radius:10px;transition:width .35s ease}
-.tabs button{background:#202a2f}.tabs button.active{background:#39433a;border-color:var(--yellow);color:var(--yellow)}
-.note{font-size:11px;line-height:1.9;border-radius:10px}.small{line-height:1.8}.log div{padding:10px 7px;line-height:1.9}.log div:first-child{background:#27343a;border-radius:9px}
-#quickGuide{border-color:#786f36;background:linear-gradient(140deg,#282d26,#1b2428)}
-#quickGuide h2:before{background:#69e0ad}
-#coachPanel{margin-top:10px}
-@media(max-width:620px){.guide-grid{grid-template-columns:1fr}.coach{grid-template-columns:1fr}.coach .coach-value{white-space:normal}.panel{padding:13px}.card{min-height:0}.stat{min-height:82px}}
-
-/* نسخه ۴: هویت بصری نیلی، سبز و بنفش؛ چیدمان چرخه‌ای و بدون جدول */
-:root{--bg:#11133d;--panel:#1b1d55;--panel2:#252765;--ink:#f5f4ff;--muted:#c0c2e4;--green:#69e0ad;--purple:#c4a0ff;--line:#55549a;--yellow:#b9f36b;--blue:#9db7ff;--shadow:0 14px 34px #07082c88}
-body{background:radial-gradient(ellipse at 50% -12%,#41418d 0,#20215f 34%,#11133d 78%,#0b0d2b 100%);color:var(--ink)}
-header{background:linear-gradient(115deg,#17194c 0%,#353477 55%,#24245f 100%);border-bottom:4px solid var(--green)}
-h1{color:#d8ff9b}.panel{background:linear-gradient(145deg,#252765,#191b50);border-color:#55559a;box-shadow:0 12px 30px #07082c66}
-.panel h2:before{background:var(--green)}.stat{background:linear-gradient(145deg,#303278,#22245f);border-color:#5a5ba0}.stat b{color:var(--green)}
-.card{background:linear-gradient(150deg,#343579,#24265f);border-color:#6262a8}.card.selected{background:linear-gradient(145deg,#3b326e,#25265f);border:2px solid var(--purple);box-shadow:0 0 0 2px #c4a0ff22,0 8px 20px #0004}
-.tag{background:#41417e;color:#e3d3ff}.tag.good{color:var(--green)}.tag.bad{color:#ffaaaa}
-button{background:#343579;border-color:#6666a8;color:var(--ink)}button.primary{background:var(--green);border-color:var(--green);color:#112b25;box-shadow:0 5px 16px #69e0ad22}button:focus-visible,select:focus-visible{outline:2px solid var(--purple)}
-select{background:#292b6b;border-color:#6666a8}.coach{background:linear-gradient(100deg,#35316f,#20235d);border-color:#8171ba}.coach .coach-value{color:var(--green)}
-#quickGuide{border-color:#6e65ad;background:linear-gradient(140deg,#302d70,#1d2057)}.guide-step{background:#252761;border-color:#55569a}.guide-step b{color:var(--green)}
-.tabs button{background:#292b68}.tabs button.active{background:#423b80;border-color:var(--purple);color:#e0ceff}
-.note{border-right-color:var(--green);background:#292b68;color:#d0d1ee}.result{border-color:#6566a9;background:linear-gradient(110deg,#343477,#24265f)}
-.bar{background:#11133d;border-color:#55569a}.bar>i{background:linear-gradient(90deg,#69e0ad,#c4a0ff)}
-.cycle-panel{overflow:hidden}.cycle-wheel{position:relative;max-width:760px;min-height:510px;margin:18px auto 8px;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:145px 145px 145px;gap:12px;align-items:center;justify-items:center}
-.cycle-wheel:before{content:"";position:absolute;width:min(78%,510px);aspect-ratio:1;border:3px dashed #8b7bd0;border-radius:50%;box-shadow:0 0 0 10px #c4a0ff0b,inset 0 0 0 10px #69e0ad08;opacity:.85}
-.cycle-node{position:relative;z-index:1;width:min(100%,190px);min-height:100px;padding:12px 9px;border-radius:18px;text-align:center;background:linear-gradient(145deg,#35377f,#24265f);border:1px solid #7774bb;box-shadow:0 9px 22px #090a3566;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-.cycle-node b{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#102d27;font-size:13px}.cycle-node strong{font-size:13px;color:#f0e9ff}.cycle-node small{font-size:10px;color:#c9c8ed;line-height:1.6}
+<style>:root{
+  color-scheme:dark;
+  --bg:#171311;--bg2:#211915;--surface:#2a201b;--surface2:#34271f;
+  --ink:#fff5e7;--muted:#c8b8a5;--gold:#e9b85f;--gold2:#ffd98b;
+  --line:#5b4534;--green:#8bd4a4;--red:#f28c82;--blue:#a9c9e8;
+  --shadow:0 18px 48px #09060470;--radius:20px
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#65452c 0,#302119 28%,var(--bg) 68%);color:var(--ink);font-family:Tahoma,"Segoe UI",Arial,sans-serif;line-height:1.85}
+button,select{font:inherit}
+header{position:relative;isolation:isolate;overflow:hidden;padding:34px 16px 30px;background:linear-gradient(118deg,#261914 0%,#4b3020 54%,#2a1a18 100%);border-bottom:1px solid #9d713e}
+header:before{content:"";position:absolute;z-index:-1;width:340px;height:340px;left:-95px;top:-210px;border:1px solid #e9b85f55;border-radius:50%;box-shadow:0 0 0 24px #e9b85f0d,0 0 0 52px #e9b85f0a,0 0 0 82px #e9b85f08}
+header:after{content:"";position:absolute;z-index:-1;width:180px;height:180px;right:8%;bottom:-135px;border:1px solid #e9b85f55;border-radius:50%;box-shadow:0 0 0 18px #e9b85f0d,0 0 0 38px #e9b85f08}
+.wrap{width:min(1120px,100%);margin:auto;padding:16px}
+header .wrap{padding-top:0;padding-bottom:0}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.4;letter-spacing:-.5px;margin:0;color:var(--gold2)}
+h1:before{content:"✦";display:inline-block;margin-left:10px;color:var(--gold);font-size:.75em}
+h2{font-size:18px;line-height:1.6;margin:0 0 10px;color:#ffdfaa}
+h3{font-size:16px;line-height:1.65;margin:2px 0 7px;color:#fff0d8}
+.sub{color:var(--muted);font-size:12px;line-height:1.9}
+header .sub{margin-top:7px;font-size:13px;color:#e1c9ad}
+.panel{position:relative;margin:15px 0;padding:19px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(145deg,#30231c 0%,#241a16 100%);box-shadow:var(--shadow)}
+.panel h2{display:flex;align-items:center;gap:10px}
+.panel h2:before{content:"";width:4px;height:22px;border-radius:8px;background:linear-gradient(var(--gold2),#b87937);box-shadow:0 0 14px #e9b85f40}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.stat{position:relative;overflow:hidden;min-height:105px;padding:14px;border:1px solid #654b37;border-radius:16px;background:linear-gradient(145deg,#3a2a20,#2b201a);box-shadow:0 8px 20px #08050335}
+.stat:after{content:"";position:absolute;width:95px;height:95px;left:-28px;bottom:-47px;border:1px solid #e9b85f26;border-radius:50%;box-shadow:0 0 0 12px #e9b85f08}
+.stat span{display:block;color:#d9c5ad;font-size:11px}
+.stat b{position:relative;z-index:1;display:block;margin:3px 0;color:var(--gold2);font-size:clamp(16px,2.2vw,21px);line-height:1.6;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.stat small{position:relative;z-index:1;color:#bba994;font-size:10px}
+label{display:block;margin:8px 0 5px;color:#e5d1b9;font-size:12px;font-weight:700}
+select{width:100%;min-height:48px;padding:10px 12px;border:1px solid #73583f;border-radius:12px;background:#38291f;color:var(--ink);outline:none}
+select:focus-visible,button:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+button{min-height:43px;padding:9px 15px;border:1px solid #72553b;border-radius:12px;background:linear-gradient(145deg,#493426,#38271f);color:var(--ink);font-weight:700;cursor:pointer;transition:transform .18s ease,border-color .18s ease,filter .18s ease,box-shadow .18s ease}
+button:hover{transform:translateY(-2px);border-color:var(--gold);filter:brightness(1.1)}
+button:active{transform:translateY(0)}
+button.primary{border-color:var(--gold);background:linear-gradient(120deg,#f4ca79,#d99b43);color:#28180e;box-shadow:0 7px 20px #d99b4330}
+button.primary:hover{box-shadow:0 10px 25px #d99b4350}
+button:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;min-height:220px;padding:15px;border:1px solid #654b37;border-radius:17px;background:linear-gradient(145deg,#3a2a20,#2b201a);box-shadow:0 8px 20px #09060435}
+.card.selected{border:1px solid var(--gold2);background:linear-gradient(145deg,#4a3423,#33231c);box-shadow:0 0 0 2px #e9b85f24,0 12px 28px #08050355}
+.card p{margin:6px 0 12px;color:#d0bda8;font-size:12px;line-height:1.9}
+.card .card-metrics{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:auto;padding-top:10px}
+.card-metrics span{display:block;padding:7px;border:1px solid #584231;border-radius:10px;background:#241a15;color:#bfae9a;font-size:10px}
+.card-metrics b{display:block;margin-top:2px;color:#ffdda0;font-size:12px}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border:1px solid #775a3c;border-radius:30px;background:#493322;color:#f4cf8c;font-size:10px}
+.tag.good{border-color:#477d59;background:#203a2b;color:var(--green)}
+.tag.bad{border-color:#8b514a;background:#472724;color:#ffaaa0}
+.good{color:var(--green)}.bad{color:var(--red)}.blue{color:var(--blue)}
+.note{padding:10px 13px;border-right:3px solid var(--gold);border-radius:10px;background:#3a2b20;color:#d8c5ad;font-size:11px;line-height:1.9}
+.hidden{display:none!important}
+.bar{height:10px;overflow:hidden;border:1px solid #604832;border-radius:20px;background:#1a1310}
+.bar>i{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#b87937,#ffd98b);transition:width .35s ease}
+.progress{display:flex;align-items:center;gap:9px}.progress .bar{flex:1}
+.pill{display:inline-flex;align-items:center;padding:3px 10px;border:1px solid #6a5038;border-radius:30px;background:#3a2a20;color:#e9c995;font-size:10px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{min-height:38px;padding:6px 12px;background:#38291f;color:#d9c5ad;font-size:12px}
+.tabs button.active{border-color:var(--gold);background:#604326;color:#ffdda0}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--muted);font-weight:normal}
+.table-wrap{overflow:auto}.log{max-height:320px;overflow:auto}
+.log div{padding:10px 8px;border-bottom:1px solid #493629;font-size:12px;line-height:1.9}
+.log div:first-child{border:1px solid #6a5038;border-radius:10px;background:#3b2a1e}
+.result{margin-top:10px;padding:13px;border:1px solid #72583e;border-radius:13px;background:linear-gradient(110deg,#403020,#302219);font-size:12px;line-height:1.9}
+.small{color:#bfae9a;font-size:10px;line-height:1.8}
+.foot{padding:22px 14px;text-align:center;color:#a99681;font-size:10px}
+.guide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.guide-step{padding:12px;border:1px solid #5b4533;border-radius:13px;background:#33251d}
+.guide-step b{display:block;margin-bottom:4px;color:var(--gold2);font-size:12px}
+.guide-step span{display:block;color:#c8b7a3;font-size:11px;line-height:1.9}
+.coach{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;margin-top:12px;padding:14px;border:1px solid #86653e;border-radius:15px;background:linear-gradient(110deg,#493321,#30221a)}
+.coach strong{display:block;margin-bottom:4px;color:#ffe1ad;font-size:14px}
+.coach p{margin:0;color:#d4c0a8;font-size:11px;line-height:1.9}
+.coach .coach-value{color:var(--gold2);font-size:15px;font-weight:800;white-space:nowrap}
+.cycle-panel{overflow:hidden}
+.cycle-wheel{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:140px 140px 140px;align-items:center;justify-items:center;gap:12px;max-width:760px;min-height:480px;margin:18px auto 8px}
+.cycle-wheel:before{position:absolute;width:min(78%,510px);aspect-ratio:1;border:2px dashed #a87a4c;border-radius:50%;box-shadow:0 0 0 10px #e9b85f0a,inset 0 0 0 10px #e9b85f08;content:""}
+.cycle-node{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:min(100%,190px);min-height:102px;padding:12px 9px;border:1px solid #795a3d;border-radius:16px;background:linear-gradient(145deg,#4b3525,#33241c);box-shadow:0 9px 22px #09060466;text-align:center}
+.cycle-node b{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:var(--gold);color:#2b1a0e;font-size:13px}
+.cycle-node strong{color:#fff0d8;font-size:13px}.cycle-node small{color:#cdb89e;font-size:10px;line-height:1.6}
 .n1{grid-area:1/2}.n2{grid-area:2/3}.n3{grid-area:3/3}.n4{grid-area:3/2}.n5{grid-area:3/1}.n6{grid-area:2/1}
-.cycle-center{grid-area:2/2;z-index:2;width:140px;height:140px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle,#41418c,#24245f 75%);border:2px solid var(--green);box-shadow:0 0 0 8px #69e0ad14,0 10px 24px #07082c88}.cycle-center span{font-size:42px;line-height:1;color:var(--green)}.cycle-center strong{font-size:12px;color:#fff}.cycle-center small{font-size:10px;color:#d2d1f2}.cycle-hint{text-align:center;color:#c7c7eb;font-size:11px;margin:6px 0 0}
-.statement-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}.statement-card{min-width:0;padding:12px;border-radius:13px;background:linear-gradient(145deg,#303276,#22245f);border:1px solid #57589b;display:flex;flex-direction:column;gap:5px}.statement-card span{font-size:11px;color:#d0d0ef}.statement-card b{font-size:14px;color:var(--green);overflow-wrap:anywhere}.holding-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.holding-card{padding:13px;border-radius:15px;background:linear-gradient(145deg,#333477,#22245f);border:1px solid #5b5ca0}.holding-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.holding-head strong{font-size:13px}.holding-income{display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px;padding:9px;border-radius:10px;background:#1a1c50}.holding-income span,.holding-split{font-size:11px;color:#c9c9eb}.holding-income b{font-size:16px;color:var(--green)}.holding-split{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.holding-action{margin-top:11px}
-@media(max-width:620px){.cycle-wheel{min-height:0;display:flex;flex-direction:column;gap:8px;padding:8px 0}.cycle-wheel:before{width:0;height:0;border:0;box-shadow:none}.cycle-node{width:100%;min-height:0;display:grid;grid-template-columns:32px 1fr;grid-template-rows:auto auto;text-align:right;justify-items:start;padding:10px 12px}.cycle-node b{grid-row:1/3;grid-column:1}.cycle-node strong{grid-column:2}.cycle-node small{grid-column:2}.cycle-node:not(.n6):after{content:"↓";position:absolute;bottom:-17px;right:50%;color:var(--purple);font-size:17px;z-index:3}.n1,.n2,.n3,.n4,.n5,.n6{grid-area:auto}.cycle-center{width:100%;height:auto;min-height:75px;border-radius:15px;order:7;display:grid;grid-template-columns:45px 1fr;justify-items:start;text-align:right;padding:8px 14px}.cycle-center span{grid-row:1/3;font-size:34px}.cycle-center strong,.cycle-center small{justify-self:start}.cycle-center:before{content:"↶";position:absolute;left:13px;color:var(--purple);font-size:20px}.statement-cards,.holding-cards{grid-template-columns:1fr}}
-
+.cycle-center{z-index:2;grid-area:2/2;display:flex;flex-direction:column;align-items:center;justify-content:center;width:138px;height:138px;border:2px solid var(--gold);border-radius:50%;background:radial-gradient(circle,#604327,#34251d 75%);box-shadow:0 0 0 8px #e9b85f12,0 10px 24px #08050388;text-align:center}
+.cycle-center span{color:var(--gold2);font-size:40px;line-height:1}.cycle-center strong{color:#fff0d8;font-size:12px}.cycle-center small{color:#d6c2a8;font-size:10px}
+.cycle-hint{margin:6px 0 0;color:#cbb69c;font-size:11px;text-align:center}
+.statement-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+.statement-card{display:flex;flex-direction:column;gap:5px;min-width:0;padding:12px;border:1px solid #604832;border-radius:13px;background:linear-gradient(145deg,#3b2a20,#2c2019)}
+.statement-card span{color:#cdbba5;font-size:11px}.statement-card b{color:var(--gold2);font-size:14px;overflow-wrap:anywhere}
+.holding-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.holding-card{padding:14px;border:1px solid #604832;border-radius:15px;background:linear-gradient(145deg,#3b2b20,#2c2019)}
+.holding-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.holding-head strong{font-size:13px}.holding-income{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 8px;padding:10px;border-radius:10px;background:#241a15}
+.holding-income span,.holding-split{color:#c7b49c;font-size:11px}.holding-income b{color:var(--gold2);font-size:16px}
+.holding-split{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.holding-action{margin-top:11px}
+@media(max-width:680px){
+  .wrap{padding:10px}header{padding:27px 12px 24px}.panel{padding:14px;border-radius:17px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:1fr}
+  .guide-grid{grid-template-columns:1fr}.coach{grid-template-columns:1fr}.coach .coach-value{white-space:normal}
+  .cycle-wheel{display:flex;flex-direction:column;gap:8px;min-height:0;padding:8px 0}
+  .cycle-wheel:before{display:none}.cycle-node{display:grid;grid-template-columns:32px 1fr;grid-template-rows:auto auto;justify-items:start;width:100%;min-height:0;padding:10px 12px;text-align:right}
+  .cycle-node b{grid-row:1/3;grid-column:1}.cycle-node strong,.cycle-node small{grid-column:2}
+  .cycle-node:not(.n6):after{position:absolute;z-index:3;right:50%;bottom:-17px;color:var(--gold);font-size:17px;content:"↓"}
+  .n1,.n2,.n3,.n4,.n5,.n6{grid-area:auto}
+  .cycle-center{order:7;display:grid;grid-template-columns:45px 1fr;justify-items:start;width:100%;height:auto;min-height:76px;padding:8px 14px;border-radius:15px;text-align:right}
+  .cycle-center span{grid-row:1/3;font-size:34px}.cycle-center strong,.cycle-center small{justify-self:start}
+  .statement-cards,.holding-cards{grid-template-columns:1fr}
+}
+@media(max-width:390px){.grid{grid-template-columns:1fr}.stat{min-height:82px}.actions button{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 
 <link rel="manifest" href="./manifest.webmanifest">
@@ -70,22 +128,22 @@ select{background:#292b6b;border-color:#6666a8}.coach{background:linear-gradient
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 </head>
 <body>
-<header><div class="wrap"><h1>مسیر ثروت و کسب‌وکار</h1><div class="sub">شبیه‌ساز آموزشی تصمیم‌های مالی، سرمایه‌گذاری و اداره کسب‌وکار ــ نسخه ۴</div></div></header>
+<header><div class="wrap"><h1>مسیر ثروت و کسب‌وکار</h1><div class="sub">بازی مدیریتی و مالی؛ از انتخاب فرصت تا ساختن آینده‌ای مستقل</div></div></header>
 <main class="wrap">
 <section id="setup" class="panel">
-<h2>آغاز مسیر</h2><p class="sub">هر بازی یک سناریوی مستقل است. مبالغ بر حسب میلیون تومان و صرفاً برای شبیه‌سازی آموزشی هستند.</p>
+<h2>سفر شما از اینجا آغاز می‌شود</h2><p class="sub">نقش خود را انتخاب کن، سرمایه اولیه را تعیین کن و در یک اقتصاد متغیر، تصمیم‌هایی بگیر که آینده کسب‌وکارت را می‌سازند. همه مبالغ به میلیون تومان و فرضی‌اند.</p>
 <div class="grid">
-<div><label for="profile">پروفایل اقتصادی</label><select id="profile"><option value="employee">کارمند</option><option value="technician">تکنسین مستقل</option><option value="workshop">صاحب کارگاه</option><option value="trader">بازرگان</option><option value="manager">مدیر شرکت خدماتی</option><option value="investor">سرمایه‌گذار</option></select></div>
+<div><label for="profile">نقش شما در اقتصاد</label><select id="profile"><option value="employee">کارمند</option><option value="technician">تکنسین مستقل</option><option value="workshop">صاحب کارگاه</option><option value="trader">بازرگان</option><option value="manager">مدیر شرکت خدماتی</option><option value="investor">سرمایه‌گذار</option></select></div>
 <div><label for="capital">نقدینگی آغازین (میلیون تومان)</label><select id="capital"><option value="100">۱۰۰</option><option value="300">۳۰۰</option><option value="500" selected>۵۰۰</option><option value="1000">۱٬۰۰۰</option><option value="3000">۳٬۰۰۰</option></select></div>
-<div><label for="difficulty">شرایط اقتصادی سناریو</label><select id="difficulty"><option value="easy">آرام‌تر</option><option value="normal" selected>متغیر</option><option value="hard">پرفشار</option></select></div>
-<div><label for="goal">هدف شخصی در مسیر سریع</label><select id="goal"><option value="factory">راه‌اندازی واحد تولیدی (۸٬۰۰۰)</option><option value="trade">ساخت کسب‌وکار بازرگانی (۶٬۰۰۰)</option><option value="service">شرکت خدماتی مستقل (۵٬۰۰۰)</option><option value="freedom">دو برابر کردن درآمد کم‌وابسته نسبت به هزینه‌ها</option></select></div>
-</div><div class="actions"><button class="primary" id="startBtn">شروع بازی</button><button id="resumeBtn" class="hidden">ادامه بازی ذخیره‌شده</button></div>
+<div><label for="difficulty">وضعیت بازار</label><select id="difficulty"><option value="easy">آرام‌تر</option><option value="normal" selected>متغیر</option><option value="hard">پرفشار</option></select></div>
+<div><label for="goal">مقصد نهایی شما</label><select id="goal"><option value="factory">راه‌اندازی واحد تولیدی (۸٬۰۰۰)</option><option value="trade">ساخت کسب‌وکار بازرگانی (۶٬۰۰۰)</option><option value="service">شرکت خدماتی مستقل (۵٬۰۰۰)</option><option value="freedom">دو برابر کردن درآمد کم‌وابسته نسبت به هزینه‌ها</option></select></div>
+</div><div class="actions"><button class="primary" id="startBtn">ورود به بازی</button><button id="resumeBtn" class="hidden">ادامه بازی ذخیره‌شده</button></div>
 <div class="note" style="margin-top:12px">نکته: این بازی نسخه‌ای مستقل و آموزشی با الهام از برخی مفاهیم CASHFLOW است؛ محصول رسمی رابرت کیوساکی نیست و قوانین اختصاصی خودش را دارد.</div>
 </section>
 <section id="game" class="hidden">
 <div class="grid" id="dashboard"></div>
 <div class="panel cycle-panel" aria-label="چرخه تصمیم‌گیری ماهانه">
- <div class="section-head"><div><h2>چرخه بازی؛ از تصمیم تا یادگیری</h2><div class="sub">هر دور، یک ماه از زندگی مالی و کسب‌وکار شما را شبیه‌سازی می‌کند.</div></div><span class="pill">چرخه تکرارشونده</span></div>
+ <div class="section-head"><div><h2>نقشه راه یک بازی موفق</h2><div class="sub">هر دور یک ماه است؛ تصمیم امروز، شرایط ماه بعد را شکل می‌دهد.</div></div><span class="pill">چرخه تکرارشونده</span></div>
  <div class="cycle-wheel">
   <div class="cycle-node n1"><b>۱</b><strong>بررسی وضعیت</strong><small>نقدینگی، بدهی و درآمد</small></div>
   <div class="cycle-node n2"><b>۲</b><strong>شناسایی فرصت</strong><small>سه پیشنهاد بازار</small></div>
@@ -97,24 +155,24 @@ select{background:#292b6b;border-color:#6666a8}.coach{background:linear-gradient
  </div>
  <p class="cycle-hint">چرخه را از بالا دنبال کن؛ پس از ثبت نتیجه و آموخته‌ها، بازی به بررسی وضعیت مالی در ماه بعد بازمی‌گردد.</p>
 </div>
-<div class="panel" id="quickGuide"><h2>راهنمای سریع هر ماه</h2><div class="guide-grid">
+<div class="panel" id="quickGuide"><h2>چطور هر ماه هوشمندانه بازی کنی؟</h2><div class="guide-grid">
 <div class="guide-step"><b>۱ ــ وضعیت را بخوان</b><span>نقدینگی، بدهی، هزینه ماهانه و درآمد کم‌وابسته را بررسی کن.</span></div>
 <div class="guide-step"><b>۲ ــ فرصت را بسنج</b><span>هزینه ورود، ریسک، توان اجرا و امکان وصول پول را مقایسه کن.</span></div>
 <div class="guide-step"><b>۳ ــ تصمیم بگیر</b><span>بررسی کن، اجرا کن یا از فرصت بگذر؛ سپس نتیجه ماه را ببین.</span></div>
 </div><div class="coach" id="coachPanel"><div><strong id="coachTitle">وضعیت مالی شما</strong><p id="coachText">راهنمای تصمیم در این قسمت نمایش داده می‌شود.</p></div><div class="coach-value" id="coachValue">—</div></div></div>
 <div class="panel"><div class="section-head"><div><h2 id="phaseTitle">مسابقه موش‌ها</h2><div class="sub" id="phaseDesc"></div></div><div><span class="pill" id="monthPill">ماه ۱</span> <span class="pill" id="profilePill"></span></div></div><div class="progress" style="margin-top:12px"><span class="small">پیشرفت هدف</span><div class="bar"><i id="goalBar"></i></div><b class="small" id="goalPct">۰٪</b></div></div>
 <div class="panel"><div class="section-head"><h2>فرصت‌های بازار این ماه</h2><span class="pill" id="offerCount">۳ فرصت</span></div><div id="offers" class="cards"></div><p class="small">فرصت‌ها با هر ماه تغییر می‌کنند. انتخاب نکردن یک فرصت نیز می‌تواند تصمیمی منطقی باشد.</p></div>
-<div class="panel"><h2>اتاق تصمیم‌گیری</h2><p class="sub">ابتدا فرصت را انتخاب کن؛ سپس سطح ریسک و میزان بررسی را تعیین کن. این سه انتخاب، تصمیم همین ماه را می‌سازند.</p><div class="grid">
+<div class="panel"><h2>میز فرمان تصمیم‌ها</h2><p class="sub">فرصت را انتخاب کن، ریسک را بسنج و پیش از اقدام، اطلاعات لازم را بررسی کن.</p><div class="grid">
 <div><label for="chosen">فرصت منتخب</label><select id="chosen"></select></div>
 <div><label for="risk">ریسک این تصمیم (انتخاب مستقل)</label><select id="risk"><option value="low">کم ــ احتمال موفقیت بیشتر، بازده محدودتر</option><option value="medium" selected>متوسط ــ تعادل ریسک و بازده</option><option value="high">زیاد ــ احتمال موفقیت کمتر، بازده بالقوه بالاتر</option></select></div>
 <div><label for="verifyLevel">سطح بررسی پیش از اجرا</label><select id="verifyLevel"><option value="none">بدون بررسی</option><option value="basic">بررسی پایه (۲ میلیون)</option><option value="deep">بررسی کامل (۶ میلیون)</option></select></div>
 </div><div id="chanceBox" class="result">احتمال موفقیت برآوردی: ــ</div><p class="small">راهنما: «ریسک کم» معمولاً بازده بالقوه را محدود می‌کند؛ «ریسک زیاد» امکان بازده بیشتر و احتمال شکست بالاتر دارد. بررسی اطلاعات، جایگزین قرارداد معتبر یا تحقیق واقعی نیست.</p><div class="actions"><button id="verifyBtn">انجام بررسی اطلاعات</button><button class="primary" id="decideBtn">اجرای تصمیم و پایان ماه</button><button id="passBtn">صرف‌نظر و حفظ نقدینگی</button></div><div class="sub" id="verifyStatus">هنوز بررسی انجام نشده است.</div></div>
 <div class="panel"><div class="section-head"><h2>وضعیت مالی</h2><span class="pill">میلیون تومان</span></div><div class="tabs"><button class="active" data-tab="summary">خلاصه</button><button data-tab="income">عملکرد ماهانه</button><button data-tab="balance">ترازنامه ساده</button><button data-tab="cashflow">جریان نقدی</button></div><div id="statement"></div></div>
 <div class="panel"><div class="section-head"><h2>دارایی‌ها و جریان‌های درآمدی</h2><span class="pill" id="assetCount"></span></div><div id="holdings"></div></div>
-<div class="panel"><h2>گزارش رویدادها و آموخته‌ها</h2><div class="log" id="log" aria-live="polite"></div></div>
+<div class="panel"><h2>دفتر تجربه‌ها و اتفاقات بازار</h2><div class="log" id="log" aria-live="polite"></div></div>
 <div class="actions"><button id="rulesBtn">راهنمای قواعد</button><button id="saveBtn">ذخیره بازی</button><button id="newBtn">شروع بازی جدید</button></div>
 </section>
-</main><div class="foot">نسخه ۴ ــ بدون اتصال به اینترنت، بدون قیمت‌گذاری واقعی بازار و بدون توصیه سرمایه‌گذاری.</div>
+</main><div class="foot">یک شبیه‌ساز آموزشی مستقل؛ ارقام و رویدادها فرضی‌اند و توصیه سرمایه‌گذاری محسوب نمی‌شوند.</div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
