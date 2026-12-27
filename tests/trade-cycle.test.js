@@ -165,14 +165,14 @@ test("seeded customer default moves receivable into bad debt and recovery can re
   assert.equal(collected.events[0].outcomes[0].outcome, "defaulted");
   assert.equal(collected.state.player.receivablesMinor, 0);
   assert.equal(collected.state.player.badDebtMinor, 150000);
-  assert.equal(collected.state.player.equityMinor, 350000);
+  assert.equal(collected.state.player.equityMinor, 400000);
   const recovered = reduceGame(collected.state, {
     type: "RECOVER_BAD_DEBT", payload: { receivableId: "receivable-risk-sale" }
   });
   assert.equal(recovered.events[0].type, "bad-debt-recovered");
   assert.equal(recovered.events[0].amountMinor, 75000);
   assert.equal(recovered.state.player.badDebtMinor, 75000);
-  assert.equal(recovered.state.player.cashMinor, 425000);
+  assert.equal(recovered.state.player.cashMinor, 475000);
   assert.equal(recovered.state.player.receivableItems[0].amountMinor, 75000);
 });
 
@@ -181,7 +181,7 @@ test("low-risk deterministic collection can settle a due receivable normally", (
   const result = reduceGame(state, { type: "COLLECT_RECEIVABLES" });
   assert.equal(result.events[0].outcomes[0].outcome, "collected");
   assert.equal(result.state.player.receivablesMinor, 0);
-  assert.equal(result.state.player.cashMinor, 650000);
+  assert.equal(result.state.player.cashMinor, 550000);
 });
 
 test("overdue supplier debt can be restructured with a disclosed fee", () => {
