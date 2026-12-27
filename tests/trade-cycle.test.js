@@ -41,7 +41,7 @@ test("chapter-one trade loop: buy stock, negotiate a sale, defer payment, then c
   state = act(state, "END_TURN");
   const collected = reduceGame(state, { type: "COLLECT_RECEIVABLES" });
   state = collected.state;
-  assert.equal(collected.events[0].amountMinor, 100000);
+  assert.equal(collected.events[0].collectedMinor, 100000);
   assert.equal(state.player.cashMinor, 550000);
   assert.equal(state.player.receivablesMinor, 0);
   assert.equal(state.player.receivableItems[0].status, "collected");
