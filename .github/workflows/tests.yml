@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - "redesign/**"
+      - "feature/**"
   pull_request:
     branches:
       - main
