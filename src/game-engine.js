@@ -146,6 +146,15 @@ function settleProjects(state, turn, events) {
     }
 
     player.equityMinor = nextEquityMinor;
+    state.history.journal ??= [];
+    if (netMinor > 0) {
+      state.history.journal.push({ turn, type: "project-monthly-net-income", debit: "cash", credit: "project-operating-income", amountMinor: netMinor });
+    } else if (netMinor < 0) {
+      const expenseMinor = -netMinor;
+      const paidMinor = expenseMinor - payableCreatedMinor;
+      if (paidMinor > 0) state.history.journal.push({ turn, type: "project-operating-expense", debit: "project-operating-expense", credit: "cash", amountMinor: paidMinor });
+      if (payableCreatedMinor > 0) state.history.journal.push({ turn, type: "project-operating-expense", debit: "project-operating-expense", credit: "accounts-payable", amountMinor: payableCreatedMinor });
+    }
     const activeMinor = netMinor > 0
       ? multiplyRatio(netMinor, project.ownerDependencyBps, 10000)
       : 0;
@@ -287,6 +296,7 @@ export function reduceGame(previousState, action) {
       if (!Number.isSafeInteger(nextEquityMinor)) throw new RangeError("systemization equity exceeds safe integer range");
       state.player.cashMinor -= project.systemizationCostMinor;
       state.player.equityMinor = nextEquityMinor;
+      state.history.journal.push({ turn: state.campaign.turn, type: "project-systemization-expense", debit: "systemization-expense", credit: "cash", amountMinor: project.systemizationCostMinor });
       project.ownerDependencyBps = 4000;
       project.systemized = true;
       events.push({
