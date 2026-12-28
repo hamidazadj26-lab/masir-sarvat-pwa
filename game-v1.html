@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#bfe7fb">
-<meta name="description" content="نسخه آزمایشی موتور جدید بازی مسیر ثروت">
+<meta name="theme-color" content="#0756b8">
+<meta name="description" content="بازی مدیریتی و مالی مسیر ثروت؛ شبیه‌سازی آموزشی تصمیم‌های کسب‌وکار">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./src/app.css">
-<title>مسیر ثروت — نسخه آزمایشی موتور جدید</title>
+<title>مسیر ثروت — بازی مدیریتی و مالی</title>
 </head>
 <body>
 <main class="shell">
-<header class="top">
+<header class="top" id="top">
   <div><h1>مسیر ثروت</h1><div class="muted">نسخه آزمایشی موتور جدید · فصل پایه‌گذاری</div></div>
   <div class="actions"><span class="tag">دور <b id="turn">۱</b></span><span class="tag">امتیاز اقدام <b id="actionPoints">۲ / ۲</b></span></div>
 </header>
@@ -128,7 +128,7 @@
   <div class="actions"><button id="exportSave" class="muted-button">خروجی پشتیبان JSON</button><label class="tag" for="importSave" style="cursor:pointer">ورود ذخیره JSON</label><input id="importSave" type="file" accept="application/json,.json" hidden><button id="startNew" class="danger">شروع کمپین تازه</button></div>
   <p class="subnote">ذخیره این نسخه جدا از ذخیره‌های قدیمی است. داده‌های V2 و V4 به‌صورت خودکار تبدیل یا حذف نمی‌شوند.</p>
 </section>
-<footer class="footer"><span>نسخه آزمایشی موتور جدید · ارقام فرضی و آموزشی</span><a href="./index.html" style="color:var(--accent)">بازگشت به نسخه قبلی</a></footer>
+<footer class="footer"><span>نسخه اصلی بازی · ارقام فرضی و آموزشی</span><a href="#top" style="color:var(--accent)">بازگشت به بالای صفحه</a></footer>
 </main>
 <script>
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
