@@ -2,15 +2,15 @@
   "id": "./",
   "name": "مسیر ثروت و کسب‌وکار",
   "short_name": "مسیر ثروت",
-  "description": "بازی آموزشی شبیه‌سازی مالی و کسب‌وکار",
+  "description": "بازی آموزشی شبیه‌سازی مالی و کسب‌وکار با رابط فارسی",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#171311",
-  "theme_color": "#2a201b",
+  "background_color": "#dff3ff",
+  "theme_color": "#bfe7fb",
   "icons": [
     {
       "src": "./icons/icon-192.png",
