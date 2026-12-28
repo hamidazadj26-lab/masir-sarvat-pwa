@@ -27,7 +27,7 @@ concurrency:
 jobs:
   deploy:
     environment:
-      name: github-pages-preview
+      name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
@@ -50,6 +50,8 @@ jobs:
           rm -rf _site/.git _site/.github
           cp -a preview-source/src _site/preview/
           cp preview-source/game-v1.html _site/preview/
+          # The preview index redirects to the game, so the game's back-link must leave /preview/.
+          sed -i 's|href="./index.html"|href="../index.html"|' _site/preview/game-v1.html
           cp preview-source/manifest.webmanifest _site/preview/
           cp preview-source/sw.js _site/preview/
           cp -a preview-source/icons _site/preview/
@@ -69,6 +71,13 @@ jobs:
           </body>
           </html>
           EOF
+          test -s _site/index.html
+          test -s _site/preview/index.html
+          test -s _site/preview/game-v1.html
+          test -s _site/preview/src/app.js
+          test -s _site/preview/src/game-engine.js
+          test -s _site/preview/sw.js
+          grep -q 'href="../index.html"' _site/preview/game-v1.html
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
