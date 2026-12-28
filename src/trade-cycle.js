@@ -321,7 +321,7 @@ export function applyTradeAction(state, action) {
       if (interestMinor > player.interestPayableMinor) throw new Error("interest payment exceeds accrued interest");
       const result = payDebt({
         cashMinor: player.cashMinor, debtPrincipalMinor: player.debtPrincipalMinor
-      }, { principalMinor, interestMinor }, state.campaign.turn, "debt-payment-" + state.campaign.turn);
+      }, { principalMinor, interestMinor }, state.campaign.turn, "debt-payment-" + state.campaign.turn, "interest-payable");
       player.cashMinor = result.state.cashMinor;
       player.debtPrincipalMinor = result.state.debtPrincipalMinor;
       player.interestPayableMinor -= interestMinor;
@@ -350,7 +350,10 @@ export function accrueLoanInterest(state) {
     if (!Number.isSafeInteger(accruedMinor)) throw new RangeError("interest accrual exceeds safe integer range");
   }
   if (!Number.isSafeInteger(player.interestPayableMinor + accruedMinor)) throw new RangeError("interest balance exceeds safe integer range");
+  const nextEquityMinor = (player.equityMinor ?? 0) - accruedMinor;
+  if (!Number.isSafeInteger(nextEquityMinor)) throw new RangeError("interest expense exceeds safe integer range");
   player.interestPayableMinor += accruedMinor;
+  player.equityMinor = nextEquityMinor;
   if (accruedMinor > 0) recordJournal(state, { type: "interest-accrued", debit: "interest-expense", credit: "interest-payable", amountMinor: accruedMinor });
   return accruedMinor;
 }

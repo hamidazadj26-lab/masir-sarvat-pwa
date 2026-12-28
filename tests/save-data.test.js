@@ -12,6 +12,22 @@ test("current save round-trips without changing game state", () => {
   assert.deepEqual(decodeSave(raw), state);
 });
 
+test("save validation rejects incomplete financial state", () => {
+  const state = createInitialGameState({ seed: 2027 });
+  delete state.player.cashMinor;
+  const raw = JSON.stringify({ schemaVersion: CURRENT_SAVE_SCHEMA, state });
+  assert.throws(() => decodeSave(raw), /player.cashMinor/);
+});
+
+test("save validation rejects invalid payable records", () => {
+  const state = createInitialGameState({ seed: 2028 });
+  state.player.payableItems.push({
+    id: "bad-payable", amountMinor: -10, dueTurn: 2, status: "open"
+  });
+  const raw = JSON.stringify({ schemaVersion: CURRENT_SAVE_SCHEMA, state });
+  assert.throws(() => decodeSave(raw), /payable amount/);
+});
+
 test("corrupt JSON is rejected without fallback overwrite", () => {
   assert.throws(() => decodeSave("{broken"), /valid JSON/);
 });

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createInitialGameState, reduceGame, replayActions } from "../src/game-engine.js";
+import { calculateBalanceSheet } from "../src/economy.js";
 
 test("new campaign starts with two action points and local market", () => {
   const state = createInitialGameState({ seed: 123 });
@@ -131,6 +132,29 @@ test("monthly project settlement separates active and passive net flow", () => {
   assert.equal(event.activeMinor, 7600);
   assert.equal(event.passiveMinor, 11400);
   assert.equal(settled.state.player.cashMinor, 111000);
+  assert.equal(settled.state.player.equityMinor, 201000);
+  assert.equal(calculateBalanceSheet(settled.state.player).balanced, true);
+  assert.equal(settled.state.history.journal.some(entry => entry.type === "project-systemization-expense"), true);
+  assert.equal(settled.state.history.journal.some(entry => entry.type === "project-monthly-net-income"), true);
+});
+
+test("project operating shortfall creates a dated supplier payable and balances equity", () => {
+  let state = createInitialGameState({ seed: 15, cashMinor: 100000 });
+  state = reduceGame(state, { type: "ACQUIRE_PROJECT", payload: { projectId: "repairService" } }).state;
+  const project = state.player.projects[0];
+  project.monthlyRevenueMinor = 0;
+  project.monthlyCostMinor = 25000;
+  state = reduceGame(state, { type: "END_TURN" }).state;
+  const result = reduceGame(state, { type: "END_TURN" });
+  state = result.state;
+  const payable = state.player.payableItems.find(item => item.source === "project-operating-shortfall");
+  assert.equal(state.player.cashMinor, 0);
+  assert.equal(state.player.operatingPayablesMinor, 15000);
+  assert.equal(payable.amountMinor, 15000);
+  assert.equal(payable.dueTurn, state.campaign.turn);
+  assert.equal(state.player.equityMinor, 75000);
+  assert.equal(calculateBalanceSheet(state.player).balanced, true);
+  assert.equal(state.history.journal.some(entry => entry.credit === "accounts-payable" && entry.amountMinor === 15000), true);
 });
 
 test("project acquisition rejects insufficient unreserved cash", () => {

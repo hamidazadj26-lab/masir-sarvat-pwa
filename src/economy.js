@@ -126,7 +126,7 @@ export function collectReceivable(state, amountMinor, turn, id = "receivable-col
   };
 }
 
-export function payDebt(state, { principalMinor, interestMinor }, turn, id = "debt-payment") {
+export function payDebt(state, { principalMinor, interestMinor }, turn, id = "debt-payment", interestDebitAccount = "interest-expense") {
   assertMinor(state.cashMinor, "cashMinor");
   assertMinor(state.debtPrincipalMinor, "debtPrincipalMinor");
   assertMinor(principalMinor, "principalMinor");
@@ -142,14 +142,14 @@ export function payDebt(state, { principalMinor, interestMinor }, turn, id = "de
     },
     journal: [
       ...(principalMinor ? [createJournalEntry({ id: `${id}-principal`, turn, debit: "debt-principal", credit: "cash", amountMinor: principalMinor, source: "principal-repayment" })] : []),
-      ...(interestMinor ? [createJournalEntry({ id: `${id}-interest`, turn, debit: "interest-expense", credit: "cash", amountMinor: interestMinor, source: "interest-payment" })] : [])
+      ...(interestMinor ? [createJournalEntry({ id: `${id}-interest`, turn, debit: interestDebitAccount, credit: "cash", amountMinor: interestMinor, source: "interest-payment" })] : [])
     ]
   };
 }
 
 export function calculateBalanceSheet(state) {
   const assetKeys = ["cashMinor", "fixedAssetsMinor", "inventoryMinor", "receivablesMinor"];
-  const liabilityKeys = ["debtPrincipalMinor", "otherLiabilitiesMinor"];
+  const liabilityKeys = ["debtPrincipalMinor", "operatingPayablesMinor", "interestPayableMinor", "otherLiabilitiesMinor"];
   for (const key of [...assetKeys, ...liabilityKeys]) assertMinor(state[key] ?? 0, key);
   const equityMinor = state.equityMinor ?? 0;
   if (!Number.isSafeInteger(equityMinor)) throw new TypeError("equityMinor must be a safe integer");
