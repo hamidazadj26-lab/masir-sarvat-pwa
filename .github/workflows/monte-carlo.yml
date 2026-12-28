@@ -1,0 +1,25 @@
+name: Monte Carlo balance report
+
+on:
+  push:
+    branches:
+      - feature/credit-risk-recovery-v1
+    paths:
+      - "scripts/monte-carlo.js"
+      - "src/**"
+      - ".github/workflows/monte-carlo.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run 1,000 campaigns per strategy
+        run: node scripts/monte-carlo.js 1000

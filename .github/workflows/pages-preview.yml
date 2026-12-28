@@ -1,0 +1,93 @@
+name: Deploy GitHub Pages (main + preview)
+
+on:
+  push:
+    branches:
+      - main
+      - "integration/playable-ui-v1"
+    paths:
+      - "index.html"
+      - "game-v1.html"
+      - "src/**"
+      - "sw.js"
+      - "manifest.webmanifest"
+      - "icons/**"
+      - ".github/workflows/pages-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout production site
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: production
+
+      - name: Checkout preview version
+        uses: actions/checkout@v4
+        with:
+          ref: integration/playable-ui-v1
+          path: preview-source
+
+      - name: Assemble site without replacing the production root
+        run: |
+          mkdir -p _site/preview
+          cp -a production/. _site/
+          rm -rf _site/.git _site/.github
+          cp -a preview-source/src _site/preview/
+          cp preview-source/game-v1.html _site/preview/
+          # The preview index redirects to the game, so the game's back-link must leave /preview/.
+          sed -i 's|href="./index.html"|href="../index.html"|' _site/preview/game-v1.html
+          cp preview-source/manifest.webmanifest _site/preview/
+          cp preview-source/sw.js _site/preview/
+          cp -a preview-source/icons _site/preview/
+          rm -rf _site/preview/.git _site/preview/.github
+          cat > _site/preview/index.html <<'EOF'
+          <!doctype html>
+          <html lang="fa" dir="rtl">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width,initial-scale=1">
+            <meta http-equiv="refresh" content="0;url=./game-v1.html">
+            <title>مسیر ثروت — پیش‌نمایش</title>
+          </head>
+          <body>
+            <p><a href="./game-v1.html">ورود به نسخه آزمایشی مسیر ثروت</a></p>
+            <p><a href="../index.html">بازگشت به سایت اصلی</a></p>
+          </body>
+          </html>
+          EOF
+          test -s _site/index.html
+          test -s _site/preview/index.html
+          test -s _site/preview/game-v1.html
+          test -s _site/preview/src/app.js
+          test -s _site/preview/src/game-engine.js
+          test -s _site/preview/sw.js
+          grep -q 'href="../index.html"' _site/preview/game-v1.html
+          grep -q 'masir-sarvat-preview-v1-pwa' _site/preview/sw.js
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
