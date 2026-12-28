@@ -120,12 +120,14 @@ test("supplier credit creates a payable that can only be settled when due", () =
   assert.equal(state.player.cashMinor, 50000);
   assert.equal(state.player.inventoryMinor, 40000);
   assert.equal(state.player.operatingPayablesMinor, 40000);
+  assert.equal(calculateBalanceSheet(state.player).balanced, true);
   assert.throws(() => reduceGame(state, { type: "PAY_SUPPLIER" }), /no supplier payables are due/);
   state = act(state, "END_TURN");
   const paid = reduceGame(state, { type: "PAY_SUPPLIER" });
   assert.equal(paid.state.player.cashMinor, 10000);
   assert.equal(paid.state.player.operatingPayablesMinor, 0);
   assert.equal(paid.state.player.payableItems[0].status, "paid");
+  assert.equal(calculateBalanceSheet(paid.state.player).balanced, true);
 });
 
 
