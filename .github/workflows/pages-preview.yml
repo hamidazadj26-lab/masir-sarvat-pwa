@@ -78,6 +78,7 @@ jobs:
           test -s _site/preview/src/game-engine.js
           test -s _site/preview/sw.js
           grep -q 'href="../index.html"' _site/preview/game-v1.html
+          grep -q 'masir-sarvat-preview-v1-pwa' _site/preview/sw.js
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
