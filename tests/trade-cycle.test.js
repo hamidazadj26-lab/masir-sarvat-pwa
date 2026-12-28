@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createInitialGameState, reduceGame } from "../src/game-engine.js";
+import { calculateBalanceSheet } from "../src/economy.js";
 
 const act = (state, type, payload = {}) => reduceGame(state, { type, payload }).state;
 
@@ -63,7 +64,6 @@ test("loan interest accrues deterministically and principal and interest repay s
   assert.equal(state.player.debtPrincipalMinor, 40000);
   assert.equal(state.player.interestPayableMinor, 0);
   assert.equal(state.player.loans[0].principalMinor, 40000);
-  const { calculateBalanceSheet } = await import("../src/economy.js");
   assert.equal(calculateBalanceSheet(state.player).balanced, true);
 });
 
