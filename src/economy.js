@@ -126,7 +126,7 @@ export function collectReceivable(state, amountMinor, turn, id = "receivable-col
   };
 }
 
-export function payDebt(state, { principalMinor, interestMinor }, turn, id = "debt-payment") {
+export function payDebt(state, { principalMinor, interestMinor }, turn, id = "debt-payment", interestDebitAccount = "interest-expense") {
   assertMinor(state.cashMinor, "cashMinor");
   assertMinor(state.debtPrincipalMinor, "debtPrincipalMinor");
   assertMinor(principalMinor, "principalMinor");
@@ -142,7 +142,7 @@ export function payDebt(state, { principalMinor, interestMinor }, turn, id = "de
     },
     journal: [
       ...(principalMinor ? [createJournalEntry({ id: `${id}-principal`, turn, debit: "debt-principal", credit: "cash", amountMinor: principalMinor, source: "principal-repayment" })] : []),
-      ...(interestMinor ? [createJournalEntry({ id: `${id}-interest`, turn, debit: "interest-expense", credit: "cash", amountMinor: interestMinor, source: "interest-payment" })] : [])
+      ...(interestMinor ? [createJournalEntry({ id: `${id}-interest`, turn, debit: interestDebitAccount, credit: "cash", amountMinor: interestMinor, source: "interest-payment" })] : [])
     ]
   };
 }
