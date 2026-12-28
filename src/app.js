@@ -2,6 +2,7 @@ import { createInitialGameState, reduceGame, PROJECT_CATALOG } from "./game-engi
 import { encodeSave, decodeSave, detectLegacySave } from "./save-data.js";
 
 const SAVE_KEY = "masirSarvatEngineV1";
+const BACKUP_KEY = SAVE_KEY + ".lastKnownGood";
 const LEGACY_KEYS = ["masirSarvatV4", "masirSarvatV2"];
 const $ = (selector) => document.querySelector(selector);
 const money = (value) => new Intl.NumberFormat("fa-IR").format(value || 0);
@@ -21,6 +22,14 @@ const sectorNames = {
 };
 let state;
 let noticeTimer;
+let recoveryRaw = null;
+
+function setRecoveryLock(locked) {
+  document.querySelectorAll("button, input, select").forEach((element) => {
+    if (element.id === "importSave" || element.id === "exportSave") return;
+    element.disabled = locked;
+  });
+}
 
 function showNotice(message, type) {
   const box = $("#notice");
@@ -31,13 +40,31 @@ function showNotice(message, type) {
   noticeTimer = setTimeout(() => { box.hidden = true; }, 5000);
 }
 
-function save() {
+function save({ replaceCorrupt = false } = {}) {
   try {
-    localStorage.setItem(SAVE_KEY, encodeSave(state));
+    const existing = localStorage.getItem(SAVE_KEY);
+    if (existing !== null) {
+      let existingIsValid = false;
+      try {
+        decodeSave(existing);
+        existingIsValid = true;
+      } catch {
+        recoveryRaw = existing;
+      }
+      if (!existingIsValid && !replaceCorrupt) {
+        throw new Error("ذخیره موجود خراب است؛ برای جلوگیری از حذف داده، ابتدا آن را صادر یا یک فایل معتبر وارد کنید.");
+      }
+      // Preserve the exact previous bytes before any replacement.
+      localStorage.setItem(BACKUP_KEY, existing);
+    }
+    const encoded = encodeSave(state);
+    localStorage.setItem(SAVE_KEY, encoded);
+    recoveryRaw = null;
     $("#saveState").textContent = "ذخیره خودکار فعال";
   } catch (error) {
     $("#saveState").textContent = "ذخیره در این مرورگر ناموفق بود";
     showNotice("ذخیره‌سازی انجام نشد: " + error.message, "error");
+    throw error;
   }
 }
 
@@ -238,9 +265,15 @@ function loadSaved() {
       state = decodeSave(raw);
       render();
       renderEvents([]);
-      return true;
+      return "loaded";
     } catch (error) {
-      showNotice("ذخیره نسخه جدید قابل خواندن نیست؛ نسخه اصلی دست‌نخورده باقی ماند. " + error.message, "error");
+      recoveryRaw = raw;
+      setRecoveryLock(true);
+      $("#saveState").textContent = "ذخیره خراب است؛ داده حفظ شده";
+      $("#legacyWarning").hidden = false;
+      $("#legacyWarning").textContent = "ذخیره فعلی قابل خواندن نیست. برای جلوگیری از حذف اطلاعات، کمپین تازه به‌صورت خودکار ساخته نمی‌شود. ابتدا از دکمه «خروجی ذخیره» نسخه خام را دریافت کنید یا یک فایل ذخیره معتبر وارد کنید. ذخیره اصلی تا آن زمان دست‌نخورده می‌ماند.";
+      showNotice("ذخیره نسخه جدید قابل خواندن نیست؛ داده اصلی حفظ شد. " + error.message, "error");
+      return "blocked";
     }
   }
   for (const key of LEGACY_KEYS) {
@@ -256,11 +289,12 @@ function loadSaved() {
       }
     }
   }
-  return false;
+  return "empty";
 }
 
 $("#startNew").addEventListener("click", () => {
-  if (!state || confirm("کمپین تازه بسازیم؟ ذخیره فعلی نسخه جدید جایگزین می‌شود.")) startNew();
+  if (!state) return showNotice("برای شروع کمپین تازه، ابتدا یک ذخیره معتبر وارد کنید.", "error");
+  if (confirm("کمپین تازه بسازیم؟ ذخیره فعلی نسخه جدید جایگزین می‌شود.")) startNew();
 });
 $("#endTurn").addEventListener("click", () => act("END_TURN"));
 $("#mapLinks").addEventListener("click", (event) => {
@@ -337,11 +371,15 @@ $("#debtForm").addEventListener("submit", (event) => {
   });
 });
 $("#exportSave").addEventListener("click", () => {
-  const blob = new Blob([encodeSave(state)], { type: "application/json" });
+  const content = state ? encodeSave(state) : recoveryRaw;
+  if (typeof content !== "string" || content.length === 0) {
+    return showNotice("ذخیره‌ای برای خروجی گرفتن در دسترس نیست.", "error");
+  }
+  const blob = new Blob([content], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "masir-sarvat-save-v1.json";
+  link.download = state ? "masir-sarvat-save-v1.json" : "masir-sarvat-recovery-raw.txt";
   link.click();
   URL.revokeObjectURL(url);
 });
@@ -352,7 +390,8 @@ $("#importSave").addEventListener("change", async (event) => {
     const imported = decodeSave(await file.text());
     if (!confirm("ذخیره واردشده جایگزین کمپین فعلی نسخه جدید شود؟")) return;
     state = imported;
-    save();
+    save({ replaceCorrupt: true });
+    setRecoveryLock(false);
     render();
     renderEvents([]);
     showNotice("ذخیره نسخه جدید وارد شد.", "success");
@@ -363,4 +402,5 @@ $("#importSave").addEventListener("change", async (event) => {
   }
 });
 
-if (!loadSaved()) startNew();
+const startupStatus = loadSaved();
+if (startupStatus === "empty") startNew();
