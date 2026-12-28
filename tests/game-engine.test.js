@@ -134,6 +134,8 @@ test("monthly project settlement separates active and passive net flow", () => {
   assert.equal(settled.state.player.cashMinor, 111000);
   assert.equal(settled.state.player.equityMinor, 201000);
   assert.equal(calculateBalanceSheet(settled.state.player).balanced, true);
+  assert.equal(settled.state.history.journal.some(entry => entry.type === "project-systemization-expense"), true);
+  assert.equal(settled.state.history.journal.some(entry => entry.type === "project-monthly-net-income"), true);
 });
 
 test("project operating shortfall creates a dated supplier payable and balances equity", () => {
@@ -152,6 +154,7 @@ test("project operating shortfall creates a dated supplier payable and balances 
   assert.equal(payable.dueTurn, state.campaign.turn);
   assert.equal(state.player.equityMinor, 75000);
   assert.equal(calculateBalanceSheet(state.player).balanced, true);
+  assert.equal(state.history.journal.some(entry => entry.credit === "accounts-payable" && entry.amountMinor === 15000), true);
 });
 
 test("project acquisition rejects insufficient unreserved cash", () => {
