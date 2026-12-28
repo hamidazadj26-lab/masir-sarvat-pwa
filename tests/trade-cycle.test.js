@@ -63,6 +63,8 @@ test("loan interest accrues deterministically and principal and interest repay s
   assert.equal(state.player.debtPrincipalMinor, 40000);
   assert.equal(state.player.interestPayableMinor, 0);
   assert.equal(state.player.loans[0].principalMinor, 40000);
+  const { calculateBalanceSheet } = await import("../src/economy.js");
+  assert.equal(calculateBalanceSheet(state.player).balanced, true);
 });
 
 test("trade actions enforce location, action points, counterparty and cash constraints", () => {
