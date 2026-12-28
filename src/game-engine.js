@@ -96,24 +96,56 @@ function availableCash(state) {
 }
 
 function settleProjects(state, turn, events) {
-  for (const project of state.player.projects) {
+  const player = state.player;
+  for (const project of player.projects) {
     if (project.status !== "active" || project.startTurn >= turn) continue;
     const netMinor = project.monthlyRevenueMinor - project.monthlyCostMinor;
+    const nextEquityMinor = (player.equityMinor ?? 0) + netMinor;
+    if (!Number.isSafeInteger(nextEquityMinor)) throw new RangeError("project settlement equity exceeds safe integer range");
+
     let cashDeltaMinor = netMinor;
+    let payableCreatedMinor = 0;
     if (netMinor < 0) {
-      const payableNow = Math.min(availableCash(state), -netMinor);
-      state.player.cashMinor -= payableNow;
-      const shortfall = -netMinor - payableNow;
-      state.player.operatingPayablesMinor += shortfall;
+      const payableNow = Math.max(0, Math.min(availableCash(state), -netMinor));
+      player.cashMinor -= payableNow;
+      payableCreatedMinor = -netMinor - payableNow;
+      if (payableCreatedMinor > 0) {
+        const nextPayables = player.operatingPayablesMinor + payableCreatedMinor;
+        const dueTurn = turn + 1;
+        if (!Number.isSafeInteger(nextPayables) || !Number.isSafeInteger(dueTurn)) {
+          throw new RangeError("project operating payable exceeds safe integer range");
+        }
+        player.operatingPayablesMinor = nextPayables;
+        player.payableItems ??= [];
+        const payableId = "payable-project-" + project.id + "-" + turn;
+        if (player.payableItems.some(item => item.id === payableId)) {
+          throw new Error("duplicate project operating payable");
+        }
+        player.payableItems.push({
+          id: payableId,
+          projectId: project.id,
+          amountMinor: payableCreatedMinor,
+          dueTurn,
+          status: "open",
+          restructureCount: 0,
+          source: "project-operating-shortfall"
+        });
+        events.push({
+          type: "project-operating-shortfall",
+          projectId: project.id,
+          payableId,
+          payableCreatedMinor,
+          dueTurn
+        });
+      }
       cashDeltaMinor = -payableNow;
-      events.push({
-        type: "project-operating-shortfall",
-        projectId: project.id,
-        payableCreatedMinor: shortfall
-      });
     } else {
-      state.player.cashMinor += netMinor;
+      const nextCashMinor = player.cashMinor + netMinor;
+      if (!Number.isSafeInteger(nextCashMinor)) throw new RangeError("project settlement cash exceeds safe integer range");
+      player.cashMinor = nextCashMinor;
     }
+
+    player.equityMinor = nextEquityMinor;
     const activeMinor = netMinor > 0
       ? multiplyRatio(netMinor, project.ownerDependencyBps, 10000)
       : 0;
@@ -251,7 +283,10 @@ export function reduceGame(previousState, action) {
       if (state.campaign.turn <= project.startTurn) throw new Error("project must operate for one turn before systemization");
       spendActionPoint(state, ACTION_COSTS.SYSTEMIZE_PROJECT);
       if (availableCash(state) < project.systemizationCostMinor) throw new Error("insufficient available cash");
+      const nextEquityMinor = (state.player.equityMinor ?? 0) - project.systemizationCostMinor;
+      if (!Number.isSafeInteger(nextEquityMinor)) throw new RangeError("systemization equity exceeds safe integer range");
       state.player.cashMinor -= project.systemizationCostMinor;
+      state.player.equityMinor = nextEquityMinor;
       project.ownerDependencyBps = 4000;
       project.systemized = true;
       events.push({
