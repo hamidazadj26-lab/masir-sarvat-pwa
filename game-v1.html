@@ -18,7 +18,7 @@
 <div id="notice" class="notice" role="status" hidden></div>
 <div id="legacyWarning" class="warning" hidden></div>
 <section class="panel intro-panel" aria-labelledby="howToTitle">
-  <div class="panel-head"><div><h2 id="howToTitle">راهنمای سریع: بازی چگونه پیش می‌رود؟</h2><p class="intro-lead">شما مدیر یک کسب‌وکار فرضی هستید؛ باید با سرمایه محدود، خرید و فروش، وصول پول و کنترل بدهی تصمیم بگیرید.</p></div><span class="tag">شروع پیشنهادی</span></div>
+  <div class="panel-head"><div><h2 id="howToTitle" data-icon="✦">راهنمای سریع: بازی چگونه پیش می‌رود؟</h2><p class="intro-lead">شما مدیر یک کسب‌وکار فرضی هستید؛ باید با سرمایه محدود، خرید و فروش، وصول پول و کنترل بدهی تصمیم بگیرید.</p></div><span class="tag">شروع پیشنهادی</span></div>
   <div class="guide-grid">
     <article class="guide-step"><b>۱. وضعیت را بخوانید</b><span>نقدینگی، کالا، مطالبات و بدهی را در بالای صفحه بررسی کنید.</span></article>
     <article class="guide-step"><b>۲. در بازار حرکت کنید</b><span>برای خرید به راسته تأمین‌کنندگان و برای فروش به میدان مشتریان بروید. هر جابه‌جایی ۱ امتیاز اقدام دارد.</span></article>
@@ -48,26 +48,26 @@
   <div class="metric"><span>ارزش مالکانه مدل</span><strong id="equity">۰</strong></div>
 </section>
 <section class="panel">
-  <div class="panel-head"><h2>موقعیت در نقشه بازار</h2><span class="tag" id="campaignStatus">در جریان</span></div>
+  <div class="panel-head"><h2 data-icon="⌖">موقعیت در نقشه بازار</h2><span class="tag" id="campaignStatus">در جریان</span></div>
   <p>موقعیت فعلی: <strong id="currentPlace">بازار محلی</strong></p>
   <div class="map-links" id="mapLinks"></div>
   <p class="subnote">مسیر پیموده‌شده: <span id="mapVisited"></span></p>
   <div class="panel-head" style="margin-top:12px"><strong id="actionHint"></strong><button id="endTurn">پایان دور و تسویه ماهانه</button></div>
 </section>
 <section class="panel" id="counterpartyPanel" hidden>
-  <div class="panel-head"><h2>طرف معامله</h2><strong id="counterpartyName"></strong></div>
+  <div class="panel-head"><h2 data-icon="♙">طرف معامله</h2><strong id="counterpartyName"></strong></div>
   <p id="counterpartyRisk" class="muted"></p>
   <button id="verifyActor">بررسی طرف معامله</button>
   <p class="subnote">بررسی فقط اطلاعات ریسک را آشکار می‌کند؛ احتمال نکول یا تأخیر را تغییر نمی‌دهد.</p>
 </section>
 <section class="panel">
-  <div class="panel-head"><h2>فرصت‌های کسب‌وکار</h2><span class="tag">هزینه و درآمد بر حسب واحد خرد بازی</span></div>
+  <div class="panel-head"><h2 data-icon="▣">فرصت‌های کسب‌وکار</h2><span class="tag">هزینه و درآمد بر حسب واحد خرد بازی</span></div>
   <div class="two-col" id="projectCatalog"></div>
   <h3 style="margin-top:16px">پروژه‌های شما</h3>
   <div id="ownedProjects"></div>
 </section>
 <section class="panel">
-  <div class="panel-head"><h2>چرخه تجارت</h2><span class="tag">خرید در راسته تأمین‌کنندگان · فروش در میدان مشتریان</span></div>
+  <div class="panel-head"><h2 data-icon="⇄">چرخه تجارت</h2><span class="tag">خرید در راسته تأمین‌کنندگان · فروش در میدان مشتریان</span></div>
   <div class="two-col">
     <form id="purchaseForm" class="mini-card">
       <h3>مذاکره خرید موجودی</h3>
@@ -94,15 +94,15 @@
   <h3 style="margin-top:14px">قراردادهای آماده اجرا</h3><div id="contractList"></div>
 </section>
 <section class="panel">
-  <div class="panel-head"><h2>وصول مطالبات و ریسک اعتباری</h2><button id="collectDue">وصول مطالبات سررسیدشده · ۱ امتیاز</button></div>
+  <div class="panel-head"><h2 data-icon="◈">وصول مطالبات و ریسک اعتباری</h2><button id="collectDue">وصول مطالبات سررسیدشده · ۱ امتیاز</button></div>
   <p id="receivableSummary" class="muted"></p><div id="badDebtList"></div>
 </section>
 <section class="panel">
-  <div class="panel-head"><h2>تعهدات تأمین‌کننده</h2><button id="paySupplier">پرداخت بدهی‌های سررسیدشده · ۱ امتیاز</button></div>
+  <div class="panel-head"><h2 data-icon="▤">تعهدات تأمین‌کننده</h2><button id="paySupplier">پرداخت بدهی‌های سررسیدشده · ۱ امتیاز</button></div>
   <p id="payableSummary" class="muted"></p><div id="payableList"></div>
 </section>
 <section class="panel">
-  <div class="panel-head"><h2>تأمین مالی و بدهی</h2><span class="tag">بهره به‌صورت درصد هر دور</span></div>
+  <div class="panel-head"><h2 data-icon="＄">تأمین مالی و بدهی</h2><span class="tag">بهره به‌صورت درصد هر دور</span></div>
   <div class="two-col">
     <form id="loanForm" class="mini-card">
       <h3>دریافت وام</h3><div class="form-grid">
@@ -119,12 +119,12 @@
   </div>
 </section>
 <section class="panel">
-  <div class="panel-head"><h2>رویدادهای اخیر</h2><button id="inspectMarket" class="muted-button">بررسی تقاضای بازار · ۱ امتیاز</button></div>
+  <div class="panel-head"><h2 data-icon="◷">رویدادهای اخیر</h2><button id="inspectMarket" class="muted-button">بررسی تقاضای بازار · ۱ امتیاز</button></div>
   <div class="field" style="max-width:260px;margin-bottom:10px"><label for="sector">بخش بازار</label><select id="sector"><option value="general">عمومی</option><option value="supply">تأمین</option><option value="demand">تقاضا</option><option value="operations">عملیات</option><option value="trade">تجارت</option></select></div>
   <div id="marketInfo"></div><ul id="eventLog" class="log"><li>هنوز رویدادی ثبت نشده است.</li></ul>
 </section>
 <section class="panel">
-  <div class="panel-head"><h2>ذخیره و پشتیبان</h2><span id="saveState" class="muted">ذخیره خودکار فعال</span></div>
+  <div class="panel-head"><h2 data-icon="⬡">ذخیره و پشتیبان</h2><span id="saveState" class="muted">ذخیره خودکار فعال</span></div>
   <div class="actions"><button id="exportSave" class="muted-button">خروجی پشتیبان JSON</button><label class="tag" for="importSave" style="cursor:pointer">ورود ذخیره JSON</label><input id="importSave" type="file" accept="application/json,.json" hidden><button id="startNew" class="danger">شروع کمپین تازه</button></div>
   <p class="subnote">ذخیره این نسخه جدا از ذخیره‌های قدیمی است. داده‌های V2 و V4 به‌صورت خودکار تبدیل یا حذف نمی‌شوند.</p>
 </section>
