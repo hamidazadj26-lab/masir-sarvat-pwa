@@ -10,7 +10,7 @@ function apply(state, type, payload = {}) {
     const cash = state.player.cashMinor - state.player.reservedCashMinor;
     const canAfford = cash >= card.costMinor;
     const net = (card.monthlyRevenueMinor ?? 0) - (card.monthlyCostMinor ?? 0);
-    const isTradeAction = ["NEGOTIATE_CONTRACT", "BUY_INVENTORY", "SELL_INVENTORY"].includes(type);
+    const isTradeAction = ["MOVE_TO_NODE", "NEGOTIATE_CONTRACT", "BUY_INVENTORY", "SELL_INVENTORY"].includes(type);
     const acceptOpportunity = (card.type === "buy" || card.type === "invest") && canAfford && net > 0 && !isTradeAction;
     const deferExpense = card.type === "expense" && !canAfford;
     const resolved = reduceGame(state, {
