@@ -324,6 +324,7 @@ export function reduceGame(previousState, action) {
       if (!card) throw new Error("current card is not part of the official deck");
       const decision = payload.decision;
       if (decision === "decline") {
+        if (card.type === "expense") throw new Error("هزینه این کارت باید پرداخت یا با کارمزد به تعویق انداخته شود.");
         state.market.previousCardId = card.id;
         state.market.currentCard = null;
         events.push({ type: "card-declined", cardId: card.id, title: card.title });
