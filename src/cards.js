@@ -21,7 +21,7 @@ export function drawCard(seed, counter, previousId = null, nodeId = "local-marke
     "trade-hub": CARD_DECK.filter(card => card.type === "invest"),
     workshop: CARD_DECK.filter(card => card.type === "expense"),
     "customer-square": CARD_DECK.filter(card => card.type !== "expense"),
-    "local-market": CARD_DECK
+    "local-market": CARD_DECK.filter(card => card.type !== "expense")
   };
   const pool = nodePools[nodeId] || CARD_DECK;
   const first = randomIndex(seed, counter, pool.length);
