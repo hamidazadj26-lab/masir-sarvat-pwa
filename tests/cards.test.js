@@ -27,7 +27,7 @@ test("a route landing deterministically draws the card category for that locatio
 
 test("a player must resolve the location card before moving or ending the turn", () => {
   const state = stateAtNode("supplier-lane", 104);
-  assert.throws(() => reduceGame(state, { type: "END_TURN" }), /کارت تصمیم/);
+  assert.throws(() => reduceGame(state, { type: "END_TURN" }), /کارت فعلی/);
   assert.throws(() => reduceGame(state, { type: "MOVE_TO_NODE", payload: { nodeId: "local-market" } }), /کارت فعلی/);
   assert.equal(state.campaign.turn, 1);
 });
