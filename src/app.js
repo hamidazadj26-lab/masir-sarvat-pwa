@@ -230,7 +230,7 @@ function renderCard() {
   const card = state.market.currentCard;
   const host = $("#currentCard");
   if (!card) {
-    host.innerHTML = '<p class="muted">کارت این دور حل شده است. با پایان دور، کارت بعدی آشکار می‌شود.</p>';
+    host.innerHTML = '<p class="muted">برای دریافت کارت، در مسیر حرکت کنید: راسته تأمین‌کنندگان کارت خرید، مرکز مبادلات کارت سرمایه‌گذاری و کارگاه کارت هزینه دارد.</p>';
     return;
   }
   const isExpense = card.type === "expense";
@@ -251,11 +251,7 @@ function ensureCardState() {
     const canonical = CARD_DECK.find(item => item.id === state.market.currentCard.id);
     state.market.currentCard = canonical ? { ...canonical } : null;
   }
-  if (!state.market.currentCard) {
-    const counter = state.rng.streams.cards;
-    state.market.currentCard = drawCard(state.campaign.seed, counter, state.market.previousCardId);
-    state.rng.streams.cards = counter + 1;
-  }
+
 }
 
 function render() {
@@ -293,7 +289,7 @@ function startNew() {
   save();
   render();
   renderEvents([]);
-  showNotice("کمپین تازه آغاز شد. این نسخه آزمایشی است و شرط برد نهایی ندارد.", "info");
+  showNotice("کمپین تازه آغاز شد؛ با حرکت در مسیر، کارت‌های خرید، سرمایه‌گذاری و هزینه دریافت می‌کنید.", "info");
 }
 
 function loadSaved() {
