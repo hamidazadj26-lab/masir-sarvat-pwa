@@ -72,12 +72,19 @@ test("ending a turn restores action points and advances deterministic market sta
 
 test("action log replays to the exact same state", () => {
   const initial = createInitialGameState({ seed: 321 });
+  const firstMove = reduceGame(initial, { type: "MOVE_TO_NODE", payload: { nodeId: "supplier-lane" } }).state;
+  const firstCardId = firstMove.market.currentCard.id;
+  const afterFirstCard = reduceGame(firstMove, { type: "RESOLVE_CARD", payload: { cardId: firstCardId, decision: "decline" } }).state;
+  const afterTurn = reduceGame(afterFirstCard, { type: "END_TURN" }).state;
+  const secondMove = reduceGame(afterTurn, { type: "MOVE_TO_NODE", payload: { nodeId: "local-market" } }).state;
+  const secondCardId = secondMove.market.currentCard.id;
   const actions = [
-    { type: "INSPECT_MARKET", payload: { sectorId: "general" }, actionId: "a1" },
-    { type: "RESOLVE_CARD", payload: { cardId: initial.market.currentCard.id, decision: "decline" }, actionId: "a1-card" },
-    { type: "END_TURN", actionId: "a2" },
-    { type: "MOVE_TO_NODE", payload: { nodeId: "supplier-lane" }, actionId: "a3" },
-    { type: "VERIFY_COUNTERPARTY", payload: { actorId: "supplierNorth" }, actionId: "a4" }
+    { type: "MOVE_TO_NODE", payload: { nodeId: "supplier-lane" }, actionId: "a1" },
+    { type: "RESOLVE_CARD", payload: { cardId: firstCardId, decision: "decline" }, actionId: "a2" },
+    { type: "END_TURN", actionId: "a3" },
+    { type: "MOVE_TO_NODE", payload: { nodeId: "local-market" }, actionId: "a4" },
+    { type: "RESOLVE_CARD", payload: { cardId: secondCardId, decision: "decline" }, actionId: "a5" },
+    { type: "VERIFY_COUNTERPARTY", payload: { actorId: "supplierNorth" }, actionId: "a6" }
   ];
   const finalState = actions.reduce((state, action) => reduceGame(state, action).state, initial);
   assert.deepEqual(replayActions(initial, actions), finalState);
