@@ -265,7 +265,7 @@ function render() {
   $("#debt").textContent = money(p.debtPrincipalMinor + p.interestPayableMinor);
   $("#equity").textContent = money(p.equityMinor);
   $("#campaignStatus").textContent = state.campaign.status === "active" ? "در جریان" : "پایان‌یافته";
-  $("#endTurn").disabled = state.campaign.status !== "active";
+  $("#endTurn").disabled = state.campaign.status !== "active" || Boolean(state.market.currentCard);
   $("#actionHint").textContent = p.actionPoints
     ? "برای این دور " + p.actionPoints + " امتیاز اقدام باقی مانده است."
     : "امتیاز اقدام تمام شده؛ دور را به پایان برسانید.";
@@ -277,6 +277,17 @@ function render() {
   renderContracts();
   renderReceivables();
   renderPayables();
+  const cardPending = Boolean(state.market.currentCard);
+  document.querySelectorAll("button, input, select").forEach((element) => {
+    if (element.id === "exportSave" || element.id === "importSave" || element.closest("#currentCard")) return;
+    if (cardPending) {
+      element.dataset.cardLock = element.disabled ? "1" : "0";
+      element.disabled = true;
+    } else if (element.dataset.cardLock !== undefined) {
+      element.disabled = element.dataset.cardLock === "1";
+      delete element.dataset.cardLock;
+    }
+  });
 }
 
 function act(type, payload) {
