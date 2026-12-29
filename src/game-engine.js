@@ -66,7 +66,7 @@ export function createInitialGameState({ seed, roleId = "starter", cashMinor = 5
         supplierNorth: { id: "supplierNorth", name: "تأمین‌کننده شمال", hiddenRisk: 35, knownRisk: null, verified: false },
         customerLocal: { id: "customerLocal", name: "مشتری محلی", hiddenRisk: 55, knownRisk: null, verified: false }
       },
-      currentCard: drawCard(normalizedSeed, 0),
+      currentCard: null,
       previousCardId: null,
       sectors: Object.fromEntries(
         ["general", "supply", "demand", "operations", "trade"].map((id, index) => [
@@ -77,7 +77,7 @@ export function createInitialGameState({ seed, roleId = "starter", cashMinor = 5
       activeEvents: [], eventQueue: []
     },
     map: { nodes: nodeMap, currentNodeId: "local-market", visitedNodeIds: ["local-market"], unlockedNodeIds: ["local-market"] },
-    rng: { streams: { market: 0, events: 0, actors: 0, deals: 0, cards: 1 } },
+    rng: { streams: { market: 0, events: 0, actors: 0, deals: 0, cards: 0 } },
     history: { actions: [], journal: [], reflections: [], outcomes: [] }
   };
 }
@@ -252,6 +252,7 @@ export function reduceGame(previousState, action) {
       break;
     }
     case "MOVE_TO_NODE": {
+      if (state.market.currentCard) throw new Error("ابتدا کارت فعلی را بپذیرید یا رد کنید.");
       const nodeId = payload.nodeId;
       const current = state.map.nodes[state.map.currentNodeId];
       if (!state.map.nodes[nodeId] || !current.links.includes(nodeId)) throw new Error("destination is not connected to current node");
@@ -260,6 +261,10 @@ export function reduceGame(previousState, action) {
       if (!state.map.visitedNodeIds.includes(nodeId)) state.map.visitedNodeIds.push(nodeId);
       if (!state.map.unlockedNodeIds.includes(nodeId)) state.map.unlockedNodeIds.push(nodeId);
       events.push({ type: "node-visited", nodeId });
+      const cardCounter = state.rng.streams.cards ?? 0;
+      state.market.currentCard = drawCard(state.campaign.seed, cardCounter, state.market.previousCardId, nodeId);
+      state.rng.streams.cards = cardCounter + 1;
+      events.push({ type: "card-drawn", cardId: state.market.currentCard.id, cardType: state.market.currentCard.type, title: state.market.currentCard.title, nodeId });
       break;
     }
     case "ACQUIRE_PROJECT": {
@@ -393,10 +398,6 @@ export function reduceGame(previousState, action) {
       assessSupplierDistress(state, actionTurn, events);
       state.campaign.turn += 1;
       state.player.actionPoints = state.player.maxActionPoints;
-      const cardCounter = state.rng.streams.cards ?? 0;
-      state.market.currentCard = drawCard(state.campaign.seed, cardCounter, state.market.previousCardId);
-      state.rng.streams.cards = cardCounter + 1;
-      events.push({ type: "card-drawn", cardId: state.market.currentCard.id, cardType: state.market.currentCard.type, title: state.market.currentCard.title });
       const shifts = {};
       for (const [sectorId, sector] of Object.entries(state.market.sectors)) {
         const streamCounter = state.rng.streams.events;
