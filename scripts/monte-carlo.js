@@ -5,6 +5,25 @@ const STARTING_CASH = 500000;
 const TRADE_QUANTITY = 10;
 
 function apply(state, type, payload = {}) {
+  if (state.market.currentCard && type !== "RESOLVE_CARD") {
+    const card = state.market.currentCard;
+    const cash = state.player.cashMinor - state.player.reservedCashMinor;
+    const canAfford = cash >= card.costMinor;
+    const net = (card.monthlyRevenueMinor ?? 0) - (card.monthlyCostMinor ?? 0);
+    const isTradeAction = ["MOVE_TO_NODE", "NEGOTIATE_CONTRACT", "BUY_INVENTORY", "SELL_INVENTORY"].includes(type);
+    const acceptOpportunity = (card.type === "buy" || card.type === "invest") && canAfford && net > 0 && state.player.actionPoints > 0 && !isTradeAction;
+    const deferExpense = card.type === "expense" && !canAfford;
+    const resolved = reduceGame(state, {
+      type: "RESOLVE_CARD",
+      payload: {
+        cardId: card.id,
+        decision: card.type === "expense" || acceptOpportunity ? "accept" : "decline",
+        defer: deferExpense
+      }
+    });
+    state = resolved.state;
+    if (type !== "END_TURN" && state.player.actionPoints < 1) return { state, events: resolved.events };
+  }
   return reduceGame(state, { type, payload });
 }
 function endTurn(state) {

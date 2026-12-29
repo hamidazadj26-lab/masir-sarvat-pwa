@@ -3,6 +3,11 @@ import assert from "node:assert/strict";
 import { createInitialGameState, reduceGame, replayActions } from "../src/game-engine.js";
 import { calculateBalanceSheet } from "../src/economy.js";
 
+function endTurn(state) {
+  if (state.market.currentCard) state = reduceGame(state, { type: "RESOLVE_CARD", payload: { cardId: state.market.currentCard.id, decision: "decline" } }).state;
+  return reduceGame(state, { type: "END_TURN" });
+}
+
 test("new campaign starts with two action points and local market", () => {
   const state = createInitialGameState({ seed: 123 });
   assert.equal(state.campaign.chapter, "foundation");
@@ -57,22 +62,29 @@ test("failed actions leave the original state unchanged", () => {
 test("ending a turn restores action points and advances deterministic market state", () => {
   const initialA = createInitialGameState({ seed: 42 });
   const initialB = createInitialGameState({ seed: 42 });
-  const action = { type: "END_TURN", actionId: "end-1" };
-  const a = reduceGame(initialA, action).state;
-  const b = reduceGame(initialB, action).state;
+  const a = endTurn(initialA).state;
+  const b = endTurn(initialB).state;
   assert.equal(a.campaign.turn, 2);
   assert.equal(a.player.actionPoints, 2);
   assert.deepEqual(a.market.sectors, b.market.sectors);
-  assert.equal(a.history.actions[0].turn, 1);
+  assert.equal(a.history.actions.some(item => item.type === "END_TURN" && item.turn === 1), true);
 });
 
 test("action log replays to the exact same state", () => {
   const initial = createInitialGameState({ seed: 321 });
+  const firstMove = reduceGame(initial, { type: "MOVE_TO_NODE", payload: { nodeId: "supplier-lane" } }).state;
+  const firstCardId = firstMove.market.currentCard.id;
+  const afterFirstCard = reduceGame(firstMove, { type: "RESOLVE_CARD", payload: { cardId: firstCardId, decision: "decline" } }).state;
+  const afterTurn = reduceGame(afterFirstCard, { type: "END_TURN" }).state;
+  const secondMove = reduceGame(afterTurn, { type: "MOVE_TO_NODE", payload: { nodeId: "local-market" } }).state;
+  const secondCardId = secondMove.market.currentCard.id;
   const actions = [
-    { type: "INSPECT_MARKET", payload: { sectorId: "general" }, actionId: "a1" },
-    { type: "END_TURN", actionId: "a2" },
-    { type: "MOVE_TO_NODE", payload: { nodeId: "supplier-lane" }, actionId: "a3" },
-    { type: "VERIFY_COUNTERPARTY", payload: { actorId: "supplierNorth" }, actionId: "a4" }
+    { type: "MOVE_TO_NODE", payload: { nodeId: "supplier-lane" }, actionId: "a1" },
+    { type: "RESOLVE_CARD", payload: { cardId: firstCardId, decision: "decline" }, actionId: "a2" },
+    { type: "END_TURN", actionId: "a3" },
+    { type: "MOVE_TO_NODE", payload: { nodeId: "local-market" }, actionId: "a4" },
+    { type: "RESOLVE_CARD", payload: { cardId: secondCardId, decision: "decline" }, actionId: "a5" },
+    { type: "VERIFY_COUNTERPARTY", payload: { actorId: "supplierNorth" }, actionId: "a6" }
   ];
   const finalState = actions.reduce((state, action) => reduceGame(state, action).state, initial);
   assert.deepEqual(replayActions(initial, actions), finalState);
@@ -108,7 +120,7 @@ test("systemization requires operating history and reduces owner dependence", ()
   assert.throws(() => reduceGame(acquired, {
     type: "SYSTEMIZE_PROJECT", payload: { projectId }
   }), /operate for one turn/);
-  const nextTurn = reduceGame(acquired, { type: "END_TURN" }).state;
+  const nextTurn = endTurn(acquired).state;
   const systemized = reduceGame(nextTurn, {
     type: "SYSTEMIZE_PROJECT", payload: { projectId }
   }).state;
@@ -122,11 +134,11 @@ test("monthly project settlement separates active and passive net flow", () => {
     type: "ACQUIRE_PROJECT", payload: { projectId: "repairService" }
   }).state;
   const projectId = acquired.player.projects[0].id;
-  const turn2 = reduceGame(acquired, { type: "END_TURN" }).state;
+  const turn2 = endTurn(acquired).state;
   const systemized = reduceGame(turn2, {
     type: "SYSTEMIZE_PROJECT", payload: { projectId }
   }).state;
-  const settled = reduceGame(systemized, { type: "END_TURN" });
+  const settled = endTurn(systemized);
   const event = settled.events.find((item) => item.type === "project-monthly-settlement");
   assert.equal(event.netMinor, 19000);
   assert.equal(event.activeMinor, 7600);
@@ -144,8 +156,8 @@ test("project operating shortfall creates a dated supplier payable and balances 
   const project = state.player.projects[0];
   project.monthlyRevenueMinor = 0;
   project.monthlyCostMinor = 25000;
-  state = reduceGame(state, { type: "END_TURN" }).state;
-  const result = reduceGame(state, { type: "END_TURN" });
+  state = endTurn(state).state;
+  const result = endTurn(state);
   state = result.state;
   const payable = state.player.payableItems.find(item => item.source === "project-operating-shortfall");
   assert.equal(state.player.cashMinor, 0);

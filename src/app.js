@@ -1,5 +1,6 @@
 import { createInitialGameState, reduceGame, PROJECT_CATALOG } from "./game-engine.js";
 import { encodeSave, decodeSave, detectLegacySave } from "./save-data.js";
+import { CARD_DECK, drawCard } from "./cards.js";
 
 const SAVE_KEY = "masirSarvatEngineV1";
 const BACKUP_KEY = SAVE_KEY + ".lastKnownGood";
@@ -89,6 +90,10 @@ function fmtEvent(event) {
     "project-acquired": "فرصت کسب‌وکار خریداری شد.",
     "project-systemized": "فرایند کسب‌وکار سیستم‌سازی شد.",
     "project-monthly-settlement": "تسویه ماهانه یک پروژه: " + money(event.netMinor) + " واحد خرد",
+    "card-drawn": "کارت تازه: " + event.title,
+    "card-declined": "فرصت رد شد: " + event.title,
+    "card-opportunity-accepted": "فرصت پذیرفته شد؛ سرمایه اولیه: " + money(event.costMinor),
+    "card-expense-resolved": "هزینه کارت ثبت شد: " + money(event.amountMinor) + (event.deferred ? " · با تعویق و کارمزد" : " · پرداخت نقدی"),
     "contract-negotiated": "پیش‌نویس قرارداد ثبت شد: " + money(event.totalMinor) + " واحد خرد",
     "inventory-purchased": "موجودی خریداری شد: " + money(event.amountMinor) + " واحد خرد",
     "inventory-sold": "فروش ثبت شد؛ سود ناخالص: " + money(event.grossProfitMinor) + " واحد خرد",
@@ -221,7 +226,38 @@ function renderPayables() {
   ).join("") : '<p class="muted">بدهی سررسیدشده‌ای ندارید.</p>';
 }
 
+function renderCard() {
+  const card = state.market.currentCard;
+  const host = $("#currentCard");
+  if (!card) {
+    host.innerHTML = '<p class="muted">برای دریافت کارت، در مسیر حرکت کنید: راسته تأمین‌کنندگان کارت خرید، مرکز مبادلات کارت سرمایه‌گذاری و کارگاه کارت هزینه دارد.</p>';
+    return;
+  }
+  const isExpense = card.type === "expense";
+  const net = (card.monthlyRevenueMinor || 0) - (card.monthlyCostMinor || 0);
+  const details = isExpense
+    ? '<p>هزینه: <strong>' + money(card.costMinor) + '</strong> واحد خرد · کارمزد تعویق: ' + (card.deferFeeBps / 100) + '%</p>'
+    : '<p>سرمایه اولیه: <strong>' + money(card.costMinor) + '</strong> · درآمد دوره‌ای: ' + money(card.monthlyRevenueMinor) + ' · هزینه دوره‌ای: ' + money(card.monthlyCostMinor) + '</p><p>خالص دوره‌ای پیش‌بینی‌شده: <strong>' + money(net) + '</strong> واحد خرد · ریسک: ' + esc(card.risk) + '</p>';
+  const actions = isExpense
+    ? '<button data-card-decision="accept"' + (state.player.actionPoints < 1 || state.player.cashMinor - state.player.reservedCashMinor < card.costMinor ? " disabled" : "") + '>پرداخت هزینه · ۱ اقدام</button><button class="muted-button" data-card-decision="defer"' + (state.player.actionPoints < 1 ? " disabled" : "") + '>تعویق با کارمزد · ۱ اقدام</button>'
+    : '<button data-card-decision="accept"' + (state.player.actionPoints < 1 || state.player.cashMinor - state.player.reservedCashMinor < card.costMinor ? " disabled" : "") + '>پذیرش فرصت · ۱ اقدام</button>';
+  host.innerHTML = '<article class="economic-card card-' + esc(card.type) + '"><div class="card-topline"><span class="tag">' + esc(card.category) + '</span><span class="card-type">' + (isExpense ? "هزینه" : card.type === "invest" ? "سرمایه‌گذاری" : "خرید دارایی") + '</span></div><h3>' + esc(card.title) + '</h3><p>' + esc(card.description) + '</p>' + details + '<p class="card-rationale">منطق تصمیم: ' + esc(card.rationale) + '</p><div class="actions">' + actions + (isExpense ? "" : '<button class="ghost-button" data-card-decision="decline">رد کردن</button>') + '</div></article>';
+}
+
+function ensureCardState() {
+  state.market.previousCardId ??= null;
+  state.rng.streams.cards ??= 0;
+  if (state.market.currentCard?.id) {
+    const canonical = CARD_DECK.find(item => item.id === state.market.currentCard.id);
+    state.market.currentCard = canonical ? { ...canonical } : null;
+  }
+
+}
+
 function render() {
+  document.querySelectorAll("button, input, select").forEach((element) => {
+    if (element.id !== "exportSave" && element.id !== "importSave" && !element.closest("#currentCard")) element.disabled = false;
+  });
   const p = state.player;
   $("#turn").textContent = money(state.campaign.turn);
   $("#actionPoints").textContent = p.actionPoints + " / " + p.maxActionPoints;
@@ -236,6 +272,7 @@ function render() {
   $("#actionHint").textContent = p.actionPoints
     ? "برای این دور " + p.actionPoints + " امتیاز اقدام باقی مانده است."
     : "امتیاز اقدام تمام شده؛ دور را به پایان برسانید.";
+  renderCard();
   renderMap();
   renderMarket();
   renderCounterparty();
@@ -243,6 +280,12 @@ function render() {
   renderContracts();
   renderReceivables();
   renderPayables();
+  if (state.market.currentCard) {
+    document.querySelectorAll("button, input, select").forEach((element) => {
+      if (element.id === "exportSave" || element.id === "importSave" || element.closest("#currentCard")) return;
+      element.disabled = true;
+    });
+  }
 }
 
 function act(type, payload) {
@@ -255,7 +298,7 @@ function startNew() {
   save();
   render();
   renderEvents([]);
-  showNotice("کمپین تازه آغاز شد. این نسخه آزمایشی است و شرط برد نهایی ندارد.", "info");
+  showNotice("کمپین تازه آغاز شد؛ با حرکت در مسیر، کارت‌های خرید، سرمایه‌گذاری و هزینه دریافت می‌کنید.", "info");
 }
 
 function loadSaved() {
@@ -263,6 +306,7 @@ function loadSaved() {
   if (raw) {
     try {
       state = decodeSave(raw);
+      ensureCardState();
       render();
       renderEvents([]);
       return "loaded";
@@ -297,6 +341,12 @@ $("#startNew").addEventListener("click", () => {
   if (confirm("کمپین تازه بسازیم؟ ذخیره فعلی نسخه جدید جایگزین می‌شود.")) startNew();
 });
 $("#endTurn").addEventListener("click", () => act("END_TURN"));
+$("#currentCard").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-card-decision]");
+  if (!button || !state.market.currentCard) return;
+  const decision = button.dataset.cardDecision;
+  act("RESOLVE_CARD", { cardId: state.market.currentCard.id, decision: decision === "defer" ? "accept" : decision, defer: decision === "defer" });
+});
 $("#mapLinks").addEventListener("click", (event) => {
   const button = event.target.closest("[data-move]");
   if (button) act("MOVE_TO_NODE", { nodeId: button.dataset.move });
@@ -390,6 +440,7 @@ $("#importSave").addEventListener("change", async (event) => {
     const imported = decodeSave(await file.text());
     if (!confirm("ذخیره واردشده جایگزین کمپین فعلی نسخه جدید شود؟")) return;
     state = imported;
+    ensureCardState();
     save({ replaceCorrupt: true });
     setRecoveryLock(false);
     render();

@@ -18,14 +18,14 @@
 <div id="notice" class="notice" role="status" hidden></div>
 <div id="legacyWarning" class="warning" hidden></div>
 <section class="panel intro-panel" aria-labelledby="howToTitle">
-  <div class="panel-head"><div><h2 id="howToTitle" data-icon="✦">راهنمای سریع: بازی چگونه پیش می‌رود؟</h2><p class="intro-lead">شما مدیر یک کسب‌وکار فرضی هستید؛ باید با سرمایه محدود، خرید و فروش، وصول پول و کنترل بدهی تصمیم بگیرید.</p></div><span class="tag">شروع پیشنهادی</span></div>
+  <div class="panel-head"><div><h2 id="howToTitle" data-icon="✦">راهنمای سریع: بازی چگونه پیش می‌رود؟</h2><p class="intro-lead">شما در یک مسیر چرخه‌ای بازار حرکت می‌کنید؛ در هر ایستگاه ممکن است فرصت خرید، سرمایه‌گذاری یا هزینه‌ای تازه پیش رویتان قرار بگیرد.</p></div><span class="tag">شروع پیشنهادی</span></div>
   <div class="guide-grid">
     <article class="guide-step"><b>۱. وضعیت را بخوانید</b><span>نقدینگی، کالا، مطالبات و بدهی را در بالای صفحه بررسی کنید.</span></article>
-    <article class="guide-step"><b>۲. در بازار حرکت کنید</b><span>برای خرید به راسته تأمین‌کنندگان و برای فروش به میدان مشتریان بروید. هر جابه‌جایی ۱ امتیاز اقدام دارد.</span></article>
-    <article class="guide-step"><b>۳. معامله را کامل کنید</b><span>ابتدا مذاکره و قرارداد را ثبت کنید؛ سپس در بخش قراردادهای آماده اجرا، خرید یا فروش را نهایی کنید. هرکدام ۱ امتیاز اقدام دارد.</span></article>
+    <article class="guide-step"><b>۲. در بازار حرکت کنید</b><span>با حرکت روی مسیر به ایستگاه‌های مختلف بروید؛ هر حرکت ۱ امتیاز اقدام دارد و کارت متناسب با ایستگاه آشکار می‌شود.</span></article>
+    <article class="guide-step"><b>۳. معامله را کامل کنید</b><span>کارت را بررسی کنید؛ فرصت خرید یا سرمایه‌گذاری را بپذیرید یا رد کنید. کارت هزینه را پرداخت یا با کارمزد به تعویق بیندازید.</span></article>
     <article class="guide-step"><b>۴. پول را مدیریت کنید</b><span>مطالبات را در سررسید وصول کنید، بدهی تأمین‌کننده و وام را بپردازید و پیش از پایان دور، ریسک نقدینگی را بسنجید.</span></article>
   </div>
-  <div class="first-move"><strong>اولین حرکت پیشنهادی</strong><span>از «بازار محلی» به «راسته تأمین‌کنندگان» بروید؛ سپس یک قرارداد خرید کوچک مذاکره کنید. هر دور فقط ۲ امتیاز اقدام دارید؛ جابه‌جایی، مذاکره، اجرای قرارداد، بررسی بازار، بررسی طرف معامله، وصول، پرداخت بدهی و عملیات مالی هرکدام معمولاً ۱ امتیاز می‌خواهند. پس بعضی کارها به دور بعد منتقل می‌شوند.</span></div>
+  <div class="first-move"><strong>اولین حرکت پیشنهادی</strong><span>از «بازار محلی» به «راسته تأمین‌کنندگان» حرکت کنید تا کارت خرید دریافت کنید. هر دور ۲ امتیاز اقدام دارید؛ حرکت و پذیرش کارت هرکدام ۱ امتیاز مصرف می‌کنند. رد کردن کارت هزینه اقدام ندارد.</span></div>
   <details class="rules-details">
     <summary>قواعد، اصطلاحات و نکات مهم را ببینید</summary>
     <div class="rules-grid">
@@ -38,6 +38,10 @@
     </div>
   </details>
   <p class="model-limit">شفافیت مدل: این نسخه یک شبیه‌ساز آموزشی با اعداد و رویدادهای فرضی است؛ مبالغ «واحد خرد بازی» هستند و معادل تومان یا ارز واقعی نیستند. بازی به بازار واقعی یا قیمت‌های روز متصل نیست و فعلاً شرط برد یا پایان فصلِ برنده ندارد. هدف این نسخه، تمرین تصمیم‌گیری و دیدن پیامدهای مالی انتخاب‌هاست.</p>
+</section>
+<section class="panel card-panel" aria-labelledby="cardHeading">
+  <div class="panel-head"><div><h2 id="cardHeading" data-icon="▣">کارت تصمیم این دور</h2><p class="muted">با ورود به هر ایستگاه، کارت متناسب با آن مکان دریافت می‌کنید.</p></div><span class="tag">چرخه اقتصادی</span></div>
+  <div id="currentCard" aria-live="polite"></div>
 </section>
 <section class="grid" aria-label="وضعیت مالی">
   <div class="metric"><span>وجه نقد</span><strong id="cash">۰</strong></div>
