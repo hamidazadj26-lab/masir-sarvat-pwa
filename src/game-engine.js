@@ -1,7 +1,7 @@
 import { normalizeSeed, randomInt } from "./rng.js";
 import { multiplyRatio } from "./economy.js";
 import { applyTradeAction, accrueLoanInterest } from "./trade-cycle.js";
-import { drawCard } from "./cards.js";
+import { CARD_DECK, drawCard } from "./cards.js";
 
 export const ACTION_COSTS = Object.freeze({
   INSPECT_MARKET: 1,
@@ -312,8 +312,10 @@ export function reduceGame(previousState, action) {
       break;
     }
     case "RESOLVE_CARD": {
-      const card = state.market.currentCard;
-      if (!card || card.id !== payload.cardId) throw new Error("current card is missing or has changed");
+      const savedCard = state.market.currentCard;
+      if (!savedCard || savedCard.id !== payload.cardId) throw new Error("current card is missing or has changed");
+      const card = CARD_DECK.find(item => item.id === savedCard.id);
+      if (!card) throw new Error("current card is not part of the official deck");
       const decision = payload.decision;
       if (decision === "decline") {
         state.market.previousCardId = card.id;
