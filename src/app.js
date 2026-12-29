@@ -1,6 +1,6 @@
 import { createInitialGameState, reduceGame, PROJECT_CATALOG } from "./game-engine.js";
 import { encodeSave, decodeSave, detectLegacySave } from "./save-data.js";
-import { drawCard } from "./cards.js";
+import { CARD_DECK, drawCard } from "./cards.js";
 
 const SAVE_KEY = "masirSarvatEngineV1";
 const BACKUP_KEY = SAVE_KEY + ".lastKnownGood";
@@ -247,6 +247,10 @@ function renderCard() {
 function ensureCardState() {
   state.market.previousCardId ??= null;
   state.rng.streams.cards ??= 0;
+  if (state.market.currentCard?.id) {
+    const canonical = CARD_DECK.find(item => item.id === state.market.currentCard.id);
+    state.market.currentCard = canonical ? { ...canonical } : null;
+  }
   if (!state.market.currentCard) {
     const counter = state.rng.streams.cards;
     state.market.currentCard = drawCard(state.campaign.seed, counter, state.market.previousCardId);
