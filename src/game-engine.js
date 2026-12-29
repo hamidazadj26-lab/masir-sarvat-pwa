@@ -223,6 +223,7 @@ export function reduceGame(previousState, action) {
   const actionTurn = state.campaign.turn;
   const events = [];
   const payload = action.payload ?? {};
+  if (state.market.currentCard && action.type !== "RESOLVE_CARD") throw new Error("ابتدا کارت فعلی را بپذیرید یا رد کنید.");
   const tradeEvents = applyTradeAction(state, action);
   if (tradeEvents) {
     recordAction(state, action, tradeEvents, actionTurn);
