@@ -3,7 +3,12 @@ import assert from "node:assert/strict";
 import { createInitialGameState, reduceGame } from "../src/game-engine.js";
 import { calculateBalanceSheet } from "../src/economy.js";
 
-const act = (state, type, payload = {}) => reduceGame(state, { type, payload }).state;
+const act = (state, type, payload = {}) => {
+  if (type === "END_TURN" && state.market.currentCard) {
+    state = reduceGame(state, { type: "RESOLVE_CARD", payload: { cardId: state.market.currentCard.id, decision: "decline" } }).state;
+  }
+  return reduceGame(state, { type, payload }).state;
+};
 
 test("chapter-one trade loop: buy stock, negotiate a sale, defer payment, then collect", () => {
   let state = createInitialGameState({ seed: 701, cashMinor: 500000 });
