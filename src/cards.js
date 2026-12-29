@@ -15,11 +15,19 @@ export const CARD_DECK = Object.freeze([
   { id:"warehouse-rack", type:"buy", title:"خرید قفسه انبار", category:"فرصت خرید", description:"قفسه‌بندی ظرفیت نگهداری و آماده‌سازی سفارش را افزایش می‌دهد.", costMinor:42000, monthlyRevenueMinor:13000, monthlyCostMinor:3500, systemizationCostMinor:8000, sectorId:"supply", risk:"کم", rationale:"سرمایه‌گذاری کوچک با هزینه نگهداری پایین." }
 ]);
 
-export function drawCard(seed, counter, previousId = null) {
-  const first = randomIndex(seed, counter, CARD_DECK.length);
-  let card = CARD_DECK[first];
-  if (card.id === previousId) card = CARD_DECK[(first + 1) % CARD_DECK.length];
-  return { ...card };
+export function drawCard(seed, counter, previousId = null, nodeId = "local-market") {
+  const nodePools = {
+    "supplier-lane": CARD_DECK.filter(card => card.type === "buy"),
+    "trade-hub": CARD_DECK.filter(card => card.type === "invest"),
+    workshop: CARD_DECK.filter(card => card.type === "expense"),
+    "customer-square": CARD_DECK.filter(card => card.type !== "expense"),
+    "local-market": CARD_DECK
+  };
+  const pool = nodePools[nodeId] || CARD_DECK;
+  const first = randomIndex(seed, counter, pool.length);
+  let card = pool[first];
+  if (card.id === previousId && pool.length > 1) card = pool[(first + 1) % pool.length];
+  return { ...card, drawnAtNodeId: nodeId };
 }
 
 function randomIndex(seed, counter, length) {
