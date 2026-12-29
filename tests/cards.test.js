@@ -1,42 +1,53 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createInitialGameState, reduceGame } from "../src/game-engine.js";
+import { drawCard } from "../src/cards.js";
 
-function seedFor(type) {
+const PREDECESSOR = { "supplier-lane": "local-market", "trade-hub": "workshop", workshop: "supplier-lane" };
+function stateAtNode(nodeId, seed = 501, cashMinor = 500000) {
+  const state = createInitialGameState({ seed, cashMinor });
+  state.map.currentNodeId = PREDECESSOR[nodeId];
+  return reduceGame(state, { type: "MOVE_TO_NODE", payload: { nodeId } }).state;
+}
+function seedFor(nodeId, type) {
   for (let seed = 1; seed < 10000; seed += 1) {
-    if (createInitialGameState({ seed }).market.currentCard.type === type) return seed;
+    if (drawCard(seed, 0, null, nodeId).type === type) return seed;
   }
-  throw new Error("could not find deterministic seed for " + type);
+  throw new Error("could not find seed for " + nodeId + "/" + type);
 }
 
-test("new campaign draws a deterministic card", () => {
-  const a = createInitialGameState({ seed: 101 });
-  const b = createInitialGameState({ seed: 101 });
+test("a route landing deterministically draws the card category for that location", () => {
+  const a = stateAtNode("supplier-lane", 101);
+  const b = stateAtNode("supplier-lane", 101);
   assert.deepEqual(a.market.currentCard, b.market.currentCard);
-  assert.ok(["buy", "invest", "expense"].includes(a.market.currentCard.type));
+  assert.equal(a.market.currentCard.type, "buy");
+  assert.equal(stateAtNode("trade-hub", 102).market.currentCard.type, "invest");
+  assert.equal(stateAtNode("workshop", 103).market.currentCard.type, "expense");
 });
 
-test("turn cannot advance until the current card is resolved", () => {
-  const state = createInitialGameState({ seed: 102 });
+test("a player must resolve the location card before moving or ending the turn", () => {
+  const state = stateAtNode("supplier-lane", 104);
   assert.throws(() => reduceGame(state, { type: "END_TURN" }), /کارت تصمیم/);
+  assert.throws(() => reduceGame(state, { type: "MOVE_TO_NODE", payload: { nodeId: "local-market" } }), /کارت فعلی/);
   assert.equal(state.campaign.turn, 1);
 });
 
 test("declining a card consumes it without spending an action point", () => {
-  const state = createInitialGameState({ seed: 103 });
+  const state = stateAtNode("supplier-lane", 105);
   const cardId = state.market.currentCard.id;
   const result = reduceGame(state, { type: "RESOLVE_CARD", payload: { cardId, decision: "decline" } });
   assert.equal(result.state.market.currentCard, null);
   assert.equal(result.state.market.previousCardId, cardId);
-  assert.equal(result.state.player.actionPoints, 2);
-  const next = reduceGame(result.state, { type: "END_TURN" }).state;
+  assert.equal(result.state.player.actionPoints, 1);
+  const next = reduceGame(result.state, { type: "MOVE_TO_NODE", payload: { nodeId: "local-market" } }).state;
   assert.ok(next.market.currentCard);
   assert.notEqual(next.market.currentCard.id, cardId);
 });
 
 test("buy and investment cards exchange cash for a productive asset", () => {
-  for (const type of ["buy", "invest"]) {
-    const state = createInitialGameState({ seed: seedFor(type), cashMinor: 500000 });
+  for (const [nodeId, type] of [["supplier-lane", "buy"], ["trade-hub", "invest"]]) {
+    const seed = seedFor(nodeId, type);
+    const state = stateAtNode(nodeId, seed, 500000);
     const card = state.market.currentCard;
     const result = reduceGame(state, { type: "RESOLVE_CARD", payload: { cardId: card.id, decision: "accept" } });
     assert.equal(result.state.player.cashMinor, 500000 - card.costMinor);
@@ -48,7 +59,7 @@ test("buy and investment cards exchange cash for a productive asset", () => {
 });
 
 test("expense card paid immediately reduces cash and equity", () => {
-  const state = createInitialGameState({ seed: seedFor("expense"), cashMinor: 500000 });
+  const state = stateAtNode("workshop", seedFor("workshop", "expense"), 500000);
   const card = state.market.currentCard;
   const result = reduceGame(state, { type: "RESOLVE_CARD", payload: { cardId: card.id, decision: "accept" } });
   assert.equal(result.state.player.cashMinor, 500000 - card.costMinor);
@@ -57,7 +68,7 @@ test("expense card paid immediately reduces cash and equity", () => {
 });
 
 test("expense card can be deferred with a disclosed fee and due date", () => {
-  const state = createInitialGameState({ seed: seedFor("expense"), cashMinor: 500000 });
+  const state = stateAtNode("workshop", seedFor("workshop", "expense"), 500000);
   const card = state.market.currentCard;
   const result = reduceGame(state, { type: "RESOLVE_CARD", payload: { cardId: card.id, decision: "accept", defer: true } });
   const fee = Math.floor(card.costMinor * card.deferFeeBps / 10000);
@@ -68,8 +79,17 @@ test("expense card can be deferred with a disclosed fee and due date", () => {
   assert.equal(result.state.player.equityMinor, 500000 - card.costMinor - fee);
 });
 
-test("card resolution is deterministic and invalid resolution is atomic", () => {
-  const state = createInitialGameState({ seed: 104 });
+test("card effect values come from the canonical deck, not imported save data", () => {
+  const state = stateAtNode("supplier-lane", 106);
+  const card = state.market.currentCard;
+  const canonical = drawCard(106, 0, null, "supplier-lane");
+  state.market.currentCard.costMinor = 1;
+  const result = reduceGame(state, { type: "RESOLVE_CARD", payload: { cardId: card.id, decision: "accept" } });
+  assert.equal(result.state.player.cashMinor, 500000 - canonical.costMinor);
+});
+
+test("invalid card resolution is atomic", () => {
+  const state = stateAtNode("supplier-lane", 107);
   const before = structuredClone(state);
   assert.throws(() => reduceGame(state, { type: "RESOLVE_CARD", payload: { cardId: "wrong", decision: "accept" } }), /missing or has changed/);
   assert.deepEqual(state, before);
