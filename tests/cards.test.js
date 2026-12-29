@@ -58,6 +58,12 @@ test("buy and investment cards exchange cash for a productive asset", () => {
   }
 });
 
+test("expense cards cannot be declined", () => {
+  const state = stateAtNode("workshop", seedFor("workshop", "expense"), 500000);
+  const card = state.market.currentCard;
+  assert.throws(() => reduceGame(state, { type: "RESOLVE_CARD", payload: { cardId: card.id, decision: "decline" } }), /هزینه این کارت/);
+});
+
 test("expense card paid immediately reduces cash and equity", () => {
   const state = stateAtNode("workshop", seedFor("workshop", "expense"), 500000);
   const card = state.market.currentCard;
