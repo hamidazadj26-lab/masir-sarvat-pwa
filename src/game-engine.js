@@ -1,6 +1,7 @@
 import { normalizeSeed, randomInt } from "./rng.js";
 import { multiplyRatio } from "./economy.js";
 import { applyTradeAction, accrueLoanInterest } from "./trade-cycle.js";
+import { drawCard } from "./cards.js";
 
 export const ACTION_COSTS = Object.freeze({
   INSPECT_MARKET: 1,
@@ -8,6 +9,7 @@ export const ACTION_COSTS = Object.freeze({
   MOVE_TO_NODE: 1,
   ACQUIRE_PROJECT: 1,
   SYSTEMIZE_PROJECT: 1,
+  RESOLVE_CARD: 1,
   RESERVE_CASH: 0,
   END_TURN: 0
 });
@@ -64,6 +66,8 @@ export function createInitialGameState({ seed, roleId = "starter", cashMinor = 5
         supplierNorth: { id: "supplierNorth", name: "تأمین‌کننده شمال", hiddenRisk: 35, knownRisk: null, verified: false },
         customerLocal: { id: "customerLocal", name: "مشتری محلی", hiddenRisk: 55, knownRisk: null, verified: false }
       },
+      currentCard: drawCard(normalizedSeed, 0),
+      previousCardId: null,
       sectors: Object.fromEntries(
         ["general", "supply", "demand", "operations", "trade"].map((id, index) => [
           id,
@@ -73,7 +77,7 @@ export function createInitialGameState({ seed, roleId = "starter", cashMinor = 5
       activeEvents: [], eventQueue: []
     },
     map: { nodes: nodeMap, currentNodeId: "local-market", visitedNodeIds: ["local-market"], unlockedNodeIds: ["local-market"] },
-    rng: { streams: { market: 0, events: 0, actors: 0, deals: 0 } },
+    rng: { streams: { market: 0, events: 0, actors: 0, deals: 0, cards: 1 } },
     history: { actions: [], journal: [], reflections: [], outcomes: [] }
   };
 }
@@ -307,6 +311,60 @@ export function reduceGame(previousState, action) {
       });
       break;
     }
+    case "RESOLVE_CARD": {
+      const card = state.market.currentCard;
+      if (!card || card.id !== payload.cardId) throw new Error("current card is missing or has changed");
+      const decision = payload.decision;
+      if (decision === "decline") {
+        state.market.previousCardId = card.id;
+        state.market.currentCard = null;
+        events.push({ type: "card-declined", cardId: card.id, title: card.title });
+        break;
+      }
+      if (decision !== "accept") throw new Error("unsupported card decision");
+      spendActionPoint(state, ACTION_COSTS.RESOLVE_CARD);
+      const player = state.player;
+      if (card.type === "buy" || card.type === "invest") {
+        if (availableCash(state) < card.costMinor) throw new Error("برای پذیرش این فرصت، نقدینگی آزاد کافی نیست.");
+        const nextFixed = player.fixedAssetsMinor + card.costMinor;
+        if (![nextFixed, player.cashMinor - card.costMinor].every(Number.isSafeInteger)) throw new RangeError("card purchase exceeds safe integer range");
+        player.cashMinor -= card.costMinor;
+        player.fixedAssetsMinor = nextFixed;
+        const projectId = "card-project-" + card.id + "-" + state.campaign.turn;
+        player.projects.push({
+          id: projectId, templateId: "card:" + card.id, title: card.title,
+          sectorId: card.sectorId, status: "active", startTurn: state.campaign.turn,
+          turnsActive: 0, monthlyRevenueMinor: card.monthlyRevenueMinor,
+          monthlyCostMinor: card.monthlyCostMinor,
+          systemizationCostMinor: card.systemizationCostMinor,
+          ownerDependencyBps: 10000, lastSettledTurn: null, sourceCardId: card.id
+        });
+        state.history.journal.push({ turn: state.campaign.turn, type: "card-asset-acquired", debit: "productive-assets", credit: "cash", amountMinor: card.costMinor, cardId: card.id });
+        events.push({ type: "card-opportunity-accepted", cardId: card.id, projectId, costMinor: card.costMinor, monthlyNetMinor: card.monthlyRevenueMinor - card.monthlyCostMinor });
+      } else if (card.type === "expense") {
+        const defer = payload.defer === true;
+        const feeMinor = defer ? multiplyRatio(card.costMinor, card.deferFeeBps, 10000) : 0;
+        const totalMinor = card.costMinor + feeMinor;
+        if (!Number.isSafeInteger(totalMinor)) throw new RangeError("card expense exceeds safe integer range");
+        if (!defer && availableCash(state) < totalMinor) throw new Error("نقدینگی کافی نیست؛ گزینه تعویق را انتخاب کنید.");
+        if (defer) {
+          const dueTurn = state.campaign.turn + 1;
+          player.operatingPayablesMinor += totalMinor;
+          player.payableItems.push({ id: "payable-card-" + card.id + "-" + state.campaign.turn, amountMinor: totalMinor, dueTurn, status: "open", restructureCount: 0, source: "expense-card" });
+          state.history.journal.push({ turn: state.campaign.turn, type: "card-expense-deferred", debit: "operating-expense", credit: "accounts-payable", amountMinor: totalMinor, cardId: card.id });
+        } else {
+          player.cashMinor -= totalMinor;
+          state.history.journal.push({ turn: state.campaign.turn, type: "card-expense-paid", debit: "operating-expense", credit: "cash", amountMinor: totalMinor, cardId: card.id });
+        }
+        player.equityMinor -= totalMinor;
+        events.push({ type: "card-expense-resolved", cardId: card.id, amountMinor: card.costMinor, feeMinor, deferred: defer, dueTurn: defer ? state.campaign.turn + 1 : null });
+      } else {
+        throw new Error("unknown card type");
+      }
+      state.market.previousCardId = card.id;
+      state.market.currentCard = null;
+      break;
+    }
     case "RESERVE_CASH": {
       const amountMinor = payload.amountMinor;
       if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0) throw new TypeError("reserve amount must be a positive safe integer");
@@ -332,6 +390,10 @@ export function reduceGame(previousState, action) {
       assessSupplierDistress(state, actionTurn, events);
       state.campaign.turn += 1;
       state.player.actionPoints = state.player.maxActionPoints;
+      const cardCounter = state.rng.streams.cards ?? 0;
+      state.market.currentCard = drawCard(state.campaign.seed, cardCounter, state.market.previousCardId);
+      state.rng.streams.cards = cardCounter + 1;
+      events.push({ type: "card-drawn", cardId: state.market.currentCard.id, cardType: state.market.currentCard.type, title: state.market.currentCard.title });
       const shifts = {};
       for (const [sectorId, sector] of Object.entries(state.market.sectors)) {
         const streamCounter = state.rng.streams.events;
