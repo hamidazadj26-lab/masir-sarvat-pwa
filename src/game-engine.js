@@ -384,6 +384,7 @@ export function reduceGame(previousState, action) {
       break;
     }
     case "END_TURN": {
+      if (state.market.currentCard) throw new Error("ابتدا کارت تصمیم این دور را بپذیرید یا رد کنید.");
       settleProjects(state, actionTurn, events);
       const interestAccruedMinor = accrueLoanInterest(state);
       if (interestAccruedMinor > 0) events.push({ type: "loan-interest-accrued", amountMinor: interestAccruedMinor });
