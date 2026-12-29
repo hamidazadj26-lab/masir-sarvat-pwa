@@ -4,7 +4,7 @@ import { createInitialGameState, reduceGame } from "../src/game-engine.js";
 import { calculateBalanceSheet } from "../src/economy.js";
 
 const act = (state, type, payload = {}) => {
-  if (type === "END_TURN" && state.market.currentCard) {
+  if (state.market.currentCard && type !== "RESOLVE_CARD") {
     state = reduceGame(state, { type: "RESOLVE_CARD", payload: { cardId: state.market.currentCard.id, decision: "decline" } }).state;
   }
   return reduceGame(state, { type, payload }).state;
