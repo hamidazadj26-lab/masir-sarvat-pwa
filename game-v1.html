@@ -15,18 +15,28 @@
   <div><h1>مسیر ثروت</h1><div class="muted">بازی رومیزی اقتصادی · فصل پایه‌گذاری</div></div>
   <div class="actions"><span class="tag">دور <b id="turn">۱</b></span><span class="tag">امتیاز اقدام <b id="actionPoints">۲ / ۲</b></span></div>
 </header>
-<section class="panel">
+<section class="book-shell" id="gameBook" aria-label="کتاب بازی مسیر ثروت">
+<div class="book-spine" aria-hidden="true"></div>
+<div class="book-page is-active" data-book-page="map"><section class="panel">
   <div class="panel-head"><div><h2 data-icon="⌖">نقشه بازی و مسیر ثروت</h2><p class="muted">در مسیر پنج ایستگاه حرکت کنید، فرصت‌ها را انتخاب کنید و پیامد تصمیم‌ها را ببینید.</p></div><span class="tag" id="campaignStatus">در جریان</span></div>
   <p>موقعیت فعلی: <strong id="currentPlace">بازار محلی</strong></p>
   <div class="cycle-board" aria-label="نقشه قابل لمس پنج ایستگاه بازار"><div class="cycle-center"><strong>چرخه تجارت</strong><span>حرکت در جهت مسیر</span><small>هر حرکت: ۱ اقدام</small></div><div class="map-links" id="mapLinks"></div></div>
   <p class="subnote">مسیر پیموده‌شده: <span id="mapVisited"></span></p>
   <div class="action-bar" aria-live="polite"><div class="action-copy"><span class="action-eyebrow">اقدام بعدی</span><strong id="actionHint">برای ادامه، ایستگاه بعدی را انتخاب کنید.</strong></div><button id="endTurn" class="end-turn-button">پایان دور و تسویه ماهانه</button></div>
 </section>
-<section class="panel card-panel" aria-labelledby="cardHeading">
+</div>
+<div class="book-page" data-book-page="event" hidden><section class="panel card-panel" aria-labelledby="cardHeading">
   <div class="panel-head"><div><h2 id="cardHeading" data-icon="▣">کارت رویداد و تصمیم</h2><p class="muted">هر ایستگاه می‌تواند یک فرصت خرید، سرمایه‌گذاری یا هزینه ایجاد کند.</p></div><span class="tag">کارت فعال</span></div>
-  <div id="currentCard" aria-live="polite"></div>
+  <p class="book-stage-label">ایستگاه فعلی: <strong id="stageTitle">بازار محلی</strong></p><div id="currentCard" aria-live="polite"></div>
 </section>
-<section class="grid key-metrics" aria-label="شاخص‌های اصلی مالی">
+
+<div class="book-page-prompt"><span>صفحه بعد: بررسی انتخاب‌ها</span><button id="openDecision" type="button">ورق بزن و تصمیم بگیر ←</button></div></div>
+<section class="panel book-page decision-page" data-book-page="decision" hidden>
+<div class="panel-head"><div><h2>صفحه تصمیم</h2><p class="muted">گزینه‌ها را بررسی کن و سپس انتخابت را ثبت کن.</p></div><span class="tag">انتخاب بازیکن</span></div><div id="decisionActions"></div></section>
+<section class="panel book-page result-page" data-book-page="result" hidden>
+<div class="panel-head"><div><h2>پیامد تصمیم</h2><p class="muted">نتیجه انتخابت در دفتر مالی ثبت شد.</p></div><span class="tag">نتیجه</span></div>
+<p id="bookResult" class="book-result" aria-live="polite">هنوز تصمیمی ثبت نشده است.</p><button id="returnToMap" type="button">بازگشت به نقشه ←</button></section>
+<div class="book-page finance-page" data-book-page="finance" hidden><section class="grid key-metrics" aria-label="شاخص‌های اصلی مالی">
   <div class="metric primary-metric"><span>وجه نقد</span><strong id="cash">۰</strong></div>
   <div class="metric primary-metric"><span>ارزش مالکانه مدل</span><strong id="equity">۰</strong></div>
 </section>
@@ -38,7 +48,9 @@
     <div class="metric"><span>بدهی عملیاتی</span><strong id="payables">۰</strong></div>
     <div class="metric"><span>اصل و بهره وام</span><strong id="debt">۰</strong></div>
   </section>
-</details>
+</details></div>
+<nav class="book-navigation" aria-label="ورق زدن صفحات بازی">
+<button id="bookPrev" type="button" class="book-nav-secondary">صفحه قبل</button><span id="bookPageLabel" aria-live="polite">صفحه ۱ از ۵ · نقشه</span><button id="bookNext" type="button">ورق بزن ←</button></nav></section>
 <section class="panel intro-panel" aria-labelledby="howToTitle">
   <div class="panel-head"><div><h2 id="howToTitle" data-icon="✦">راهنمای سریع: بازی چگونه پیش می‌رود؟</h2><p class="intro-lead">شما در یک مسیر چرخه‌ای بازار حرکت می‌کنید؛ در هر ایستگاه ممکن است فرصت خرید، سرمایه‌گذاری یا هزینه‌ای تازه پیش رویتان قرار بگیرد.</p></div><span class="tag">شروع پیشنهادی</span></div>
   <div class="guide-grid guide-grid-three">
