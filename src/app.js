@@ -321,7 +321,7 @@ function render() {
   renderPayables();
   if (state.market.currentCard) {
     document.querySelectorAll("button, input, select").forEach((element) => {
-      if (element.id === "exportSave" || element.id === "importSave" || element.closest("#currentCard") || element.closest("#decisionActions")) return;
+      if (element.id === "exportSave" || element.id === "importSave" || element.closest("#currentCard") || element.closest("#decisionActions") || element.closest("#gameBook .book-navigation") || element.id === "openDecision" || element.id === "returnToMap") return;
       element.disabled = true;
     });
   }
