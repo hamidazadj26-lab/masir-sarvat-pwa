@@ -277,3 +277,46 @@ button:focus-visible,summary:focus-visible{
   .guide-step span{font-size:.68rem}
   .end-turn-button{font-size:.7rem}
 }
+
+
+/* Mobile-first hierarchy: playable map before secondary finance. */
+.top h1{color:#fff0c7;text-shadow:0 2px 8px rgba(20,10,4,.42);letter-spacing:.01em}
+.top .muted{color:#f0d7aa;font-weight:600;text-shadow:0 1px 4px rgba(20,10,4,.35)}
+.key-metrics{grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0}
+.key-metrics .primary-metric{min-height:66px;padding:10px 13px}
+.key-metrics .primary-metric strong{font-size:1.12rem}
+.financial-details{margin:10px 0 14px;border:1px solid #cba45f;border-radius:13px;overflow:hidden;background:#f7e7c7;box-shadow:0 4px 12px rgba(20,10,4,.13)}
+.financial-details>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 13px;color:#422a1a;font-weight:800;background:linear-gradient(120deg,#f8e8c6,#e8cb92)}
+.financial-details>summary::-webkit-details-marker{display:none}
+.financial-details>summary:after{content:"＋";font-size:1.05rem;color:#805326}
+.financial-details[open]>summary:after{content:"−"}
+.financial-details>summary span{font-size:.72rem;font-weight:500;color:#735538}
+.secondary-metrics{margin:0;padding:10px;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.secondary-metrics .metric{min-height:58px;padding:8px 10px;box-shadow:none}
+.secondary-metrics .metric strong{font-size:.92rem}
+@media(max-width:600px){
+  .top{padding:10px 0 13px}
+  .top h1{font-size:1.3rem}
+  .key-metrics{margin:8px 0;gap:7px}
+  .key-metrics .primary-metric{min-height:60px}
+  .financial-details>summary{align-items:flex-start;flex-direction:column;gap:1px}
+  .cycle-board{min-height:350px;margin:8px 0 5px}
+  .cycle-board:before{width:66%;height:58%;left:17%;top:21%}
+  .cycle-node{width:34%;min-height:74px;padding:5px 4px}
+  .cycle-node.north{left:33%;top:2%}
+  .cycle-node.east{right:1%;top:32%}
+  .cycle-node.south-east{right:7%;bottom:2%}
+  .cycle-node.south-west{left:7%;bottom:2%}
+  .cycle-node.west{left:1%;top:32%}
+  .cycle-node .node-icon{font-size:1.12rem}
+  .cycle-node .node-number{width:21px;height:21px}
+  .cycle-center{width:36%;padding:6px}
+  .cycle-center strong{font-size:.78rem}
+  .cycle-center span,.cycle-center small{font-size:.6rem}
+}
+@media(max-width:380px){
+  .cycle-board{min-height:330px}
+  .cycle-node{min-height:68px}
+  .cycle-node strong{font-size:.7rem}
+  .key-metrics .primary-metric strong{font-size:1rem}
+}
