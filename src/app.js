@@ -25,6 +25,7 @@ let state;
 let noticeTimer;
 let recoveryRaw = null;
 let bookPage = 'map';
+let activeInteractionPanel = 'guide';
 const bookPageOrder = ['map','event','decision','result','finance'];
 const bookPageNames = {map:'نقشه و ایستگاه',event:'رویداد',decision:'تصمیم',result:'پیامد',finance:'وضعیت مالی'};
 function flipBook(page) {
@@ -319,6 +320,7 @@ function render() {
   renderContracts();
   renderReceivables();
   renderPayables();
+  renderInteractionPanels();
   if (state.market.currentCard) {
     document.querySelectorAll("button, input, select").forEach((element) => {
       if (element.id === "exportSave" || element.id === "importSave" || element.closest("#currentCard") || element.closest("#decisionActions") || element.closest("#gameBook .book-navigation") || element.id === "openDecision" || element.id === "returnToMap") return;
@@ -327,6 +329,22 @@ function render() {
   }
 }
 
+function renderInteractionPanels() {
+ const current=state.map.nodes[state.map.currentNodeId], visited=state.map.visitedNodeIds.length, remaining=state.player.actionPoints, card=state.market.currentCard;
+ $("#guideObjective").textContent=card?"کارت «"+card.title+"» را بررسی و تعیین تکلیف کنید.":remaining>0?"ایستگاه بعدی را از نقشه انتخاب کنید.":"دور را ببندید و تسویه ماهانه را ببینید.";
+ $("#guideDescription").textContent="موقعیت: "+(nodeNames[current.id]||current.title)+" · اقدام باقی‌مانده: "+remaining+" از "+state.player.maxActionPoints+(card?" · یک کارت فعال منتظر تصمیم شماست.":" · هر حرکت یک امتیاز اقدام مصرف می‌کند.");
+ $("#guideProgressBar").style.width=Math.min(100,visited/5*100)+"%"; $("#guideProgressText").textContent=visited+" از ۵ ایستگاه بازدید شده";
+ if(!card){ $("#coachTitle").textContent="هنوز کارتی برای بررسی ندارید."; $("#coachChecks").innerHTML="<p>پس از ورود به ایستگاهی که کارت دارد، هزینه، درآمد، ریسک و توان پرداخت در اینجا نمایش داده می‌شود.</p>";}
+ else {
+ const expense=card.type==="expense", net=(card.monthlyRevenueMinor||0)-(card.monthlyCostMinor||0), available=state.player.cashMinor-state.player.reservedCashMinor, canPay=available>=card.costMinor;
+ $("#coachTitle").textContent="بررسی پیش از «"+card.title+"»";
+ const rows=[["وجه نقد قابل استفاده",money(available)+" واحد خرد"],[expense?"مبلغ هزینه":"سرمایه اولیه",money(card.costMinor)+" واحد خرد"],[expense?"توان پرداخت":"مانده پس از پرداخت",expense?(canPay?"کافی است":"کافی نیست"):money(available-card.costMinor)+" واحد خرد"],...(expense?[["هزینه تعویق",(card.deferFeeBps/100)+"%"]]:[["درآمد دوره‌ای",money(card.monthlyRevenueMinor)+" واحد خرد"],["هزینه دوره‌ای",money(card.monthlyCostMinor)+" واحد خرد"],["خالص دوره‌ای محاسباتی",money(net)+" واحد خرد"],["ریسک اعلام‌شده",String(card.risk)]]),["امتیاز اقدام باقی‌مانده",String(remaining)]];
+ $("#coachChecks").innerHTML=rows.map(([label,value])=>'<div class="coach-row"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong></div>').join("");
+ }
+ const events=state.history.outcomes.slice(-8).reverse().map(fmtEvent);
+ $("#interactionJournal").innerHTML=events.length?events.map(item=>"<li>"+esc(item)+"</li>").join(""):"<li>هنوز رویدادی ثبت نشده است.</li>";
+}
+function setInteractionPanel(name){activeInteractionPanel=name;document.querySelectorAll("[data-panel-tab]").forEach(button=>{const active=button.dataset.panelTab===name;button.classList.toggle("is-selected",active);button.setAttribute("aria-selected",String(active));});document.querySelectorAll("[data-panel-content]").forEach(panel=>{panel.hidden=panel.dataset.panelContent!==name;});}
 function act(type, payload) {
   const ok = dispatch(type, payload);
   if (ok) {
@@ -384,6 +402,10 @@ function loadSaved() {
   return "empty";
 }
 
+$("#interactionCenter").addEventListener("click",event=>{const tab=event.target.closest("[data-panel-tab]");if(tab)setInteractionPanel(tab.dataset.panelTab);});
+$("#fontToggle").addEventListener("click",event=>{const on=document.body.classList.toggle("large-game-text");event.currentTarget.setAttribute("aria-pressed",String(on));event.currentTarget.textContent=on?"اندازه نوشته عادی":"بزرگ‌کردن نوشته";});
+$("#contrastToggle").addEventListener("click",event=>{const on=document.body.classList.toggle("high-game-contrast");event.currentTarget.setAttribute("aria-pressed",String(on));event.currentTarget.textContent=on?"کنتراست عادی":"کنتراست بیشتر";});
+$("#motionToggle").addEventListener("click",event=>{const on=document.body.classList.toggle("reduced-game-motion");event.currentTarget.setAttribute("aria-pressed",String(on));event.currentTarget.textContent=on?"حرکت عادی":"کاهش حرکت";});
 $("#bookPrev").addEventListener("click", () => {
   const index = bookPageOrder.indexOf(bookPage);
   if (index > 0) flipBook(bookPageOrder[index - 1]);
@@ -518,4 +540,5 @@ $("#importSave").addEventListener("change", async (event) => {
 
 const startupStatus = loadSaved();
 if (startupStatus === "empty") startNew();
+setInteractionPanel("guide");
 else if (startupStatus === "loaded" && state.market.currentCard) flipBook("event");
