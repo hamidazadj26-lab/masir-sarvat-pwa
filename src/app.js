@@ -289,6 +289,7 @@ function ensureCardState() {
   state.rng.streams.cards ??= 0;
   state.history.turnReports ??= [];
   state.history.reflections ??= [];
+  state.history.turnStarts ??= [{ turn: state.campaign.turn, cashMinor: state.player.cashMinor, equityMinor: state.player.equityMinor, debtMinor: state.player.debtPrincipalMinor + state.player.interestPayableMinor }];
   if (state.market.currentCard?.id) {
     const canonical = CARD_DECK.find(item => item.id === state.market.currentCard.id);
     state.market.currentCard = canonical ? { ...canonical } : null;
@@ -332,6 +333,8 @@ function render() {
 }
 
 function renderInteractionPanels() {
+ state.history.turnReports ??= [];
+ state.history.reflections ??= [];
  const current=state.map.nodes[state.map.currentNodeId], visited=state.map.visitedNodeIds.length, remaining=state.player.actionPoints, card=state.market.currentCard;
  $("#guideObjective").textContent=card?"کارت «"+card.title+"» را بررسی و تعیین تکلیف کنید.":remaining>0?"ایستگاه بعدی را از نقشه انتخاب کنید.":"دور را ببندید و تسویه ماهانه را ببینید.";
  $("#guideDescription").textContent="موقعیت: "+(nodeNames[current.id]||current.title)+" · اقدام باقی‌مانده: "+remaining+" از "+state.player.maxActionPoints+(card?" · یک کارت فعال منتظر تصمیم شماست.":" · هر حرکت یک امتیاز اقدام مصرف می‌کند.");
@@ -366,12 +369,12 @@ function setInteractionPanel(name){activeInteractionPanel=name;document.querySel
 function act(type, payload) {
   const cardBefore = type === "RESOLVE_CARD" && state.market.currentCard ? { ...state.market.currentCard } : null;
   const reflectionReason = cardBefore ? ($("#decisionReflection")?.value || "").trim().slice(0, 280) : "";
-  const turnBefore = type === "END_TURN" ? {
+  const turnBefore = type === "END_TURN" ? (state.history.turnStarts.find(item => item.turn === state.campaign.turn) || {
     turn: state.campaign.turn,
     cashMinor: state.player.cashMinor,
     equityMinor: state.player.equityMinor,
     debtMinor: state.player.debtPrincipalMinor + state.player.interestPayableMinor
-  } : null;
+  }) : null;
   const ok = dispatch(type, payload);
   if (ok) {
     if (cardBefore) {
@@ -404,6 +407,7 @@ function act(type, payload) {
         declined: turnEvents.filter(item => item.type === "card-declined").length,
         eventCount: turnEvents.length
       });
+      state.history.turnStarts.push({ turn: state.campaign.turn, cashMinor: state.player.cashMinor, equityMinor: state.player.equityMinor, debtMinor: state.player.debtPrincipalMinor + state.player.interestPayableMinor });
       save();
       renderInteractionPanels();
     }
@@ -420,6 +424,8 @@ function act(type, payload) {
 
 function startNew() {
   state = createInitialGameState({ seed: Math.floor(Date.now() % 2147483647), cashMinor: 500000 });
+  state.history.turnReports = [];
+  state.history.turnStarts = [{ turn: state.campaign.turn, cashMinor: state.player.cashMinor, equityMinor: state.player.equityMinor, debtMinor: state.player.debtPrincipalMinor + state.player.interestPayableMinor }];
   save();
   render();
   renderEvents([]);
