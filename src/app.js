@@ -24,6 +24,26 @@ const sectorNames = {
 let state;
 let noticeTimer;
 let recoveryRaw = null;
+let bookPage = 'map';
+const bookPageOrder = ['map','event','decision','result','finance'];
+const bookPageNames = {map:'نقشه و ایستگاه',event:'رویداد',decision:'تصمیم',result:'پیامد',finance:'وضعیت مالی'};
+function flipBook(page) {
+  if (!bookPageOrder.includes(page)) return;
+  const oldIndex = bookPageOrder.indexOf(bookPage);
+  const newIndex = bookPageOrder.indexOf(page);
+  bookPage = page;
+  document.querySelectorAll('[data-book-page]').forEach((element) => {
+    const active = element.dataset.bookPage === page;
+    element.hidden = !active;
+    element.classList.remove('turn-next','turn-prev','is-active');
+    if (active) { void element.offsetWidth; element.classList.add('is-active', newIndex >= oldIndex ? 'turn-next' : 'turn-prev'); }
+  });
+  const index = bookPageOrder.indexOf(page);
+  $('#bookPageLabel').textContent = 'صفحه ' + (index + 1) + ' از ۵ · ' + bookPageNames[page];
+  $('#bookPrev').disabled = index === 0;
+  $('#bookNext').disabled = index === bookPageOrder.length - 1 || (page === 'event' && !state?.market.currentCard);
+  $('#bookNext').textContent = page === 'event' ? 'ورق بزن و تصمیم بگیر ←' : page === 'result' ? 'بازگشت به نقشه ←' : 'ورق بزن ←';
+}
 
 function setRecoveryLock(locked) {
   document.querySelectorAll("button, input, select").forEach((element) => {
@@ -243,10 +263,14 @@ function renderPayables() {
 function renderCard() {
   const card = state.market.currentCard;
   const host = $("#currentCard");
+  $("#stageTitle").textContent = nodeNames[state.map.currentNodeId] || state.map.nodes[state.map.currentNodeId]?.title || "ایستگاه فعلی";
   if (!card) {
-    host.innerHTML = '<p class="muted">برای دریافت کارت، در مسیر حرکت کنید: راسته تأمین‌کنندگان کارت خرید، مرکز مبادلات کارت سرمایه‌گذاری و کارگاه کارت هزینه دارد.</p>';
+    host.innerHTML = '<p class="muted">در این ایستگاه کارت رویداد تازه‌ای وجود ندارد. می‌توانید به نقشه برگردید یا وضعیت مالی را ببینید.</p>';
+    $("#decisionActions").innerHTML = '<p class="muted">برای این ایستگاه تصمیم کارتی در دسترس نیست.</p>';
+    $("#openDecision").disabled = true;
     return;
   }
+  $("#openDecision").disabled = false;
   const isExpense = card.type === "expense";
   const net = (card.monthlyRevenueMinor || 0) - (card.monthlyCostMinor || 0);
   const details = isExpense
@@ -255,7 +279,8 @@ function renderCard() {
   const actions = isExpense
     ? '<button data-card-decision="accept"' + (state.player.actionPoints < 1 || state.player.cashMinor - state.player.reservedCashMinor < card.costMinor ? " disabled" : "") + '>پرداخت هزینه · ۱ اقدام</button><button class="muted-button" data-card-decision="defer"' + (state.player.actionPoints < 1 ? " disabled" : "") + '>تعویق با کارمزد · ۱ اقدام</button>'
     : '<button data-card-decision="accept"' + (state.player.actionPoints < 1 || state.player.cashMinor - state.player.reservedCashMinor < card.costMinor ? " disabled" : "") + '>پذیرش فرصت · ۱ اقدام</button>';
-  host.innerHTML = '<article class="economic-card card-' + esc(card.type) + '"><div class="card-topline"><span class="tag">' + esc(card.category) + '</span><span class="card-type">' + (isExpense ? "هزینه" : card.type === "invest" ? "سرمایه‌گذاری" : "خرید دارایی") + '</span></div><h3>' + esc(card.title) + '</h3><p>' + esc(card.description) + '</p>' + details + '<p class="card-rationale">منطق تصمیم: ' + esc(card.rationale) + '</p><div class="actions">' + actions + (isExpense ? "" : '<button class="ghost-button" data-card-decision="decline">رد کردن</button>') + '</div></article>';
+  host.innerHTML = '<article class="economic-card card-' + esc(card.type) + '"><div class="card-topline"><span class="tag">' + esc(card.category) + '</span><span class="card-type">' + (isExpense ? "هزینه" : card.type === "invest" ? "سرمایه‌گذاری" : "خرید دارایی") + '</span></div><h3>' + esc(card.title) + '</h3><p>' + esc(card.description) + '</p>' + details + '<p class="card-rationale">منطق تصمیم: ' + esc(card.rationale) + '</p></article>';
+  $("#decisionActions").innerHTML = '<div class="decision-choice-list">' + actions + (isExpense ? "" : '<button class="ghost-button" data-card-decision="decline">رد کردن فرصت</button>') + '</div>';
 }
 
 function ensureCardState() {
@@ -270,7 +295,7 @@ function ensureCardState() {
 
 function render() {
   document.querySelectorAll("button, input, select").forEach((element) => {
-    if (element.id !== "exportSave" && element.id !== "importSave" && !element.closest("#currentCard")) element.disabled = false;
+    if (element.id !== "exportSave" && element.id !== "importSave" && !element.closest("#currentCard") && !element.closest("#decisionActions")) element.disabled = false;
   });
   const p = state.player;
   $("#turn").textContent = money(state.campaign.turn);
@@ -296,7 +321,7 @@ function render() {
   renderPayables();
   if (state.market.currentCard) {
     document.querySelectorAll("button, input, select").forEach((element) => {
-      if (element.id === "exportSave" || element.id === "importSave" || element.closest("#currentCard")) return;
+      if (element.id === "exportSave" || element.id === "importSave" || element.closest("#currentCard") || element.closest("#decisionActions") || element.closest("#gameBook .book-navigation") || element.id === "openDecision" || element.id === "returnToMap") return;
       element.disabled = true;
     });
   }
@@ -304,7 +329,16 @@ function render() {
 
 function act(type, payload) {
   const ok = dispatch(type, payload);
-  if (ok) showNotice("اقدام ثبت شد.", "success");
+  if (ok) {
+    showNotice("اقدام ثبت شد.", "success");
+    if (type === "MOVE_TO_NODE") flipBook("event");
+    if (type === "RESOLVE_CARD") {
+      const last = state.history.outcomes[state.history.outcomes.length - 1];
+      $("#bookResult").textContent = last ? fmtEvent(last) : "تصمیم ثبت شد و وضعیت مالی به‌روزرسانی شد.";
+      flipBook("result");
+    }
+    if (type === "END_TURN") flipBook("map");
+  }
 }
 
 function startNew() {
@@ -350,12 +384,27 @@ function loadSaved() {
   return "empty";
 }
 
+$("#bookPrev").addEventListener("click", () => {
+  const index = bookPageOrder.indexOf(bookPage);
+  if (index > 0) flipBook(bookPageOrder[index - 1]);
+});
+$("#bookNext").addEventListener("click", () => {
+  if (bookPage === "event") return flipBook(state.market.currentCard ? "decision" : "finance");
+  if (bookPage === "result") return flipBook("map");
+  const index = bookPageOrder.indexOf(bookPage);
+  if (index < bookPageOrder.length - 1) flipBook(bookPageOrder[index + 1]);
+});
+$("#openDecision").addEventListener("click", () => {
+  if (state.market.currentCard) flipBook("decision");
+  else showNotice("در این ایستگاه کارت فعالی برای تصمیم‌گیری وجود ندارد.", "info");
+});
+$("#returnToMap").addEventListener("click", () => flipBook("map"));
 $("#startNew").addEventListener("click", () => {
   if (!state) return showNotice("برای شروع کمپین تازه، ابتدا یک ذخیره معتبر وارد کنید.", "error");
   if (confirm("کمپین تازه بسازیم؟ ذخیره فعلی نسخه جدید جایگزین می‌شود.")) startNew();
 });
 $("#endTurn").addEventListener("click", () => act("END_TURN"));
-$("#currentCard").addEventListener("click", (event) => {
+$("#decisionActions").addEventListener("click", (event) => {
   const button = event.target.closest("[data-card-decision]");
   if (!button || !state.market.currentCard) return;
   const decision = button.dataset.cardDecision;
@@ -469,3 +518,4 @@ $("#importSave").addEventListener("change", async (event) => {
 
 const startupStatus = loadSaved();
 if (startupStatus === "empty") startNew();
+else if (startupStatus === "loaded" && state.market.currentCard) flipBook("event");
