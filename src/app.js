@@ -281,12 +281,15 @@ function renderCard() {
     ? '<button data-card-decision="accept"' + (state.player.actionPoints < 1 || state.player.cashMinor - state.player.reservedCashMinor < card.costMinor ? " disabled" : "") + '>پرداخت هزینه · ۱ اقدام</button><button class="muted-button" data-card-decision="defer"' + (state.player.actionPoints < 1 ? " disabled" : "") + '>تعویق با کارمزد · ۱ اقدام</button>'
     : '<button data-card-decision="accept"' + (state.player.actionPoints < 1 || state.player.cashMinor - state.player.reservedCashMinor < card.costMinor ? " disabled" : "") + '>پذیرش فرصت · ۱ اقدام</button>';
   host.innerHTML = '<article class="economic-card card-' + esc(card.type) + '"><div class="card-topline"><span class="tag">' + esc(card.category) + '</span><span class="card-type">' + (isExpense ? "هزینه" : card.type === "invest" ? "سرمایه‌گذاری" : "خرید دارایی") + '</span></div><h3>' + esc(card.title) + '</h3><p>' + esc(card.description) + '</p>' + details + '<p class="card-rationale">منطق تصمیم: ' + esc(card.rationale) + '</p></article>';
-  $("#decisionActions").innerHTML = '<div class="decision-choice-list">' + actions + (isExpense ? "" : '<button class="ghost-button" data-card-decision="decline">رد کردن فرصت</button>') + '</div>';
+  $("#decisionActions").innerHTML = '<label class="decision-reflection-label" for="decisionReflection">دلیل انتخاب (اختیاری)</label><textarea id="decisionReflection" rows="2" maxlength="280" placeholder="مثلاً نقدینگی را برای فرصت بعدی نگه می‌دارم..."></textarea><div class="decision-choice-list">' + actions + (isExpense ? "" : '<button class="ghost-button" data-card-decision="decline">رد کردن فرصت</button>') + '</div>';
 }
 
 function ensureCardState() {
   state.market.previousCardId ??= null;
   state.rng.streams.cards ??= 0;
+  state.history.turnReports ??= [];
+  state.history.reflections ??= [];
+  state.history.turnStarts ??= [{ turn: state.campaign.turn, cashMinor: state.player.cashMinor, equityMinor: state.player.equityMinor, debtMinor: state.player.debtPrincipalMinor + state.player.interestPayableMinor }];
   if (state.market.currentCard?.id) {
     const canonical = CARD_DECK.find(item => item.id === state.market.currentCard.id);
     state.market.currentCard = canonical ? { ...canonical } : null;
@@ -330,6 +333,8 @@ function render() {
 }
 
 function renderInteractionPanels() {
+ state.history.turnReports ??= [];
+ state.history.reflections ??= [];
  const current=state.map.nodes[state.map.currentNodeId], visited=state.map.visitedNodeIds.length, remaining=state.player.actionPoints, card=state.market.currentCard;
  $("#guideObjective").textContent=card?"کارت «"+card.title+"» را بررسی و تعیین تکلیف کنید.":remaining>0?"ایستگاه بعدی را از نقشه انتخاب کنید.":"دور را ببندید و تسویه ماهانه را ببینید.";
  $("#guideDescription").textContent="موقعیت: "+(nodeNames[current.id]||current.title)+" · اقدام باقی‌مانده: "+remaining+" از "+state.player.maxActionPoints+(card?" · یک کارت فعال منتظر تصمیم شماست.":" · هر حرکت یک امتیاز اقدام مصرف می‌کند.");
@@ -343,11 +348,69 @@ function renderInteractionPanels() {
  }
  const events=state.history.outcomes.slice(-8).reverse().map(fmtEvent);
  $("#interactionJournal").innerHTML=events.length?events.map(item=>"<li>"+esc(item)+"</li>").join(""):"<li>هنوز رویدادی ثبت نشده است.</li>";
+ const decisions=state.history.reflections.slice(-12).reverse();
+ $("#decisionHistory").innerHTML=decisions.length?decisions.map(item=>"<li><strong>دور "+esc(String(item.turn))+" · "+esc(item.title)+"</strong><br>"+esc(item.choice)+(item.reason?"<br><span>"+esc(item.reason)+"</span>":"<br><span>دلیلی ثبت نشده است.</span>")+"</li>").join(""):"<li>هنوز تصمیم کارتی ثبت نشده است.</li>";
+ const reports=state.history.turnReports.slice(-6).reverse();
+ $("#roundReportRows").innerHTML=reports.length?reports.map(report=>'<article class="round-report-card"><strong>دور '+esc(String(report.turn))+'</strong><div class="coach-row"><span>وجه نقد</span><strong>'+money(report.startCashMinor)+' ← '+money(report.endCashMinor)+' ('+(report.endCashMinor-report.startCashMinor>=0?"+":"")+money(report.endCashMinor-report.startCashMinor)+')</strong></div><div class="coach-row"><span>ارزش مالکانه</span><strong>'+money(report.startEquityMinor)+' ← '+money(report.endEquityMinor)+' ('+(report.endEquityMinor-report.startEquityMinor>=0?"+":"")+money(report.endEquityMinor-report.startEquityMinor)+')</strong></div><div class="coach-row"><span>بدهی و بهره</span><strong>'+money(report.startDebtMinor)+' ← '+money(report.endDebtMinor)+'</strong></div><div class="coach-row"><span>اقدام‌ها / فرصت‌ها</span><strong>'+report.actionCount+' اقدام · '+report.accepted+' پذیرش · '+report.declined+' رد</strong></div></article>').join(""):"<p>پس از پایان اولین دور، گزارش مقایسه ابتدا و انتهای دور ساخته می‌شود.</p>";
+ const activeCard=state.market.currentCard, availableCash=state.player.cashMinor-state.player.reservedCashMinor;
+ if(!activeCard){$("#forecastTitle").textContent="کارت فعالی وجود ندارد.";$("#forecastRows").innerHTML="<p>برای مشاهده پیش‌نمایش، از نقشه وارد یک ایستگاه شوید.</p>";$("#compareTitle").textContent="گزینه‌ای برای مقایسه نیست.";$ ("#compareRows").innerHTML="<p>گزینه‌های مجاز کارت فعلی اینجا ظاهر می‌شوند.</p>";}
+ else {
+  const expense=activeCard.type==="expense", fee=expense?Math.round(activeCard.costMinor*activeCard.deferFeeBps/10000):0, net=(activeCard.monthlyRevenueMinor||0)-(activeCard.monthlyCostMinor||0);
+  $("#forecastTitle").textContent=activeCard.title;
+  const forecastRows=expense?[["اثر فوری · پرداخت", "-"+money(activeCard.costMinor)+" نقدینگی"],["اثر فوری · تعویق","بدون پرداخت نقدی اکنون"],["بدهی پس از تعویق",money(activeCard.costMinor+fee)],["کارمزد تعویق",money(fee)],["برچسب","هزینه قطعی؛ انتخاب زمان پرداخت"]]:[["اثر فوری بر نقدینگی","-"+money(activeCard.costMinor)],["مانده نقدی در صورت پذیرش",money(availableCash-activeCard.costMinor)],["تغییر دارایی ثابت","+ "+money(activeCard.costMinor)],["خالص دوره‌ای مدل",money(net)],["درآمد / هزینه دوره‌ای",money(activeCard.monthlyRevenueMinor)+" / "+money(activeCard.monthlyCostMinor)],["ریسک اعلام‌شده",String(activeCard.risk)],["برچسب","خالص دوره‌ای برآوردی؛ تحقق نامطمئن"]];
+  $("#forecastRows").innerHTML=forecastRows.map(([k,v])=>'<div class="coach-row"><span>'+esc(k)+'</span><strong>'+esc(v)+'</strong></div>').join("");
+  $("#compareTitle").textContent=expense?"پرداخت فوری در برابر تعویق":"پذیرش فرصت در برابر رد آن";
+  const options=expense?[{name:"پرداخت فوری",cash:availableCash-activeCard.costMinor,debt:state.player.operatingPayablesMinor,fee:0,description:"کاهش نقدینگی؛ بدون کارمزد تعویق"},{name:"تعویق",cash:availableCash,debt:state.player.operatingPayablesMinor+activeCard.costMinor+fee,fee,description:"حفظ نقدینگی فعلی؛ ایجاد بدهی و کارمزد"}]:[{name:"پذیرش",cash:availableCash-activeCard.costMinor,asset:state.player.fixedAssetsMinor+activeCard.costMinor,net,description:"تبدیل نقدینگی به دارایی؛ درآمد آینده تضمین نیست"},{name:"رد فرصت",cash:availableCash,asset:state.player.fixedAssetsMinor,net:0,description:"بدون تغییر مالی از این کارت؛ حفظ نقدینگی"}];
+  $("#compareRows").innerHTML=options.map(option=>'<article class="comparison-option"><strong>'+esc(option.name)+'</strong><p>'+esc(option.description)+'</p><div class="coach-row"><span>وجه نقد آزاد</span><strong>'+money(option.cash)+'</strong></div>'+(expense?'<div class="coach-row"><span>بدهی عملیاتی مدل</span><strong>'+money(option.debt)+'</strong></div><div class="coach-row"><span>کارمزد</span><strong>'+money(option.fee)+'</strong></div>':'<div class="coach-row"><span>دارایی ثابت مدل</span><strong>'+money(option.asset)+'</strong></div><div class="coach-row"><span>خالص دوره‌ای</span><strong>'+money(option.net)+'</strong></div>')+'</article>').join("");
+ }
+
 }
 function setInteractionPanel(name){activeInteractionPanel=name;document.querySelectorAll("[data-panel-tab]").forEach(button=>{const active=button.dataset.panelTab===name;button.classList.toggle("is-selected",active);button.setAttribute("aria-selected",String(active));});document.querySelectorAll("[data-panel-content]").forEach(panel=>{panel.hidden=panel.dataset.panelContent!==name;});}
 function act(type, payload) {
+  const cardBefore = type === "RESOLVE_CARD" && state.market.currentCard ? { ...state.market.currentCard } : null;
+  const reflectionReason = cardBefore ? ($("#decisionReflection")?.value || "").trim().slice(0, 280) : "";
+  const turnBefore = type === "END_TURN" ? (state.history.turnStarts.find(item => item.turn === state.campaign.turn) || {
+    turn: state.campaign.turn,
+    cashMinor: state.player.cashMinor,
+    equityMinor: state.player.equityMinor,
+    debtMinor: state.player.debtPrincipalMinor + state.player.interestPayableMinor
+  }) : null;
   const ok = dispatch(type, payload);
   if (ok) {
+    if (cardBefore) {
+      const choice = payload.defer ? "تعویق با کارمزد" : payload.decision === "decline" ? "رد فرصت" : cardBefore.type === "expense" ? "پرداخت هزینه" : "پذیرش فرصت";
+      const outcome = state.history.outcomes.filter(item => item.turn === state.campaign.turn && item.cardId === cardBefore.id).slice(-1)[0];
+      state.history.reflections.push({
+        turn: state.campaign.turn,
+        cardId: cardBefore.id,
+        title: cardBefore.title,
+        choice,
+        reason: reflectionReason,
+        outcomeType: outcome?.type || null
+      });
+      save();
+      renderInteractionPanels();
+    }
+    if (turnBefore) {
+      const turnEvents = state.history.outcomes.filter(item => item.turn === turnBefore.turn);
+      const turnActions = state.history.actions.filter(item => item.turn === turnBefore.turn);
+      state.history.turnReports.push({
+        turn: turnBefore.turn,
+        startCashMinor: turnBefore.cashMinor,
+        endCashMinor: state.player.cashMinor,
+        startEquityMinor: turnBefore.equityMinor,
+        endEquityMinor: state.player.equityMinor,
+        startDebtMinor: turnBefore.debtMinor,
+        endDebtMinor: state.player.debtPrincipalMinor + state.player.interestPayableMinor,
+        actionCount: turnActions.length,
+        accepted: turnEvents.filter(item => item.type === "card-opportunity-accepted" || item.type === "card-expense-resolved").length,
+        declined: turnEvents.filter(item => item.type === "card-declined").length,
+        eventCount: turnEvents.length
+      });
+      state.history.turnStarts.push({ turn: state.campaign.turn, cashMinor: state.player.cashMinor, equityMinor: state.player.equityMinor, debtMinor: state.player.debtPrincipalMinor + state.player.interestPayableMinor });
+      save();
+      renderInteractionPanels();
+    }
     showNotice("اقدام ثبت شد.", "success");
     if (type === "MOVE_TO_NODE") flipBook("event");
     if (type === "RESOLVE_CARD") {
@@ -361,6 +424,8 @@ function act(type, payload) {
 
 function startNew() {
   state = createInitialGameState({ seed: Math.floor(Date.now() % 2147483647), cashMinor: 500000 });
+  state.history.turnReports = [];
+  state.history.turnStarts = [{ turn: state.campaign.turn, cashMinor: state.player.cashMinor, equityMinor: state.player.equityMinor, debtMinor: state.player.debtPrincipalMinor + state.player.interestPayableMinor }];
   save();
   render();
   renderEvents([]);
