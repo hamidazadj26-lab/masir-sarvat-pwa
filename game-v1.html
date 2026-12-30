@@ -12,11 +12,28 @@
 <body>
 <main class="shell">
 <header class="top" id="top">
-  <div><h1>مسیر ثروت</h1><div class="muted">نسخه آزمایشی موتور جدید · فصل پایه‌گذاری</div></div>
+  <div><h1>مسیر ثروت</h1><div class="muted">بازی رومیزی اقتصادی · فصل پایه‌گذاری</div></div>
   <div class="actions"><span class="tag">دور <b id="turn">۱</b></span><span class="tag">امتیاز اقدام <b id="actionPoints">۲ / ۲</b></span></div>
 </header>
-<div id="notice" class="notice" role="status" hidden></div>
-<div id="legacyWarning" class="warning" hidden></div>
+<section class="grid" aria-label="وضعیت مالی">
+  <div class="metric"><span>وجه نقد</span><strong id="cash">۰</strong></div>
+  <div class="metric"><span>موجودی کالا</span><strong id="inventory">۰</strong></div>
+  <div class="metric"><span>مطالبات</span><strong id="receivables">۰</strong></div>
+  <div class="metric"><span>بدهی عملیاتی</span><strong id="payables">۰</strong></div>
+  <div class="metric"><span>اصل و بهره وام</span><strong id="debt">۰</strong></div>
+  <div class="metric"><span>ارزش مالکانه مدل</span><strong id="equity">۰</strong></div>
+</section>
+<section class="panel">
+  <div class="panel-head"><div><h2 data-icon="⌖">نقشه بازی و مسیر ثروت</h2><p class="muted">در مسیر پنج ایستگاه حرکت کنید، فرصت‌ها را انتخاب کنید و پیامد تصمیم‌ها را ببینید.</p></div><span class="tag" id="campaignStatus">در جریان</span></div>
+  <p>موقعیت فعلی: <strong id="currentPlace">بازار محلی</strong></p>
+  <div class="cycle-board" aria-label="نقشه چرخه‌ای پنج ایستگاه بازار"><div class="cycle-center"><strong>چرخه تجارت</strong><span>حرکت در جهت مسیر</span><small>هر حرکت: ۱ اقدام</small></div><div class="map-links" id="mapLinks"></div></div>
+  <p class="subnote">مسیر پیموده‌شده: <span id="mapVisited"></span></p>
+  <div class="panel-head" style="margin-top:12px"><strong id="actionHint"></strong><button id="endTurn">پایان دور و تسویه ماهانه</button></div>
+</section>
+<section class="panel card-panel" aria-labelledby="cardHeading">
+  <div class="panel-head"><div><h2 id="cardHeading" data-icon="▣">کارت رویداد و تصمیم</h2><p class="muted">هر ایستگاه می‌تواند یک فرصت خرید، سرمایه‌گذاری یا هزینه ایجاد کند.</p></div><span class="tag">کارت فعال</span></div>
+  <div id="currentCard" aria-live="polite"></div>
+</section>
 <section class="panel intro-panel" aria-labelledby="howToTitle">
   <div class="panel-head"><div><h2 id="howToTitle" data-icon="✦">راهنمای سریع: بازی چگونه پیش می‌رود؟</h2><p class="intro-lead">شما در یک مسیر چرخه‌ای بازار حرکت می‌کنید؛ در هر ایستگاه ممکن است فرصت خرید، سرمایه‌گذاری یا هزینه‌ای تازه پیش رویتان قرار بگیرد.</p></div><span class="tag">شروع پیشنهادی</span></div>
   <div class="guide-grid">
@@ -39,25 +56,13 @@
   </details>
   <p class="model-limit">شفافیت مدل: این نسخه یک شبیه‌ساز آموزشی با اعداد و رویدادهای فرضی است؛ مبالغ «واحد خرد بازی» هستند و معادل تومان یا ارز واقعی نیستند. بازی به بازار واقعی یا قیمت‌های روز متصل نیست و فعلاً شرط برد یا پایان فصلِ برنده ندارد. هدف این نسخه، تمرین تصمیم‌گیری و دیدن پیامدهای مالی انتخاب‌هاست.</p>
 </section>
-<section class="panel card-panel" aria-labelledby="cardHeading">
-  <div class="panel-head"><div><h2 id="cardHeading" data-icon="▣">کارت تصمیم این دور</h2><p class="muted">با ورود به هر ایستگاه، کارت متناسب با آن مکان دریافت می‌کنید.</p></div><span class="tag">چرخه اقتصادی</span></div>
-  <div id="currentCard" aria-live="polite"></div>
-</section>
-<section class="grid" aria-label="وضعیت مالی">
-  <div class="metric"><span>وجه نقد</span><strong id="cash">۰</strong></div>
-  <div class="metric"><span>موجودی کالا</span><strong id="inventory">۰</strong></div>
-  <div class="metric"><span>مطالبات</span><strong id="receivables">۰</strong></div>
-  <div class="metric"><span>بدهی عملیاتی</span><strong id="payables">۰</strong></div>
-  <div class="metric"><span>اصل و بهره وام</span><strong id="debt">۰</strong></div>
-  <div class="metric"><span>ارزش مالکانه مدل</span><strong id="equity">۰</strong></div>
-</section>
-<section class="panel">
-  <div class="panel-head"><h2 data-icon="⌖">موقعیت در نقشه بازار</h2><span class="tag" id="campaignStatus">در جریان</span></div>
-  <p>موقعیت فعلی: <strong id="currentPlace">بازار محلی</strong></p>
-  <div class="cycle-board" aria-label="نقشه چرخه‌ای پنج ایستگاه بازار"><div class="cycle-center"><strong>چرخه تجارت</strong><span>حرکت در جهت مسیر</span><small>هر حرکت: ۱ اقدام</small></div><div class="map-links" id="mapLinks"></div></div>
-  <p class="subnote">مسیر پیموده‌شده: <span id="mapVisited"></span></p>
-  <div class="panel-head" style="margin-top:12px"><strong id="actionHint"></strong><button id="endTurn">پایان دور و تسویه ماهانه</button></div>
-</section>
+
+<div id="notice" class="notice" role="status" hidden></div>
+<div id="legacyWarning" class="warning" hidden></div>
+
+
+
+
 <section class="panel" id="counterpartyPanel" hidden>
   <div class="panel-head"><h2 data-icon="♙">طرف معامله</h2><strong id="counterpartyName"></strong></div>
   <p id="counterpartyRisk" class="muted"></p>
