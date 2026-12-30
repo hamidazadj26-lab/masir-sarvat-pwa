@@ -125,11 +125,11 @@ function renderEvents(events) {
 function renderMap() {
   const current = state.map.nodes[state.map.currentNodeId];
   const route = [
-    { id: "local-market", position: "north", step: "۱", role: "بازار" },
-    { id: "supplier-lane", position: "east", step: "۲", role: "خرید" },
-    { id: "workshop", position: "south-east", step: "۳", role: "عملیات" },
-    { id: "trade-hub", position: "south-west", step: "۴", role: "سرمایه‌گذاری" },
-    { id: "customer-square", position: "west", step: "۵", role: "فروش" }
+    { id: "local-market", position: "north", step: "۱", role: "بازار", icon: "🏪" },
+    { id: "supplier-lane", position: "east", step: "۲", role: "خرید", icon: "📦" },
+    { id: "workshop", position: "south-east", step: "۳", role: "عملیات", icon: "🛠️" },
+    { id: "trade-hub", position: "south-west", step: "۴", role: "سرمایه‌گذاری", icon: "🤝" },
+    { id: "customer-square", position: "west", step: "۵", role: "فروش", icon: "🛍️" }
   ];
   $("#currentPlace").textContent = nodeNames[current.id] || current.title;
   $("#mapLinks").innerHTML = route.map((node) => {
@@ -140,7 +140,7 @@ function renderMap() {
     return '<button class="map-link cycle-node ' + node.position + (active ? ' is-current' : '') +
       (visited ? ' is-visited' : '') + '" data-move="' + node.id + '"' +
       (active ? ' aria-current="step"' : '') + (disabled ? ' disabled' : '') +
-      '><span class="node-number">' + node.step + '</span><strong>' + nodeNames[node.id] +
+      '><span class="node-number">' + node.step + '</span><span class="node-icon" aria-hidden="true">' + node.icon + '</span><strong>' + nodeNames[node.id] +
       '</strong><small>' + node.role + '</small></button>';
   }).join("");
   $("#mapVisited").textContent = state.map.visitedNodeIds.map((id) => nodeNames[id] || id).join(" ← ");
