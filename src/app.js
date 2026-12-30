@@ -389,7 +389,7 @@ $("#bookPrev").addEventListener("click", () => {
   if (index > 0) flipBook(bookPageOrder[index - 1]);
 });
 $("#bookNext").addEventListener("click", () => {
-  if (bookPage === "event") return flipBook("decision");
+  if (bookPage === "event") return flipBook(state.market.currentCard ? "decision" : "finance");
   if (bookPage === "result") return flipBook("map");
   const index = bookPageOrder.indexOf(bookPage);
   if (index < bookPageOrder.length - 1) flipBook(bookPageOrder[index + 1]);
