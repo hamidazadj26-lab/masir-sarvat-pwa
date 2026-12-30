@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "masir-sarvat-preview-v1-pwa";
-const CACHE = `${CACHE_PREFIX}:9`;
+const CACHE = `${CACHE_PREFIX}:10`;
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./game-v1.html", "./src/app.js", "./src/app.css", "./src/game-engine.js", "./src/trade-cycle.js", "./src/economy.js", "./src/rng.js", "./src/save-data.js", "./src/cards.js"];
 
 self.addEventListener("install", event => {

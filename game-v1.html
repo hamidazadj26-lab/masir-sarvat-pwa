@@ -26,9 +26,9 @@
 <section class="panel">
   <div class="panel-head"><div><h2 data-icon="⌖">نقشه بازی و مسیر ثروت</h2><p class="muted">در مسیر پنج ایستگاه حرکت کنید، فرصت‌ها را انتخاب کنید و پیامد تصمیم‌ها را ببینید.</p></div><span class="tag" id="campaignStatus">در جریان</span></div>
   <p>موقعیت فعلی: <strong id="currentPlace">بازار محلی</strong></p>
-  <div class="cycle-board" aria-label="نقشه چرخه‌ای پنج ایستگاه بازار"><div class="cycle-center"><strong>چرخه تجارت</strong><span>حرکت در جهت مسیر</span><small>هر حرکت: ۱ اقدام</small></div><div class="map-links" id="mapLinks"></div></div>
+  <div class="cycle-board" aria-label="نقشه قابل لمس پنج ایستگاه بازار"><div class="cycle-center"><strong>چرخه تجارت</strong><span>حرکت در جهت مسیر</span><small>هر حرکت: ۱ اقدام</small></div><div class="map-links" id="mapLinks"></div></div>
   <p class="subnote">مسیر پیموده‌شده: <span id="mapVisited"></span></p>
-  <div class="panel-head" style="margin-top:12px"><strong id="actionHint"></strong><button id="endTurn">پایان دور و تسویه ماهانه</button></div>
+  <div class="action-bar" aria-live="polite"><div class="action-copy"><span class="action-eyebrow">اقدام بعدی</span><strong id="actionHint">برای ادامه، ایستگاه بعدی را انتخاب کنید.</strong></div><button id="endTurn" class="end-turn-button">پایان دور و تسویه ماهانه</button></div>
 </section>
 <section class="panel card-panel" aria-labelledby="cardHeading">
   <div class="panel-head"><div><h2 id="cardHeading" data-icon="▣">کارت رویداد و تصمیم</h2><p class="muted">هر ایستگاه می‌تواند یک فرصت خرید، سرمایه‌گذاری یا هزینه ایجاد کند.</p></div><span class="tag">کارت فعال</span></div>
@@ -36,13 +36,12 @@
 </section>
 <section class="panel intro-panel" aria-labelledby="howToTitle">
   <div class="panel-head"><div><h2 id="howToTitle" data-icon="✦">راهنمای سریع: بازی چگونه پیش می‌رود؟</h2><p class="intro-lead">شما در یک مسیر چرخه‌ای بازار حرکت می‌کنید؛ در هر ایستگاه ممکن است فرصت خرید، سرمایه‌گذاری یا هزینه‌ای تازه پیش رویتان قرار بگیرد.</p></div><span class="tag">شروع پیشنهادی</span></div>
-  <div class="guide-grid">
-    <article class="guide-step"><b>۱. وضعیت را بخوانید</b><span>نقدینگی، کالا، مطالبات و بدهی را در بالای صفحه بررسی کنید.</span></article>
-    <article class="guide-step"><b>۲. در بازار حرکت کنید</b><span>با حرکت روی مسیر به ایستگاه‌های مختلف بروید؛ هر حرکت ۱ امتیاز اقدام دارد و کارت متناسب با ایستگاه آشکار می‌شود.</span></article>
-    <article class="guide-step"><b>۳. معامله را کامل کنید</b><span>کارت را بررسی کنید؛ فرصت خرید یا سرمایه‌گذاری را بپذیرید یا رد کنید. کارت هزینه را پرداخت یا با کارمزد به تعویق بیندازید.</span></article>
-    <article class="guide-step"><b>۴. پول را مدیریت کنید</b><span>مطالبات را در سررسید وصول کنید، بدهی تأمین‌کننده و وام را بپردازید و پیش از پایان دور، ریسک نقدینگی را بسنجید.</span></article>
+  <div class="guide-grid guide-grid-three">
+    <article class="guide-step"><b>۱. حرکت کن</b><span>ایستگاه بعدی را روی نقشه لمس کن.</span></article>
+    <article class="guide-step"><b>۲. کارت را بخوان</b><span>هزینه، درآمد و ریسک را در کارت ببین.</span></article>
+    <article class="guide-step"><b>۳. تصمیم بگیر</b><span>فرصت را بپذیر یا رد کن؛ سپس ادامه بده.</span></article>
   </div>
-  <div class="first-move"><strong>اولین حرکت پیشنهادی</strong><span>از «بازار محلی» به «راسته تأمین‌کنندگان» حرکت کنید تا کارت خرید دریافت کنید. هر دور ۲ امتیاز اقدام دارید؛ حرکت و پذیرش کارت هرکدام ۱ امتیاز مصرف می‌کنند. رد کردن کارت هزینه اقدام ندارد.</span></div>
+  <div class="first-move"><strong>شروع سریع</strong><span>از «بازار محلی» به «راسته تأمین‌کنندگان» بروید. هر دور ۲ اقدام دارید؛ حرکت و پذیرش کارت هرکدام ۱ اقدام مصرف می‌کنند. رد فرصت خرید یا سرمایه‌گذاری رایگان است.</span></div>
   <details class="rules-details">
     <summary>قواعد، اصطلاحات و نکات مهم را ببینید</summary>
     <div class="rules-grid">
@@ -63,7 +62,8 @@
 
 
 
-<section class="panel" id="counterpartyPanel" hidden>
+<details class="advanced-details"><summary>مدیریت پیشرفته و گزارش‌های مالی <span>قراردادها، وام، وصول مطالبات، گزارش و پشتیبان</span></summary>
+<section class="panel advanced-panel" id="counterpartyPanel" hidden>
   <div class="panel-head"><h2 data-icon="♙">طرف معامله</h2><strong id="counterpartyName"></strong></div>
   <p id="counterpartyRisk" class="muted"></p>
   <button id="verifyActor">بررسی طرف معامله</button>
@@ -137,6 +137,7 @@
   <div class="actions"><button id="exportSave" class="muted-button">خروجی پشتیبان JSON</button><label class="tag" for="importSave" style="cursor:pointer">ورود ذخیره JSON</label><input id="importSave" type="file" accept="application/json,.json" hidden><button id="startNew" class="danger">شروع کمپین تازه</button></div>
   <p class="subnote">ذخیره این نسخه جدا از ذخیره‌های قدیمی است. داده‌های V2 و V4 به‌صورت خودکار تبدیل یا حذف نمی‌شوند.</p>
 </section>
+</details>
 <footer class="footer"><span>نسخه اصلی بازی · ارقام فرضی و آموزشی</span><a href="#top" style="color:var(--accent)">بازگشت به بالای صفحه</a></footer>
 </main>
 <script>
