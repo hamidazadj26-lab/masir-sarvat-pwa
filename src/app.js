@@ -364,8 +364,49 @@ function renderInteractionPanels() {
 }
 function setInteractionPanel(name){activeInteractionPanel=name;document.querySelectorAll("[data-panel-tab]").forEach(button=>{const active=button.dataset.panelTab===name;button.classList.toggle("is-selected",active);button.setAttribute("aria-selected",String(active));});document.querySelectorAll("[data-panel-content]").forEach(panel=>{panel.hidden=panel.dataset.panelContent!==name;});}
 function act(type, payload) {
+  const cardBefore = type === "RESOLVE_CARD" && state.market.currentCard ? { ...state.market.currentCard } : null;
+  const reflectionReason = cardBefore ? ($("#decisionReflection")?.value || "").trim().slice(0, 280) : "";
+  const turnBefore = type === "END_TURN" ? {
+    turn: state.campaign.turn,
+    cashMinor: state.player.cashMinor,
+    equityMinor: state.player.equityMinor,
+    debtMinor: state.player.debtPrincipalMinor + state.player.interestPayableMinor
+  } : null;
   const ok = dispatch(type, payload);
   if (ok) {
+    if (cardBefore) {
+      const choice = payload.defer ? "تعویق با کارمزد" : payload.decision === "decline" ? "رد فرصت" : cardBefore.type === "expense" ? "پرداخت هزینه" : "پذیرش فرصت";
+      const outcome = state.history.outcomes.filter(item => item.turn === state.campaign.turn && item.cardId === cardBefore.id).slice(-1)[0];
+      state.history.reflections.push({
+        turn: state.campaign.turn,
+        cardId: cardBefore.id,
+        title: cardBefore.title,
+        choice,
+        reason: reflectionReason,
+        outcomeType: outcome?.type || null
+      });
+      save();
+      renderInteractionPanels();
+    }
+    if (turnBefore) {
+      const turnEvents = state.history.outcomes.filter(item => item.turn === turnBefore.turn);
+      const turnActions = state.history.actions.filter(item => item.turn === turnBefore.turn);
+      state.history.turnReports.push({
+        turn: turnBefore.turn,
+        startCashMinor: turnBefore.cashMinor,
+        endCashMinor: state.player.cashMinor,
+        startEquityMinor: turnBefore.equityMinor,
+        endEquityMinor: state.player.equityMinor,
+        startDebtMinor: turnBefore.debtMinor,
+        endDebtMinor: state.player.debtPrincipalMinor + state.player.interestPayableMinor,
+        actionCount: turnActions.length,
+        accepted: turnEvents.filter(item => item.type === "card-opportunity-accepted" || item.type === "card-expense-resolved").length,
+        declined: turnEvents.filter(item => item.type === "card-declined").length,
+        eventCount: turnEvents.length
+      });
+      save();
+      renderInteractionPanels();
+    }
     showNotice("اقدام ثبت شد.", "success");
     if (type === "MOVE_TO_NODE") flipBook("event");
     if (type === "RESOLVE_CARD") {
