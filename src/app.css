@@ -320,3 +320,27 @@ button:focus-visible,summary:focus-visible{
   .cycle-node strong{font-size:.7rem}
   .key-metrics .primary-metric strong{font-size:1rem}
 }
+
+/* Book-like navigation: each stage, decision and outcome is a distinct page. */
+.book-shell{position:relative;margin:14px 0 18px;padding:10px 10px 14px;border:2px solid #c99b4c;border-radius:20px;background:linear-gradient(135deg,#6b432b,#3a251b);box-shadow:0 12px 28px rgba(15,7,3,.34),inset 0 0 0 4px rgba(255,231,184,.12)}
+.book-spine{position:absolute;z-index:0;top:12px;bottom:12px;right:5px;width:5px;border-radius:8px;background:linear-gradient(#f4d88f,#98652d,#f4d88f);opacity:.75}
+.book-page{position:relative;z-index:1;transform-origin:right center;backface-visibility:hidden}
+.book-page[hidden]{display:none!important}
+.book-page.is-active.turn-next{animation:pageTurnNext .42s cubic-bezier(.2,.72,.25,1) both}
+.book-page.is-active.turn-prev{animation:pageTurnPrev .42s cubic-bezier(.2,.72,.25,1) both}
+@keyframes pageTurnNext{from{opacity:.55;transform:perspective(1100px) rotateY(-7deg) translateX(12px)}to{opacity:1;transform:perspective(1100px) rotateY(0) translateX(0)}}
+@keyframes pageTurnPrev{from{opacity:.55;transform:perspective(1100px) rotateY(7deg) translateX(-12px)}to{opacity:1;transform:perspective(1100px) rotateY(0) translateX(0)}}
+.book-navigation{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 2px 0;padding:10px 4px 0;border-top:1px solid rgba(255,225,166,.35);color:#fff0cf}
+.book-navigation button{min-height:46px;border-radius:999px;background:linear-gradient(145deg,#f9e8c3,#e2bd79);color:#432b1d;border:1px solid #f1d28e;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.book-navigation button:disabled{opacity:.38}
+.book-navigation span{font-size:.78rem;text-align:center;color:#fff0cf}
+.book-page-prompt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 2px 2px;padding:10px;border-radius:12px;background:#f5e3bd;border:1px solid #d2ad65;color:#573a22}
+.book-page-prompt span{font-size:.82rem}
+.book-page-prompt button{min-height:46px;white-space:nowrap}
+.book-stage-label{margin:0 0 8px;color:#72543a}
+.book-result{padding:18px 14px;border:1px solid #d8b66e;border-radius:14px;background:linear-gradient(145deg,#fff7e5,#efd6a7);font-size:1.05rem;font-weight:700;color:#4a2d1d}
+.decision-choice-list{display:grid;gap:12px}
+.decision-choice-list button{min-height:54px;width:100%;font-size:.94rem}
+.finance-page>.grid{margin-top:0}
+@media(max-width:420px){.book-shell{padding:7px 7px 10px}.book-navigation span{font-size:.7rem}.book-page-prompt{align-items:stretch;flex-direction:column}.book-page-prompt button{width:100%}.book-page-prompt span{text-align:center}}
+@media(prefers-reduced-motion:reduce){.book-page.is-active.turn-next,.book-page.is-active.turn-prev{animation:none}}
