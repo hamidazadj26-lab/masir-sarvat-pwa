@@ -540,5 +540,5 @@ $("#importSave").addEventListener("change", async (event) => {
 
 const startupStatus = loadSaved();
 if (startupStatus === "empty") startNew();
-setInteractionPanel("guide");
 else if (startupStatus === "loaded" && state.market.currentCard) flipBook("event");
+setInteractionPanel("guide");
