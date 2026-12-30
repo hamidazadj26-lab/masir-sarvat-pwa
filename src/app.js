@@ -124,11 +124,25 @@ function renderEvents(events) {
 
 function renderMap() {
   const current = state.map.nodes[state.map.currentNodeId];
+  const route = [
+    { id: "local-market", position: "north", step: "۱", role: "بازار" },
+    { id: "supplier-lane", position: "east", step: "۲", role: "خرید" },
+    { id: "workshop", position: "south-east", step: "۳", role: "عملیات" },
+    { id: "trade-hub", position: "south-west", step: "۴", role: "سرمایه‌گذاری" },
+    { id: "customer-square", position: "west", step: "۵", role: "فروش" }
+  ];
   $("#currentPlace").textContent = nodeNames[current.id] || current.title;
-  $("#mapLinks").innerHTML = current.links.map((id) =>
-    '<button class="map-link" data-move="' + esc(id) + '">' +
-    esc(nodeNames[id] || state.map.nodes[id].title) + "</button>"
-  ).join("");
+  $("#mapLinks").innerHTML = route.map((node) => {
+    const active = node.id === current.id;
+    const reachable = current.links.includes(node.id);
+    const disabled = !reachable || !!state.market.currentCard || state.player.actionPoints < 1 || state.campaign.status !== "active";
+    const visited = state.map.visitedNodeIds.includes(node.id);
+    return '<button class="map-link cycle-node ' + node.position + (active ? ' is-current' : '') +
+      (visited ? ' is-visited' : '') + '" data-move="' + node.id + '"' +
+      (active ? ' aria-current="step"' : '') + (disabled ? ' disabled' : '') +
+      '><span class="node-number">' + node.step + '</span><strong>' + nodeNames[node.id] +
+      '</strong><small>' + node.role + '</small></button>';
+  }).join("");
   $("#mapVisited").textContent = state.map.visitedNodeIds.map((id) => nodeNames[id] || id).join(" ← ");
 }
 
