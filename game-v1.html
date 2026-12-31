@@ -8,6 +8,34 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./src/app.css?v=palette-hierarchy-v6">
 <title>مسیر ثروت — بازی مدیریتی و مالی</title>
+<style>
+.opportunity-library-panel{margin:18px 0;padding:16px;border:1px solid rgba(184,145,65,.35);border-radius:18px;background:linear-gradient(145deg,#fffaf0,#f6edda)}
+.library-intro{color:#66513a;line-height:1.9;margin:6px 0 14px}
+.library-controls{display:grid;gap:10px;margin:12px 0 16px}
+.library-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.library-tabs button{border:1px solid #c9ad72;border-radius:999px;background:#fffdf7;color:#563d25;padding:9px 13px;font:inherit;cursor:pointer}
+.library-tabs button.is-selected{background:#5b3b20;color:#fff4d8;border-color:#5b3b20}
+.library-search{width:100%;border:1px solid #cbb98e;border-radius:12px;padding:12px;background:#fffefa;color:#38251d;font:inherit}
+.library-count{font-size:.88rem;color:#765c35}
+.library-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
+.library-card{border:1px solid #dfd1b3;border-radius:15px;background:#fffefa;padding:14px;min-width:0;box-shadow:0 5px 16px rgba(67,43,20,.06)}
+.library-card-top{display:flex;align-items:center;gap:9px}
+.library-glyph{width:42px;height:42px;flex:0 0 42px;color:#754d1d}
+.library-glyph svg{width:100%;height:100%;fill:#f4e3b9;stroke:currentColor;stroke-width:1.4}
+.library-glyph text{font-size:21px;fill:currentColor;stroke:none;font-family:serif}
+.library-category{font-size:.78rem;color:#6b542f;background:#f5ecd9;padding:5px 8px;border-radius:20px}
+.library-number{margin-inline-start:auto;color:#9b835b;font-size:.8rem}
+.library-card h3{font-size:1.06rem;margin:10px 0 3px;color:#3e2b1d}
+.library-sector{font-size:.82rem;color:#8a6b3f;margin:0 0 10px}
+.library-details{margin:0;display:grid;gap:8px}
+.library-details div{border-top:1px solid #eee5d4;padding-top:7px}
+.library-details dt{font-size:.78rem;color:#8a6d43;margin-bottom:3px}
+.library-details dd{margin:0;font-size:.9rem;line-height:1.7;color:#44372b}
+.library-caveat{margin:10px 0 0;padding:9px;border-radius:10px;background:#f8f1e4;color:#725b3c;font-size:.8rem;line-height:1.75}
+.library-finance .library-glyph{color:#276b62}.library-property .library-glyph{color:#86512c}
+.library-error{padding:12px;background:#fff0eb;color:#9a3328;border-radius:10px}
+@media(max-width:520px){.opportunity-library-panel{padding:12px}.library-tabs button{font-size:.83rem;padding:8px 10px}.library-card{padding:12px}}
+</style>
 </head>
 <body>
 <main class="shell">
@@ -101,6 +129,24 @@
 
 
 
+<section class="panel opportunity-library-panel" id="opportunityLibrary" aria-labelledby="opportunityLibraryTitle">
+  <div class="panel-head"><div><h2 id="opportunityLibraryTitle">کتابخانه فرصت‌ها و تصمیم‌های سرمایه‌گذاری</h2><p class="muted">۶۰ پرونده آموزشی؛ قابل جست‌وجو و دسته‌بندی، بدون ادعای قیمت یا سود روز بازار.</p></div><span class="tag">۶۰ کارت</span></div>
+  <p class="library-intro">هر پرونده مشتری یا طرف اصلی، سازوکار درآمد یا تأمین مالی، آزمون اولیه و ریسک‌های مهم را نشان می‌دهد. اعداد و شرایط روز عمداً درج نشده‌اند تا اطلاعات فرضی با واقعیت بازار اشتباه نشوند.</p>
+  <div class="library-controls">
+    <div class="library-tabs" role="group" aria-label="فیلتر دسته فرصت‌ها">
+      <button type="button" data-library-filter="all" aria-pressed="true" class="is-selected">همه ۶۰ مورد</button>
+      <button type="button" data-library-filter="digital" aria-pressed="false">۲۰ کسب‌وکار دیجیتال</button>
+      <button type="button" data-library-filter="finance" aria-pressed="false">۲۰ مدل تأمین مالی</button>
+      <button type="button" data-library-filter="property" aria-pressed="false">۲۰ نوع ملک</button>
+    </div>
+    <label class="sr-only" for="librarySearch">جست‌وجو در کارت‌ها</label>
+    <input id="librarySearch" class="library-search" type="search" placeholder="جست‌وجوی عنوان، مشتری یا حوزه..." autocomplete="off">
+    <span id="libraryCount" class="library-count" aria-live="polite">۶۰ کارت</span>
+  </div>
+  <div id="libraryCards" class="library-grid" aria-live="polite"></div>
+  <p class="subnote">هشدار آموزشی: مدل مالی به معنی تسهیلات فعال و قابل دریافت نیست. نوع ملک نیز توصیه خرید نیست. دسترسی، مجوز، سند، قیمت، نرخ و بازده باید در زمان و مکان مشخص جداگانه راستی‌آزمایی شود.</p>
+</section>
+
 <details class="advanced-details"><summary>مدیریت پیشرفته و گزارش‌های مالی <span>قراردادها، وام، وصول مطالبات، گزارش و پشتیبان</span></summary>
 <section class="panel advanced-panel" id="counterpartyPanel" hidden>
   <div class="panel-head"><h2 data-icon="♙">طرف معامله</h2><strong id="counterpartyName"></strong></div>
@@ -185,4 +231,5 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 }
 </script>
 <script type="module" src="./src/app.js"></script>
+<script type="module" src="./src/opportunity-library-ui.js"></script>
 </body></html>
