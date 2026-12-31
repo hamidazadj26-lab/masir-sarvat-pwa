@@ -405,6 +405,9 @@ function ensureCardState() {
 }
 
 
+function escapeHtml(value) { return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;"); }
+function escapeAttr(value) { return escapeHtml(value); }
+
 function renderFinancing() {
   const root = $("#financingAgreements");
   if (!root) return;
