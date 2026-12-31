@@ -38,6 +38,9 @@ if (root) {
             <div><dt>مشتری / طرف اصلی</dt><dd>${esc(item.customer)}</dd></div>
             <div><dt>مدل درآمد / سازوکار</dt><dd>${esc(item.model)}</dd></div>
             <div><dt>آزمون یا بررسی پیش از انتخاب</dt><dd>${esc(item.validation)}</dd></div>
+            <div><dt>مثال تشریحی آموزشی</dt><dd>${esc(item.example)}</dd></div>
+            <div><dt>چه زمانی انتخاب شود؟</dt><dd>${esc(item.chooseWhen)}</dd></div>
+            <div><dt>چه زمانی کنار گذاشته شود؟</dt><dd>${esc(item.avoidWhen)}</dd></div>
             <div><dt>ریسک‌های اصلی</dt><dd>${esc(item.risks)}</dd></div>
           </dl>
           <p class="library-caveat">${esc(item.caveat)}</p>
