@@ -1014,3 +1014,41 @@ button .ui-icon{color:inherit;opacity:.98}
 .finance-action-fields button{grid-column:1/-1}
 .finance-agreement button{width:100%;min-height:44px;margin-top:6px}
 @media(max-width:600px){.financing-form-grid,.finance-agreements-list{grid-template-columns:1fr}.finance-workbench{padding:11px}.finance-action-fields{grid-template-columns:1fr}.finance-action-fields button{grid-column:auto}.finance-agreement{padding:11px}}
+
+
+/* Business advisor council: evidence-labeled, expandable and mobile-first. */
+.advisor-council{margin-top:14px;border:1px solid #c6a45f;border-radius:14px;background:linear-gradient(145deg,#fff9e9,#f2e5ca);color:var(--text,#30181a);overflow:hidden}
+.advisor-council>summary{display:flex;align-items:center;gap:10px;min-height:64px;padding:12px;cursor:pointer;list-style:none}
+.advisor-council>summary::-webkit-details-marker{display:none}
+.advisor-council>summary::after{content:"＋";margin-inline-start:auto;font-size:1.25rem;color:#805a20}
+.advisor-council[open]>summary::after{content:"−"}
+.advisor-council-mark{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:#6c4b24;color:#ffe6a5;font-size:1.35rem}
+.advisor-council>summary b{display:block;font-size:.98rem}
+.advisor-council>summary small{display:block;margin-top:3px;color:#705b43;font-size:.73rem;line-height:1.6}
+.advisor-count{margin-inline-start:auto;padding:4px 8px;border:1px solid #d3bd8d;border-radius:20px;font-size:.72rem;white-space:nowrap;color:#694e27}
+.advisor-intro{margin:0 12px 12px;padding:9px 11px;border-right:3px solid #a88a42;border-radius:7px;background:#fffdf6;color:#5e4b36;font-size:.76rem;line-height:1.8}
+.advisor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0 12px 12px}
+.advisor-card{min-width:0;padding:11px;border:1px solid #ddcda8;border-radius:12px;background:#fffdf7}
+.advisor-card-head{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.advisor-avatar{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(145deg,#6b4c2c,#a78648);color:#fff4d6;font-weight:800}
+.advisor-card-head h4{margin:0;font-size:.88rem}
+.advisor-card-head small{display:block;margin-top:2px;color:#745f47;font-size:.7rem;line-height:1.5}
+.advisor-point,.advisor-question,.advisor-caution{margin-top:8px;padding:8px;border-radius:8px;background:#f8f1e2}
+.advisor-point b,.advisor-question b,.advisor-caution b{font-size:.74rem;color:#76562b}
+.advisor-point p,.advisor-question p,.advisor-caution p{margin:4px 0 0;font-size:.77rem;line-height:1.8;color:#3e3026}
+.advisor-question{background:#edf2e7;border:1px solid #d5e0ca}
+.advisor-caution{background:#f8e9e7;border:1px solid #e7c7c2}
+.advisor-caution b{color:#8d3836}
+.advisor-risk-case{border-color:#c88c88;background:#fffaf8}
+.advisor-risk-case .advisor-avatar{background:#8c3535}
+.advisor-risk-label{display:inline-block;padding:3px 8px;border-radius:20px;background:#f4dddd;color:#8a3030;font-size:.68rem}
+.advisor-source{display:block;margin-top:9px;padding-top:8px;border-top:1px solid #e7dcc5;color:#755322;font-size:.72rem;text-decoration:underline;text-underline-offset:3px}
+.advisor-source span{display:block;margin-top:2px;color:#786b58;text-decoration:none}
+.advisor-disclaimer{margin:0;padding:10px 13px;border-top:1px solid #ddcda8;color:#67543d;font-size:.72rem;line-height:1.8}
+@media(max-width:620px){
+ .advisor-grid{grid-template-columns:1fr;padding:0 9px 9px}
+ .advisor-council>summary{gap:7px;padding:10px}
+ .advisor-council>summary small{font-size:.68rem}
+ .advisor-count{font-size:.66rem;padding:3px 6px}
+ .advisor-point p,.advisor-question p,.advisor-caution p{font-size:.79rem}
+}
