@@ -28,7 +28,7 @@ export function applyFinancingAction(state,action){
    log({type:"contingent-commitment-opened",debit:"memo-commitment",credit:"contingent-obligation",amountMinor:amount,feeMinor:fee});
   }else if(x.mechanism==="lease"){
    const term=nat(p.termTurns??6,"termTurns",1),period=nat(p.periodicPaymentMinor,"periodicPaymentMinor",1);
-   if(term>120||amount>period*term||!Number.isSafeInteger(u.leaseLiabilitiesMinor+amount)||!Number.isSafeInteger(u.fixedAssetsMinor+amount)||u.cashMinor<fee)throw RangeError("lease terms invalid");
+   if(term>120||amount!==period*term||!Number.isSafeInteger(u.leaseLiabilitiesMinor+amount)||!Number.isSafeInteger(u.fixedAssetsMinor+amount)||u.cashMinor<fee)throw RangeError("lease terms invalid");
    u.leaseLiabilitiesMinor+=amount;u.fixedAssetsMinor+=amount;u.cashMinor-=fee;u.equityMinor-=fee;Object.assign(item,{liabilityMinor:amount,remainingTurns:term,periodicPaymentMinor:period});
    log({type:"lease-asset-recognized",debit:"leased-asset",credit:"lease-liability",amountMinor:amount});
   }else if(x.mechanism==="equity"){
