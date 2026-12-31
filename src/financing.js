@@ -21,7 +21,7 @@ export function applyFinancingAction(state,action){
   }else if(x.mechanism==="supplier-credit"){
    const due=nat(p.dueTurns??2,"dueTurns",1);if(due>12||!Number.isSafeInteger(u.operatingPayablesMinor+amount+fee))throw RangeError("supplier credit terms invalid");
    u.operatingPayablesMinor+=amount+fee;u.inventoryMinor+=amount;if(!Number.isSafeInteger(u.inventoryMinor))throw RangeError("supplier-credit inventory overflow");u.equityMinor-=fee;u.payableItems??=[];u.payableItems.push({id:"payable-"+p.id,amountMinor:amount+fee,dueTurn:state.campaign.turn+due,status:"open",restructureCount:0,source:"financing-credit"});item.dueTurn=state.campaign.turn+due;
-   log({type:"supplier-credit-opened",debit:"inventory-or-inputs",credit:"accounts-payable",amountMinor:amount+fee});
+   log({type:"supplier-credit-opened",debit:"inventory",credit:"accounts-payable",amountMinor:amount});if(fee)log({type:"financing-fee-expensed",debit:"financing-expense",credit:"accounts-payable",amountMinor:fee});
   }else if(x.mechanism==="contingent"){
    if(!Number.isSafeInteger(u.contingentCommitmentsMinor+amount)||!Number.isSafeInteger(u.cashMinor-fee))throw RangeError("commitment overflow");
    u.contingentCommitmentsMinor+=amount;u.cashMinor-=fee;u.equityMinor-=fee;item.coverageMinor=amount;
