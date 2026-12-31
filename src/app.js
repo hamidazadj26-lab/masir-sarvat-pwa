@@ -708,23 +708,6 @@ $("#saleForm").addEventListener("submit", (event) => {
     paymentTermsTurns: Number(data.get("terms"))
   });
 });
-$("#loanForm").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const data = new FormData(event.currentTarget);
-  act("TAKE_LOAN", {
-    loanId: "loan-" + state.campaign.turn + "-" + (state.history.actions.length + 1),
-    amountMinor: Number(data.get("amount")), rateBps: Number(data.get("rate"))
-  });
-});
-$("#debtForm").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const data = new FormData(event.currentTarget);
-  act("PAY_DEBT", {
-    principalMinor: Number(data.get("principal")) || 0,
-    interestMinor: Number(data.get("interest")) || 0
-  });
-});
-
 $("#financingOpenForm").addEventListener("submit", (event) => {
   event.preventDefault();
   const data = new FormData(event.currentTarget);
