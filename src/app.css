@@ -820,3 +820,65 @@ a[href="#top"]{color:var(--fuchsia)}
 @media(prefers-reduced-motion:reduce){.map-link:hover,.welcome-flow>div:hover{transition:none}}
 
 /* Preview refresh: publish the verified turquoise surface palette. */
+
+
+/* Scope turquoise strictly to compact cards and small information boxes. */
+.panel,.intro-panel,.welcome-panel,.interaction-panel,.action-bar,
+.advanced-details,.financial-details,.cycle-board,.cycle-center,
+.cycle-node,.card-panel,.economic-card,.card-rationale,
+.notice:not(.success):not(.error),.warning{
+  color:var(--wine);
+  border-color:var(--olive-gold);
+  background:linear-gradient(145deg,#fff8e9,#f4e8d0 72%,#eadfc1);
+}
+.panel h2,.panel h3,.welcome-panel h2,.welcome-lead,
+.interaction-panel,.interaction-panel p,.card-type,
+.economic-card h3,.economic-card p,.card-rationale,
+.cycle-center strong,.cycle-center span,.cycle-center small,
+.cycle-node strong,.cycle-node small{
+  color:var(--wine);
+}
+.cycle-board{
+  background:
+    radial-gradient(circle at center,#FFF8E9 0 16%,rgba(176,159,78,.32) 16.5% 18%,transparent 18.5%),
+    repeating-linear-gradient(45deg,rgba(83,116,18,.055) 0 1px,transparent 1px 8px),
+    linear-gradient(135deg,#F1F0D0,#DCE2A0 55%,#C7CE76);
+}
+.cycle-board:before{border-color:var(--olive-deep);border-left-color:transparent;border-bottom-color:var(--olive)}
+.cycle-board:after{color:var(--forest)}
+.cycle-center{background:radial-gradient(circle,#FFF8E9,#E6E4B7)}
+.cycle-node{background:linear-gradient(150deg,#FFF9E9,#E9E8BF);border-color:var(--olive-deep)}
+.cycle-node.is-current{background:linear-gradient(145deg,var(--wine),var(--ink-deep));color:#FFF4E4;border-color:var(--fuchsia-soft)}
+.cycle-node.is-current strong,.cycle-node.is-current small{color:#FFF4E4}
+.cycle-node.is-visited:not(.is-current){background:linear-gradient(145deg,#F0F1D6,#DDE5B9)}
+.economic-card{background:linear-gradient(145deg,#FFFAF1,#F3E4D7);border-color:var(--rose-muted)}
+.economic-card.card-invest{background:linear-gradient(145deg,#F7F6DF,#E6EABF);border-color:var(--forest)}
+.economic-card.card-expense{background:linear-gradient(145deg,#FFF2EB,#F4D6D1);border-color:var(--crimson)}
+.card-rationale{background:#F5EBDD;border-right-color:var(--rose-muted)}
+.action-bar{background:rgba(255,248,233,.98)}
+.advanced-details>summary,.financial-details>summary{background:linear-gradient(120deg,#f8e8c6,#e8cb92);color:var(--wine)}
+.notice:not(.success):not(.error),.warning{background:#F3EBCB;color:#57451E}
+.welcome-start,.end-turn-button{background:linear-gradient(145deg,#087985,#07515D);color:#F1FFFF}
+.interaction-tab{background:#72DDE0;color:#073B45}
+.interaction-tab.is-selected{background:linear-gradient(145deg,#075F6B,#073B45);color:#F1FFFF}
+.accessibility-tools button{background:#72DDE0;color:#073B45}
+
+/* Turquoise remains only on compact cards, chips, and small information tiles. */
+.metric,.mini-card,.guide-step,.rules-grid>div,.coach-row,
+.interaction-journal li,.learn-grid>div,.comparison-option,
+.round-report-card,.welcome-flow>div,.tag,.map-link,
+.welcome-kicker,.welcome-facts span,.model-limit,.first-move{
+  color:var(--turquoise-ink);
+  border-color:var(--turquoise-border);
+  background:linear-gradient(145deg,var(--turquoise-light),var(--turquoise));
+}
+.metric strong,.metric span,.guide-step b,.guide-step span,
+.welcome-flow b,.welcome-flow span,.rules-grid strong,
+.rules-grid p,.first-move strong,.first-move span{
+  color:var(--turquoise-ink);
+}
+.field input,.field select,#decisionReflection{
+  background:#BDF4F2;color:var(--turquoise-ink);
+  border:2px solid var(--turquoise-border);
+}
+.field input::placeholder{color:#245E65}
