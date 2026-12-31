@@ -344,7 +344,13 @@ const OPPORTUNITY_GUIDES = Object.fromEntries([
 ["warehouse-rack","فروشندگان و انبارهایی که کالا را نگهداری و آماده ارسال می‌کنند|فضای قابل استفاده، تعداد برداشت روزانه، آسیب کالا و زمان آماده‌سازی را پیش و پس از قفسه‌بندی مقایسه کن.|ظرفیت بلااستفاده، نصب ناایمن و خرید ابعاد نامناسب|وقتی کمبود فضای منظم، گلوگاه واقعی انبار است.|وقتی موجودی کم‌گردش است یا فضای فعلی کفایت می‌کند."]
 ].map(([id,line])=>[id,(()=>{const [customer,test,risk,fit,avoid]=line.split("|");return{customer,test,risk,fit,avoid}})()]));
 function renderOpportunityGuide(card, net) {
- const g=OPPORTUNITY_GUIDES[card.id];
+ const g=OPPORTUNITY_GUIDES[card.id] || (card.customer ? {
+   customer: esc(card.customer),
+   test: esc(card.validation || "پیش از سرمایه‌گذاری، تقاضای واقعی و سفارش پرداخت‌شده را در مقیاس کوچک آزمایش کنید."),
+   risk: esc(card.risks || "ریسک اجرا، هزینه‌های پیش‌بینی‌نشده و عدم تحقق درآمد مدل‌شده."),
+   fit: esc(card.chooseWhen || "وقتی مشتری پرداخت‌کننده، توان اجرا و حاشیه اقتصادی پس از هزینه‌ها تأیید شده باشد."),
+   avoid: esc(card.avoidWhen || "وقتی تقاضا صرفاً حدس است یا هزینه‌ها و تعهدات روشن نیستند.")
+ } : null);
  if(!g) return '<p class="guide-warning">پرونده تشریحی این فرصت هنوز تکمیل نشده است.</p>';
  const recovery=net>0?new Intl.NumberFormat("fa-IR",{maximumFractionDigits:1}).format(card.costMinor/net)+" دوره":"با ارقام فعلی بازگشت ساده محاسبه نمی‌شود";
  const tile=(label,value,ico)=>'<div class="decision-number"><span>'+iconSvg(ico)+'</span><small>'+label+'</small><strong>'+value+'</strong></div>';
@@ -355,7 +361,7 @@ function renderOpportunityGuide(card, net) {
  '<div class="guide-story"><b>مشتری هدف پیشنهادی</b><p>'+g.customer+'</p></div>'+
  '<div class="guide-story"><b>راه ایجاد درآمد یا ارزش</b><p>'+revenue+'</p></div>'+
  '<div class="guide-numbers">'+tile("خالص دوره‌ای مدل",money(net),"chart")+tile("بازگشت ساده سرمایه اولیه",recovery,"clock")+'</div>'+
- '<p class="guide-caveat">بازگشت ساده = سرمایه اولیه ÷ خالص دوره‌ای مدل‌شده؛ فقط شاخص آموزشی است. مالیات، استهلاک، سرمایه در گردش، زمان رسیدن به فروش، تأمین مالی و هزینه سیستم‌سازی بعدی در آن نیستند؛ تضمین بازده نیست.</p>'+
+ '<p class="guide-caveat">'+(card.simulationBasis ? esc(card.simulationBasis)+" " : "")+'بازگشت ساده = سرمایه اولیه ÷ خالص دوره‌ای مدل‌شده؛ فقط شاخص آموزشی است. مالیات، استهلاک، سرمایه در گردش، زمان رسیدن به فروش، تأمین مالی و هزینه سیستم‌سازی بعدی در آن نیستند؛ تضمین بازده نیست.</p>'+
  '<div class="guide-story"><b>آزمون کم‌هزینه پیش از انتخاب</b><p>'+g.test+'</p></div>'+
  '<div class="guide-columns"><div class="guide-good"><b>'+iconSvg("profit")+' انتخاب وقتی منطقی‌تر است</b><p>'+g.fit+'</p></div><div class="guide-bad"><b>'+iconSvg("alert")+' مکث یا رد وقتی منطقی‌تر است</b><p>'+g.avoid+'</p></div></div>'+
  '<div class="guide-risk"><b>'+iconSvg("shield")+' ریسک‌های اصلی</b><p>'+g.risk+'</p></div></section>';
