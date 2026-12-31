@@ -24,10 +24,10 @@ const sectorNames = {
 let state;
 let noticeTimer;
 let recoveryRaw = null;
-let bookPage = 'map';
+let bookPage = 'welcome';
 let activeInteractionPanel = 'guide';
-const bookPageOrder = ['map','event','decision','result','finance'];
-const bookPageNames = {map:'نقشه و ایستگاه',event:'رویداد',decision:'تصمیم',result:'پیامد',finance:'وضعیت مالی'};
+const bookPageOrder = ['welcome','map','event','decision','result','finance'];
+const bookPageNames = {welcome:'شروع بازی',map:'نقشه و ایستگاه',event:'رویداد',decision:'تصمیم',result:'پیامد',finance:'وضعیت مالی'};
 function flipBook(page) {
   if (!bookPageOrder.includes(page)) return;
   const oldIndex = bookPageOrder.indexOf(bookPage);
@@ -40,10 +40,10 @@ function flipBook(page) {
     if (active) { void element.offsetWidth; element.classList.add('is-active', newIndex >= oldIndex ? 'turn-next' : 'turn-prev'); }
   });
   const index = bookPageOrder.indexOf(page);
-  $('#bookPageLabel').textContent = 'صفحه ' + (index + 1) + ' از ۵ · ' + bookPageNames[page];
+  $('#bookPageLabel').textContent = 'صفحه ' + (index + 1) + ' از ۶ · ' + bookPageNames[page];
   $('#bookPrev').disabled = index === 0;
   $('#bookNext').disabled = index === bookPageOrder.length - 1 || (page === 'event' && !state?.market.currentCard);
-  $('#bookNext').textContent = page === 'event' ? 'ورق بزن و تصمیم بگیر ←' : page === 'result' ? 'بازگشت به نقشه ←' : 'ورق بزن ←';
+  $('#bookNext').textContent = page === 'welcome' ? 'شروع بازی ←' : page === 'event' ? 'ورق بزن و تصمیم بگیر ←' : page === 'result' ? 'بازگشت به نقشه ←' : 'ورق بزن ←';
 }
 
 function setRecoveryLock(locked) {
@@ -475,13 +475,13 @@ $("#bookPrev").addEventListener("click", () => {
   const index = bookPageOrder.indexOf(bookPage);
   if (index > 0) flipBook(bookPageOrder[index - 1]);
 });
-$("#bookNext").addEventListener("click", () => {
+$("#bookNext").addEventListener("click", () => {\n  if (bookPage === "welcome") return flipBook("map");
   if (bookPage === "event") return flipBook(state.market.currentCard ? "decision" : "finance");
   if (bookPage === "result") return flipBook("map");
   const index = bookPageOrder.indexOf(bookPage);
   if (index < bookPageOrder.length - 1) flipBook(bookPageOrder[index + 1]);
 });
-$("#openDecision").addEventListener("click", () => {
+$("#startGame").addEventListener("click", () => flipBook("map"));\n$("#openDecision").addEventListener("click", () => {
   if (state.market.currentCard) flipBook("decision");
   else showNotice("در این ایستگاه کارت فعالی برای تصمیم‌گیری وجود ندارد.", "info");
 });
