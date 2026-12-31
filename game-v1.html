@@ -35,7 +35,8 @@
 .library-finance .library-glyph{color:#276b62}.library-property .library-glyph{color:#86512c}
 .library-error{padding:12px;background:#fff0eb;color:#9a3328;border-radius:10px}
 @media(max-width:520px){.opportunity-library-panel{padding:12px}.library-tabs button{font-size:.83rem;padding:8px 10px}.library-card{padding:12px}}
-</style>\n</head>
+</style>
+</head>
 <body>
 <main class="shell">
 <header class="top" id="top">
@@ -145,7 +146,8 @@
   <div id="libraryCards" class="library-grid" aria-live="polite"></div>
   <p class="subnote">هشدار آموزشی: مدل مالی به معنی تسهیلات فعال و قابل دریافت نیست. نوع ملک نیز توصیه خرید نیست. دسترسی، مجوز، سند، قیمت، نرخ و بازده باید در زمان و مکان مشخص جداگانه راستی‌آزمایی شود.</p>
 </section>
-\n<details class="advanced-details"><summary>مدیریت پیشرفته و گزارش‌های مالی <span>قراردادها، وام، وصول مطالبات، گزارش و پشتیبان</span></summary>
+
+<details class="advanced-details"><summary>مدیریت پیشرفته و گزارش‌های مالی <span>قراردادها، وام، وصول مطالبات، گزارش و پشتیبان</span></summary>
 <section class="panel advanced-panel" id="counterpartyPanel" hidden>
   <div class="panel-head"><h2 data-icon="♙">طرف معامله</h2><strong id="counterpartyName"></strong></div>
   <p id="counterpartyRisk" class="muted"></p>
@@ -228,5 +230,6 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
 }
 </script>
-<script type="module" src="./src/app.js"></script>\n<script type="module" src="./src/opportunity-library-ui.js"></script>
+<script type="module" src="./src/app.js"></script>
+<script type="module" src="./src/opportunity-library-ui.js"></script>
 </body></html>
