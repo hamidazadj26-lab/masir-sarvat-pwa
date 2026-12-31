@@ -1,4 +1,5 @@
 name: Deploy GitHub Pages (main + preview)
+# Preview styling changes are assembled under /preview; production root remains main.
 
 on:
   push:
