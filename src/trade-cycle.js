@@ -1,5 +1,6 @@
 import { assertMinor, multiplyRatio, payDebt } from "./economy.js";
 import { randomInt } from "./rng.js";
+import { applyFinancingAction } from "./financing.js";
 
 const CONTRACT_ACTIONS = new Set([
   "NEGOTIATE_CONTRACT", "BUY_INVENTORY", "SELL_INVENTORY",
@@ -41,6 +42,8 @@ function ensureRisk(value) {
 }
 
 export function applyTradeAction(state, action) {
+  const financingEvents = applyFinancingAction(state, action);
+  if (financingEvents) return financingEvents;
   if (!CONTRACT_ACTIONS.has(action.type)) return null;
   const p = action.payload ?? {};
   const events = [];

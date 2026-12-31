@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createInitialGameState, reduceGame } from "../src/game-engine.js";
-import { drawCard } from "../src/cards.js";
+import { CARD_DECK, drawCard } from "../src/cards.js";
+import { DIGITAL_OPPORTUNITIES, PROPERTY_ASSETS, FINANCING_MODELS } from "../src/opportunity-library.js";
 
 const PREDECESSOR = { "supplier-lane": "local-market", "trade-hub": "workshop", workshop: "supplier-lane" };
 function stateAtNode(nodeId, seed = 501, cashMinor = 500000) {
@@ -99,4 +100,35 @@ test("invalid card resolution is atomic", () => {
   const before = structuredClone(state);
   assert.throws(() => reduceGame(state, { type: "RESOLVE_CARD", payload: { cardId: "wrong", decision: "accept" } }), /missing or has changed/);
   assert.deepEqual(state, before);
+});
+
+test("all digital and property opportunity cards are connected to the playable deck", () => {
+  const playable = new Map(CARD_DECK.map(card => [card.id, card]));
+  assert.equal(DIGITAL_OPPORTUNITIES.length, 20);
+  assert.equal(PROPERTY_ASSETS.length, 20);
+  for (const item of [...DIGITAL_OPPORTUNITIES, ...PROPERTY_ASSETS]) {
+    const card = playable.get(item.id);
+    assert.ok(card, "missing playable card " + item.id);
+    assert.ok(["buy", "invest"].includes(card.type));
+    assert.ok(Number.isSafeInteger(card.costMinor) && card.costMinor > 0);
+    assert.ok(Number.isSafeInteger(card.monthlyRevenueMinor) && card.monthlyRevenueMinor >= 0);
+    assert.ok(Number.isSafeInteger(card.monthlyCostMinor) && card.monthlyCostMinor >= 0);
+    assert.match(card.simulationBasis, /واحد فرضی بازی/);
+    assert.ok(card.customer && card.validation && card.risks && card.chooseWhen && card.avoidWhen);
+  }
+  assert.equal(FINANCING_MODELS.length, 20);
+});
+
+test("playable digital and property cards retain the normal cash-to-asset settlement", () => {
+  for (const item of [DIGITAL_OPPORTUNITIES[0], PROPERTY_ASSETS[0]]) {
+    const card = CARD_DECK.find(entry => entry.id === item.id);
+    const seed = seedFor(card.type === "buy" ? "supplier-lane" : "trade-hub", card.type);
+    const nodeId = card.type === "buy" ? "supplier-lane" : "trade-hub";
+    // Exercise the canonical card resolver directly, independent of random draw order.
+    const state = createInitialGameState({ seed, cashMinor: 500000 });
+    state.market.currentCard = { ...card };
+    const result = reduceGame(state, { type: "RESOLVE_CARD", payload: { cardId: card.id, decision: "accept" } });
+    assert.equal(result.state.player.cashMinor, 500000 - card.costMinor);
+    assert.equal(result.state.player.projects[0].sourceCardId, card.id);
+  }
 });

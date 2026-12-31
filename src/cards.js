@@ -1,4 +1,5 @@
 // Original, deterministic event-card deck for the economic decision loop.
+import { DIGITAL_OPPORTUNITIES, PROPERTY_ASSETS } from "./opportunity-library.js";
 // Values are fictional game units (minor units), not real market prices.
 export const CARD_DECK = Object.freeze([
   { id:"used-van", type:"buy", title:"خرید خودروی حمل‌ونقل", category:"فرصت خرید", description:"یک خودروی کارکرده برای تحویل سفارش‌ها عرضه شده است.", costMinor:65000, monthlyRevenueMinor:18000, monthlyCostMinor:6500, systemizationCostMinor:12000, sectorId:"trade", risk:"متوسط", rationale:"هزینه اولیه در برابر درآمد تکرارشونده و هزینه نگهداری." },
@@ -37,8 +38,38 @@ export const CARD_DECK = Object.freeze([
   ,{ id:"marketing-campaign",type:"invest",title:"تبلیغ محلی هدفمند",category:"فرصت سرمایه‌گذاری",description:"اجرای تبلیغ محدود برای جذب مشتریان نزدیک.",costMinor:28000,monthlyRevenueMinor:10500,monthlyCostMinor:3800,systemizationCostMinor:6500,sectorId:"demand",risk:"متوسط",rationale:"اثر تبلیغ به تناسب پیام و نیاز مشتری وابسته است."}
   ,{ id:"solar-backup",type:"buy",title:"خرید برق پشتیبان کوچک",category:"فرصت خرید",description:"تجهیز پشتیبان برای کاهش وقفه هنگام قطعی برق.",costMinor:62000,monthlyRevenueMinor:12000,monthlyCostMinor:2600,systemizationCostMinor:9000,sectorId:"operations",risk:"متوسط",rationale:"ارزش اصلی کاهش وقفه است؛ درآمد مدل‌شده تضمین نیست."}
   ,{ id:"customer-support",type:"invest",title:"راه‌اندازی پشتیبانی مشتری",category:"فرصت سرمایه‌گذاری",description:"سامانه ساده ثبت و پیگیری درخواست مشتریان.",costMinor:33000,monthlyRevenueMinor:12500,monthlyCostMinor:4600,systemizationCostMinor:7500,sectorId:"demand",risk:"متوسط",rationale:"حفظ مشتری و پیگیری منظم به اجرای درست وابسته است."}
-  ,{ id:"safety-equipment",type:"buy",title:"تجهیزات ایمنی کارگاه",category:"فرصت خرید",description:"تهیه تجهیزات ایمنی برای کاهش خطرات محیط کار.",costMinor:26000,monthlyRevenueMinor:7000,monthlyCostMinor:1200,systemizationCostMinor:4000,sectorId:"operations",risk:"کم",rationale:"ارزش آن بیشتر در پیشگیری از توقف و خسارت است."}
+  ,{ id:"safety-equipment",type:"buy",title:"تجهیزات ایمنی کارگاه",category:"فرصت خرید",description:"تهیه تجهیزات ایمنی برای کاهش خطرات محیط کار.",costMinor:26000,monthlyRevenueMinor:7000,monthlyCostMinor:1200,systemizationCostMinor:4000,sectorId:"operations",risk:"کم",rationale:"ارزش آن بیشتر در پیشگیری از توقف و خسارت است."},
 
+  // Playable business and property opportunities use explicitly fictional game units.
+  ...[...DIGITAL_OPPORTUNITIES, ...PROPERTY_ASSETS].map((item, index) => {
+    const isProperty = item.category === "property";
+    const costMinor = isProperty ? 105000 + index * 2500 : 28000 + index * 1700;
+    const monthlyRevenueMinor = Math.round(costMinor * (isProperty ? 0.19 : 0.27));
+    const monthlyCostMinor = Math.round(monthlyRevenueMinor * (isProperty ? 0.48 : 0.42));
+    const sectorId = isProperty
+      ? (index % 3 === 0 ? "supply" : index % 3 === 1 ? "trade" : "operations")
+      : (index % 4 === 0 ? "demand" : index % 4 === 1 ? "trade" : index % 4 === 2 ? "operations" : "general");
+    return {
+      id: item.id,
+      type: isProperty ? "buy" : "invest",
+      title: item.title,
+      category: isProperty ? "فرصت دارایی ملکی" : "فرصت کسب‌وکار دیجیتال",
+      description: item.example,
+      costMinor,
+      monthlyRevenueMinor,
+      monthlyCostMinor,
+      systemizationCostMinor: Math.round(costMinor * 0.16),
+      sectorId,
+      risk: index % 4 === 0 ? "زیاد" : index % 3 === 0 ? "متوسط" : "کم",
+      rationale: item.model + "؛ آزمون اولیه: " + item.validation,
+      customer: item.customer,
+      validation: item.validation,
+      risks: item.risks,
+      chooseWhen: item.chooseWhen,
+      avoidWhen: item.avoidWhen,
+      simulationBasis: "ارقام صرفاً واحد فرضی بازی هستند و قیمت، اجاره، سود یا بازده بازار واقعی نیستند."
+    };
+  })
 ]);
 
 export function drawCard(seed, counter, previousId = null, nodeId = "local-market") {

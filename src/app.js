@@ -1,6 +1,7 @@
 import { createInitialGameState, reduceGame, PROJECT_CATALOG } from "./game-engine.js";
 import { encodeSave, decodeSave, detectLegacySave } from "./save-data.js";
 import { CARD_DECK, drawCard } from "./cards.js";
+import { FINANCING_INSTRUMENTS } from "./financing.js";
 
 const SAVE_KEY = "masirSarvatEngineV1";
 const BACKUP_KEY = SAVE_KEY + ".lastKnownGood";
@@ -344,7 +345,13 @@ const OPPORTUNITY_GUIDES = Object.fromEntries([
 ["warehouse-rack","فروشندگان و انبارهایی که کالا را نگهداری و آماده ارسال می‌کنند|فضای قابل استفاده، تعداد برداشت روزانه، آسیب کالا و زمان آماده‌سازی را پیش و پس از قفسه‌بندی مقایسه کن.|ظرفیت بلااستفاده، نصب ناایمن و خرید ابعاد نامناسب|وقتی کمبود فضای منظم، گلوگاه واقعی انبار است.|وقتی موجودی کم‌گردش است یا فضای فعلی کفایت می‌کند."]
 ].map(([id,line])=>[id,(()=>{const [customer,test,risk,fit,avoid]=line.split("|");return{customer,test,risk,fit,avoid}})()]));
 function renderOpportunityGuide(card, net) {
- const g=OPPORTUNITY_GUIDES[card.id];
+ const g=OPPORTUNITY_GUIDES[card.id] || (card.customer ? {
+   customer: esc(card.customer),
+   test: esc(card.validation || "پیش از سرمایه‌گذاری، تقاضای واقعی و سفارش پرداخت‌شده را در مقیاس کوچک آزمایش کنید."),
+   risk: esc(card.risks || "ریسک اجرا، هزینه‌های پیش‌بینی‌نشده و عدم تحقق درآمد مدل‌شده."),
+   fit: esc(card.chooseWhen || "وقتی مشتری پرداخت‌کننده، توان اجرا و حاشیه اقتصادی پس از هزینه‌ها تأیید شده باشد."),
+   avoid: esc(card.avoidWhen || "وقتی تقاضا صرفاً حدس است یا هزینه‌ها و تعهدات روشن نیستند.")
+ } : null);
  if(!g) return '<p class="guide-warning">پرونده تشریحی این فرصت هنوز تکمیل نشده است.</p>';
  const recovery=net>0?new Intl.NumberFormat("fa-IR",{maximumFractionDigits:1}).format(card.costMinor/net)+" دوره":"با ارقام فعلی بازگشت ساده محاسبه نمی‌شود";
  const tile=(label,value,ico)=>'<div class="decision-number"><span>'+iconSvg(ico)+'</span><small>'+label+'</small><strong>'+value+'</strong></div>';
@@ -355,7 +362,7 @@ function renderOpportunityGuide(card, net) {
  '<div class="guide-story"><b>مشتری هدف پیشنهادی</b><p>'+g.customer+'</p></div>'+
  '<div class="guide-story"><b>راه ایجاد درآمد یا ارزش</b><p>'+revenue+'</p></div>'+
  '<div class="guide-numbers">'+tile("خالص دوره‌ای مدل",money(net),"chart")+tile("بازگشت ساده سرمایه اولیه",recovery,"clock")+'</div>'+
- '<p class="guide-caveat">بازگشت ساده = سرمایه اولیه ÷ خالص دوره‌ای مدل‌شده؛ فقط شاخص آموزشی است. مالیات، استهلاک، سرمایه در گردش، زمان رسیدن به فروش، تأمین مالی و هزینه سیستم‌سازی بعدی در آن نیستند؛ تضمین بازده نیست.</p>'+
+ '<p class="guide-caveat">'+(card.simulationBasis ? esc(card.simulationBasis)+" " : "")+'بازگشت ساده = سرمایه اولیه ÷ خالص دوره‌ای مدل‌شده؛ فقط شاخص آموزشی است. مالیات، استهلاک، سرمایه در گردش، زمان رسیدن به فروش، تأمین مالی و هزینه سیستم‌سازی بعدی در آن نیستند؛ تضمین بازده نیست.</p>'+
  '<div class="guide-story"><b>آزمون کم‌هزینه پیش از انتخاب</b><p>'+g.test+'</p></div>'+
  '<div class="guide-columns"><div class="guide-good"><b>'+iconSvg("profit")+' انتخاب وقتی منطقی‌تر است</b><p>'+g.fit+'</p></div><div class="guide-bad"><b>'+iconSvg("alert")+' مکث یا رد وقتی منطقی‌تر است</b><p>'+g.avoid+'</p></div></div>'+
  '<div class="guide-risk"><b>'+iconSvg("shield")+' ریسک‌های اصلی</b><p>'+g.risk+'</p></div></section>';
@@ -397,6 +404,49 @@ function ensureCardState() {
 
 }
 
+
+function escapeHtml(value) { return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;"); }
+function escapeAttr(value) { return escapeHtml(value); }
+
+function renderFinancing() {
+  const root = $("#financingAgreements");
+  if (!root) return;
+  const items = state.player.financing ?? [];
+  const labels = Object.fromEntries(FINANCING_INSTRUMENTS.map(item => [item.id, item.name]));
+  if (!items.length) {
+    root.innerHTML = '<p class="muted">هنوز قرارداد تأمین مالی ثبت نشده است.</p>';
+    return;
+  }
+  root.innerHTML = items.map(item => {
+    const title = labels[item.instrumentId] || item.instrumentId;
+    const status = item.status === "active" ? "فعال" : item.status === "fulfilled" ? "تحویل‌شده" : item.status === "called" ? "فراخوان‌شده" : "تسویه‌شده";
+    let action = "";
+    if (item.status === "active" && item.mechanism === "debt") {
+      action = '<div class="finance-action-fields"><label>اصل بازپرداخت<input type="number" min="0" max="' + item.principalMinor + '" value="' + item.principalMinor + '" data-principal></label><label>بهره پرداختی<input type="number" min="0" max="' + (state.player.interestPayableMinor || 0) + '" value="0" data-interest></label><button type="button" data-finance-settle="' + escapeAttr(item.id) + '" data-finance-kind="debt">ثبت بازپرداخت</button></div>';
+    } else if (item.status === "active" && item.mechanism === "lease") {
+      const due = Math.min(item.periodicPaymentMinor, item.liabilityMinor);
+      action = '<p>قسط برنامه‌ریزی‌شده: <b>' + money(due) + '</b> واحد خرد · مانده تعهد: ' + money(item.liabilityMinor) + '</p><button type="button" data-finance-settle="' + escapeAttr(item.id) + '" data-finance-kind="lease" data-amount="' + due + '">پرداخت قسط برنامه‌ریزی‌شده</button>';
+    } else if (item.status === "active" && item.mechanism === "contingent") {
+      action = '<label>مبلغ فراخوان<input type="number" min="1" max="' + item.coverageMinor + '" value="' + item.coverageMinor + '" data-amount-input></label><button type="button" data-finance-settle="' + escapeAttr(item.id) + '" data-finance-kind="contingent">ثبت فراخوان ضمانت</button>';
+    } else if (item.status === "active" && item.mechanism === "preorder") {
+      action = '<label>ارزش تحویل‌شده<input type="number" min="1" max="' + item.remainingDeliveryMinor + '" value="' + item.remainingDeliveryMinor + '" data-amount-input></label><button type="button" data-finance-settle="' + escapeAttr(item.id) + '" data-finance-kind="preorder">ثبت تحویل سفارش</button>';
+    } else if (item.status === "active" && item.mechanism === "profit-share") {
+      action = '<label>سود دوره برای محاسبه سهم<input type="number" min="0" value="0" data-profit-input></label><button type="button" data-finance-settle="' + escapeAttr(item.id) + '" data-finance-kind="profit-share">محاسبه و پرداخت سهم سود</button>';
+    } else if (item.status === "active" && item.mechanism === "supplier-credit") {
+      action = '<p class="muted">تسویه از بخش «تعهدات تأمین‌کننده» و با دکمه پرداخت بدهی‌های سررسیدشده انجام می‌شود.</p>';
+    } else if (item.status === "active" && item.mechanism === "equity") {
+      action = '<p class="muted">سرمایه مالکانه در مدل بازی بازپرداخت زمان‌بندی‌شده ندارد.</p>';
+    }
+    const balance = item.mechanism === "debt" ? "مانده اصل: " + money(item.principalMinor) :
+      item.mechanism === "lease" ? "مانده اجاره: " + money(item.liabilityMinor) :
+      item.mechanism === "contingent" ? "تعهد باقیمانده: " + money(item.coverageMinor) :
+      item.mechanism === "preorder" ? "مانده تحویل: " + money(item.remainingDeliveryMinor) :
+      item.mechanism === "profit-share" ? "سهم پرداخت‌شده: " + money(item.paidMinor) :
+      "مبلغ اولیه: " + money(item.amountMinor);
+    return '<article class="finance-agreement"><div class="finance-agreement-head"><strong>' + escapeHtml(title) + '</strong><span class="finance-status">' + status + '</span></div><p>' + balance + ' واحد خرد · کارمزد اولیه: ' + money(item.feeMinor) + '</p>' + action + '</article>';
+  }).join("");
+}
+
 function render() {
   document.querySelectorAll("button, input, select").forEach((element) => {
     if (element.id !== "exportSave" && element.id !== "importSave" && !element.closest("#currentCard") && !element.closest("#decisionActions")) element.disabled = false;
@@ -423,6 +473,7 @@ function render() {
   renderContracts();
   renderReceivables();
   renderPayables();
+  renderFinancing();
   renderInteractionPanels();
   if (state.market.currentCard) {
     document.querySelectorAll("button, input, select").forEach((element) => {
@@ -657,22 +708,38 @@ $("#saleForm").addEventListener("submit", (event) => {
     paymentTermsTurns: Number(data.get("terms"))
   });
 });
-$("#loanForm").addEventListener("submit", (event) => {
+$("#debtForm").addEventListener("submit", (event) => { event.preventDefault(); const data = new FormData(event.currentTarget); dispatch("PAY_DEBT", { principalMinor: Number(data.get("principal")) || 0, interestMinor: Number(data.get("interest")) || 0 }); });
+$("#financingOpenForm").addEventListener("submit", (event) => {
   event.preventDefault();
   const data = new FormData(event.currentTarget);
-  act("TAKE_LOAN", {
-    loanId: "loan-" + state.campaign.turn + "-" + (state.history.actions.length + 1),
-    amountMinor: Number(data.get("amount")), rateBps: Number(data.get("rate"))
+  const id = "fin-" + state.campaign.turn + "-" + (state.history.actions.length + 1);
+  dispatch("OPEN_FINANCING", {
+    id, instrumentId: String(data.get("instrumentId")), amountMinor: Number(data.get("amountMinor")),
+    feeBps: Number(data.get("feeBps") || 0), rateBps: Number(data.get("rateBps") || 100),
+    termTurns: Number(data.get("termTurns") || 6), periodicPaymentMinor: Number(data.get("periodicPaymentMinor") || 0),
+    dilutionBps: Number(data.get("dilutionBps") || 1000), shareBps: Number(data.get("shareBps") || 2000),
+    capMinor: Number(data.get("capMinor") || 0), dueTurns: Number(data.get("dueTurns") || 2)
   });
 });
-$("#debtForm").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const data = new FormData(event.currentTarget);
-  act("PAY_DEBT", {
-    principalMinor: Number(data.get("principal")) || 0,
-    interestMinor: Number(data.get("interest")) || 0
-  });
+$("#financingAgreements").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-finance-settle]");
+  if (!button) return;
+  const id = button.dataset.financeSettle;
+  const card = button.closest(".finance-agreement");
+  const kind = button.dataset.financeKind;
+  if (kind === "debt") {
+    dispatch("SETTLE_FINANCING", { id, principalMinor: Number(card.querySelector("[data-principal]").value), interestMinor: Number(card.querySelector("[data-interest]").value) });
+  } else if (kind === "lease") {
+    dispatch("SETTLE_FINANCING", { id, amountMinor: Number(button.dataset.amount) });
+  } else if (kind === "contingent") {
+    dispatch("SETTLE_FINANCING", { id, called: true, amountMinor: Number(card.querySelector("[data-amount-input]").value) });
+  } else if (kind === "preorder") {
+    dispatch("FULFILL_PREORDER", { id, amountMinor: Number(card.querySelector("[data-amount-input]").value) });
+  } else if (kind === "profit-share") {
+    dispatch("SETTLE_FINANCING", { id, profitMinor: Number(card.querySelector("[data-profit-input]").value) });
+  }
 });
+
 $("#exportSave").addEventListener("click", () => {
   const content = state ? encodeSave(state) : recoveryRaw;
   if (typeof content !== "string" || content.length === 0) {

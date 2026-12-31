@@ -998,3 +998,19 @@ button .ui-icon{color:inherit;opacity:.98}
 .guide-risk>b{color:#755323}
 .guide-warning{padding:10px;background:#fff0d9;border-radius:8px;color:#7a3d20}
 @media(max-width:520px){.opportunity-guide{padding:10px}.guide-columns{grid-template-columns:1fr}.guide-story p,.guide-columns p,.guide-risk p{font-size:.82rem}.decision-number{padding:8px}.guide-caveat{font-size:.73rem}}
+
+/* Financing workbench: responsive cards and large touch targets */
+.financing-workbench{border-color:#c49b54;background:linear-gradient(145deg,#fff8e9,#f2e5ca)}
+.financing-form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.finance-list-title{margin:18px 0 8px}
+.finance-agreements-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.finance-agreement{min-width:0;padding:12px;border:1px solid #d8c49b;border-radius:12px;background:#fffdf7}
+.finance-agreement-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.finance-status{padding:3px 8px;border-radius:20px;background:#e8efdf;color:#345a37;font-size:.78rem}
+.finance-agreement p{font-size:.84rem;line-height:1.7;margin:8px 0}
+.finance-agreement label{display:grid;gap:3px;font-size:.78rem;color:#63452e;margin:7px 0}
+.finance-agreement input{width:100%;min-width:0;border:1px solid #c6a36a;border-radius:8px;padding:8px;background:#fffaf0;color:#39271e}
+.finance-action-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}
+.finance-action-fields button{grid-column:1/-1}
+.finance-agreement button{width:100%;min-height:44px;margin-top:6px}
+@media(max-width:600px){.financing-form-grid,.finance-agreements-list{grid-template-columns:1fr}.finance-workbench{padding:11px}.finance-action-fields{grid-template-columns:1fr}.finance-action-fields button{grid-column:auto}.finance-agreement{padding:11px}}
