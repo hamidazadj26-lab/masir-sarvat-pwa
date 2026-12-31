@@ -149,7 +149,7 @@ export function payDebt(state, { principalMinor, interestMinor }, turn, id = "de
 
 export function calculateBalanceSheet(state) {
   const assetKeys = ["cashMinor", "fixedAssetsMinor", "inventoryMinor", "receivablesMinor"];
-  const liabilityKeys = ["debtPrincipalMinor", "operatingPayablesMinor", "interestPayableMinor", "otherLiabilitiesMinor"];
+  const liabilityKeys = ["debtPrincipalMinor", "operatingPayablesMinor", "interestPayableMinor", "leaseLiabilitiesMinor", "deferredRevenueMinor", "otherLiabilitiesMinor"];
   for (const key of [...assetKeys, ...liabilityKeys]) assertMinor(state[key] ?? 0, key);
   const equityMinor = state.equityMinor ?? 0;
   if (!Number.isSafeInteger(equityMinor)) throw new TypeError("equityMinor must be a safe integer");
