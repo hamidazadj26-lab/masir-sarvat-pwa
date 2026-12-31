@@ -6,11 +6,6 @@ const labels = {
   finance: "تأمین مالی",
   property: "املاک و مستغلات"
 };
-const icons = {
-  digital: "✧",
-  finance: "◈",
-  property: "⌂"
-};
 const root = document.getElementById("opportunityLibrary");
 if (root) {
   const status = validateOpportunityLibrary();
