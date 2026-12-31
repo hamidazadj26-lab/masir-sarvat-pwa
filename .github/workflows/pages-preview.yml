@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - "integration/playable-ui-v1"
+      - "ux/expanded-deck-clear-start-v1"
     paths:
       - "index.html"
       - "game-v1.html"
@@ -40,7 +41,7 @@ jobs:
       - name: Checkout preview version
         uses: actions/checkout@v4
         with:
-          ref: integration/playable-ui-v1
+          ref: ux/expanded-deck-clear-start-v1
           path: preview-source
 
       - name: Assemble site without replacing the production root
