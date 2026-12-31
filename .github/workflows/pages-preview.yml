@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - "integration/playable-ui-v1"
+      - "ux/expanded-deck-clear-start-v1"
     paths:
       - "index.html"
       - "game-v1.html"
@@ -40,7 +41,7 @@ jobs:
       - name: Checkout preview version
         uses: actions/checkout@v4
         with:
-          ref: integration/playable-ui-v1
+          ref: ux/expanded-deck-clear-start-v1
           path: preview-source
 
       - name: Assemble site without replacing the production root
@@ -50,8 +51,6 @@ jobs:
           rm -rf _site/.git _site/.github
           cp -a preview-source/src _site/preview/
           cp preview-source/game-v1.html _site/preview/
-          # The preview index redirects to the game, so the game's back-link must leave /preview/.
-          sed -i 's|href="./index.html"|href="../index.html"|' _site/preview/game-v1.html
           cp preview-source/manifest.webmanifest _site/preview/
           cp preview-source/sw.js _site/preview/
           cp -a preview-source/icons _site/preview/
@@ -77,7 +76,6 @@ jobs:
           test -s _site/preview/src/app.js
           test -s _site/preview/src/game-engine.js
           test -s _site/preview/sw.js
-          grep -q 'href="../index.html"' _site/preview/game-v1.html
           grep -q 'masir-sarvat-preview-v1-pwa' _site/preview/sw.js
 
       - name: Configure Pages
