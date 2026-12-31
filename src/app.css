@@ -969,3 +969,32 @@ button .ui-icon{color:inherit;opacity:.98}
  .economic-facts>span{padding:8px;grid-template-columns:21px 1fr;gap:2px 6px}
  .economic-facts>span svg{width:19px;height:19px}
 }
+
+
+/* Opportunity decision dossier: evidence-first explanation, worked economics and clear stop conditions. */
+.opportunity-guide{margin-top:16px;padding:14px;border:1px solid var(--line,#d7c49b);border-radius:15px;background:linear-gradient(145deg,#fffdf5,#f4ead5);color:var(--text,#30181a)}
+.guide-heading{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line,#d7c49b)}
+.guide-heading>.ui-icon-svg{width:28px;height:28px;color:var(--cherry,#8f263d);flex:none}
+.guide-heading b,.guide-story>b{display:block;font-size:.95rem}
+.guide-heading small{display:block;color:var(--muted,#6e5149);font-size:.76rem;margin-top:2px}
+.guide-story{padding:10px 0 2px}
+.guide-story p,.guide-columns p,.guide-risk p{margin:5px 0 0;font-size:.86rem;line-height:1.85;color:var(--text,#30181a)}
+.guide-numbers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.decision-number{display:grid;grid-template-columns:25px 1fr;align-items:center;gap:2px 7px;padding:9px;border-radius:11px;background:var(--olive-pale,#f0f1d6);border:1px solid #d5d9ae;min-width:0}
+.decision-number>span{grid-row:span 2;color:var(--olive,#687d08)}
+.decision-number svg{width:21px;height:21px}
+.decision-number small{font-size:.74rem;color:var(--muted,#6e5149)}
+.decision-number strong{font-size:.91rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.guide-caveat{margin:8px 0;padding:9px 10px;border-right:3px solid var(--olive-gold,#a58d32);background:#f8f0dc;border-radius:8px;font-size:.76rem;line-height:1.8;color:#5f4b35}
+.guide-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.guide-good,.guide-bad,.guide-risk{padding:10px;border-radius:11px}
+.guide-good{background:var(--jade-pale,#ddefe8);border:1px solid #a9d2c3}
+.guide-bad{background:var(--cherry-pale,#f4e1e5);border:1px solid #dfb8c0}
+.guide-risk{margin-top:8px;background:#f3ead8;border:1px solid #d9c69e}
+.guide-good>b,.guide-bad>b,.guide-risk>b{display:flex;align-items:center;gap:6px;font-size:.82rem}
+.guide-good svg,.guide-bad svg,.guide-risk svg{width:18px;height:18px;flex:none}
+.guide-good>b{color:var(--jade-deep,#075b4d)}
+.guide-bad>b{color:var(--cherry,#8f263d)}
+.guide-risk>b{color:#755323}
+.guide-warning{padding:10px;background:#fff0d9;border-radius:8px;color:#7a3d20}
+@media(max-width:520px){.opportunity-guide{padding:10px}.guide-columns{grid-template-columns:1fr}.guide-story p,.guide-columns p,.guide-risk p{font-size:.82rem}.decision-number{padding:8px}.guide-caveat{font-size:.73rem}}
