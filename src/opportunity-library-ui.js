@@ -83,6 +83,28 @@ if (root) {
     const grid = root.querySelector("#libraryCards");
     const count = root.querySelector("#libraryCount");
     const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const opportunityIllustration = item => {
+      const n = Number(item.id.slice(-2)) || 1;
+      const palette = item.category === "digital"
+        ? { base: "#e8d9b9", ink: "#416b70", accent: "#d18a45", light: "#fff4dc" }
+        : item.category === "finance"
+          ? { base: "#f0d8a5", ink: "#76502c", accent: "#bd8738", light: "#fff6df" }
+          : { base: "#e4d0ad", ink: "#52705a", accent: "#a96b3d", light: "#fff4df" };
+      const motif = n % 5;
+      const decoration = [
+        `<path d="M8 18h10l5 5h8M64 46H53l-5-5h-8" fill="none" stroke="${palette.accent}" stroke-width="2.2" stroke-linecap="round"/><circle cx="8" cy="18" r="3" fill="${palette.accent}"/><circle cx="64" cy="46" r="3" fill="${palette.accent}"/>`,
+        `<path d="M12 48 22 38l7 5 13-17 8 7 10-13" fill="none" stroke="${palette.accent}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 53h48" stroke="${palette.ink}" opacity=".35" stroke-width="2"/>`,
+        `<circle cx="15" cy="17" r="5" fill="${palette.accent}" opacity=".8"/><circle cx="56" cy="45" r="8" fill="none" stroke="${palette.accent}" stroke-width="2"/><path d="M15 28v12m-6-6h12M52 45h8m-4-4v8" stroke="${palette.ink}" stroke-width="2" stroke-linecap="round"/>`,
+        `<path d="M10 15h15v8H10zM47 41h15v8H47z" fill="${palette.accent}" opacity=".65"/><path d="M17 23v10h18m20 8V31H37" fill="none" stroke="${palette.ink}" stroke-width="2" stroke-linecap="round"/>`,
+        `<path d="M12 44c8-18 16-18 24 0s16 18 24 0" fill="none" stroke="${palette.accent}" stroke-width="2.5"/><path d="M12 19c8 12 16 12 24 0s16-12 24 0" fill="none" stroke="${palette.ink}" opacity=".55" stroke-width="2"/>`
+      ][motif];
+      const core = item.category === "digital"
+        ? `<rect x="24" y="16" width="24" height="30" rx="5" fill="${palette.light}" stroke="${palette.ink}" stroke-width="2"/><path d="M29 22h14M29 27h9M29 39h14" stroke="${palette.accent}" stroke-width="2" stroke-linecap="round"/>`
+        : item.category === "finance"
+          ? `<circle cx="36" cy="31" r="16" fill="${palette.light}" stroke="${palette.ink}" stroke-width="2.2"/><circle cx="36" cy="31" r="11" fill="none" stroke="${palette.accent}" stroke-width="1.8"/>`
+          : `<path d="M20 44V27l16-12 16 12v17H20Z" fill="${palette.light}" stroke="${palette.ink}" stroke-width="2.2" stroke-linejoin="round"/><path d="M29 44V32h14v12M25 27h22" fill="none" stroke="${palette.accent}" stroke-width="2"/>`;
+      return `<span class="library-illustration" role="img" aria-label="تصویر مفهومی اختصاصی: ${esc(item.title)}"><svg viewBox="0 0 72 64" aria-hidden="true" focusable="false"><rect x="1.5" y="1.5" width="69" height="61" rx="15" fill="${palette.base}" stroke="${palette.accent}" stroke-width="1.5"/><path d="M8 8h56v48H8z" rx="10" fill="none" stroke="${palette.light}" stroke-width="1.2" opacity=".8"/>${decoration}${core}<text x="36" y="36" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="700" fill="${palette.ink}" stroke="${palette.light}" stroke-width="2.5" paint-order="stroke">${esc(item.glyph)}</text><circle cx="${10 + (n * 7) % 52}" cy="${9 + (n * 11) % 44}" r="2" fill="${palette.accent}"/></svg></span>`;
+    };
     const advisorPanel = item => `
       <details class="advisor-council">
         <summary><span class="advisor-council-mark" aria-hidden="true">✦</span><span><b>مشاوره با نوابغ تجاری</b><small>۵ لنز تحلیلی برای همین فرصت؛ تحلیل آموزشی، نه نقل‌قول یا تأیید اشخاص</small></span><span class="advisor-count">۵ دیدگاه</span></summary>
@@ -112,7 +134,7 @@ if (root) {
       grid.innerHTML = items.map(item => `
         <article class="library-card library-${item.category}">
           <div class="library-card-top">
-            <span class="library-glyph" role="img" aria-label="نماد ${esc(item.title)}"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"></circle><text x="24" y="32" text-anchor="middle" direction="ltr">${esc(item.glyph)}</text></svg></span>
+            ${opportunityIllustration(item)}
             <span class="library-category">${esc(labels[item.category])}</span>
             <span class="library-number">#${esc(item.id.slice(-2))}</span>
           </div>
