@@ -155,7 +155,8 @@ if (root) {
       nextButton.disabled = deckIndex >= ordered.length - 1 || !ordered.length;
       const item = ordered[deckIndex];
       grid.innerHTML = item ? (() => {
-        const hue = (Array.from(item.id).reduce((sum, ch) => sum + ch.charCodeAt(0), 0) * 47) % 360;
+        const stableIndex = OPPORTUNITY_LIBRARY.findIndex(entry => entry.id === item.id);
+        const hue = (stableIndex * 137.508) % 360;
         return `
         <article class="library-card library-${item.category} opportunity-deck-card" style="--opportunity-hue:${hue};--opportunity-color:hsl(${hue} 58% 38%);--opportunity-tint:hsl(${hue} 70% 94%);--opportunity-border:hsl(${hue} 48% 65%)">
           <div class="library-card-top">
@@ -195,7 +196,7 @@ if (root) {
       });
     };
     prevButton.addEventListener("click", () => { deckIndex = Math.max(0, deckIndex - 1); render(); });
-    nextButton.addEventListener("click", () => { deckIndex = Math.min(OPPORTUNITY_LIBRARY.length - 1, deckIndex + 1); render(); });
+    nextButton.addEventListener("click", () => { deckIndex += 1; render(); });
     shuffleButton.addEventListener("click", () => {
       for (let i = deckOrder.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
