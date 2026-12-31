@@ -19,6 +19,7 @@ test("all library cards have unique stable IDs and decision-support fields", () 
   for (const card of OPPORTUNITY_LIBRARY) {
     assert.ok(card.id && card.title && card.sector && card.customer);
     assert.ok(card.model && card.validation && card.risks && card.glyph && card.caveat);
+    assert.ok(card.example && card.chooseWhen && card.avoidWhen);
   }
 });
 
