@@ -487,3 +487,7 @@ button:focus-visible,summary:focus-visible,.field input:focus,.field select:focu
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation:none!important;transition:none!important}
 }
+
+
+/* Improve the touch target for the return-to-top link on small screens. */
+a[href="#top"]{min-height:44px;display:inline-flex;align-items:center;padding:8px 12px;box-sizing:border-box}
