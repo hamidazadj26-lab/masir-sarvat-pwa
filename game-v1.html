@@ -195,23 +195,13 @@
   <div class="panel-head"><h2 data-icon="▤">تعهدات تأمین‌کننده</h2><button id="paySupplier">پرداخت بدهی‌های سررسیدشده · ۱ امتیاز</button></div>
   <p id="payableSummary" class="muted"></p><div id="payableList"></div>
 </section>
-<section class="panel">
-  <div class="panel-head"><h2 data-icon="＄">تأمین مالی و بدهی</h2><span class="tag">بهره به‌صورت درصد هر دور</span></div>
-  <div class="two-col">
-    <form id="loanForm" class="mini-card">
-      <h3>دریافت وام</h3><div class="form-grid">
-        <div class="field"><label>مبلغ</label><input name="amount" type="number" min="1" value="50000" required></div>
-        <div class="field"><label>نرخ بهره (واحد پایه)</label><input name="rate" type="number" min="0" max="5000" value="100" required></div>
-      </div><div class="form-actions"><button type="submit">دریافت وام · ۱ امتیاز</button></div>
-    </form>
-    <form id="debtForm" class="mini-card">
-      <h3>بازپرداخت وام</h3><div class="form-grid">
-        <div class="field"><label>بازپرداخت اصل</label><input name="principal" type="number" min="0" value="0"></div>
-        <div class="field"><label>پرداخت بهره انباشته</label><input name="interest" type="number" min="0" value="0"></div>
-      </div><div class="form-actions"><button type="submit">ثبت پرداخت · ۱ امتیاز</button></div>
-    </form>
-  </div>
-</section>
+<section class="panel financing-workbench">
+<div class="panel-head"><div><h2 data-icon="＄">کارگاه تأمین مالی و قراردادها</h2><p class="muted">۲۰ ابزار در ۷ سازوکار آموزشی؛ هر قرارداد را با پارامترهای متناسب ثبت و مدیریت کنید.</p></div><span class="tag">واحد خرد فرضی بازی</span></div>
+<form id="financingOpenForm" class="mini-card"><h3>ثبت ابزار تأمین مالی</h3><div class="form-grid financing-form-grid">
+<div class="field"><label for="financeInstrument">نوع ابزار</label><select id="financeInstrument" name="instrumentId" required><option value="bank-loan">وام بانکی</option><option value="qard">قرض‌الحسنه</option><option value="working-capital">اعتبار سرمایه در گردش</option><option value="discount-receivables">خرید دین</option><option value="letter-of-credit">اعتبار اسنادی</option><option value="bank-guarantee">ضمانت‌نامه بانکی</option><option value="leasing">لیزینگ تجهیزات</option><option value="murabaha">مرابحه</option><option value="civil-partnership">مشارکت مدنی</option><option value="mudaraba">مضاربه</option><option value="profit-loss-share">مشارکت در سود و زیان</option><option value="lease-to-own">اجاره به شرط تملیک</option><option value="istisna">استصناع</option><option value="salam">سَلَم</option><option value="angel">سرمایه‌گذار فرشته</option><option value="venture-capital">سرمایه‌گذاری خطرپذیر</option><option value="crowdfunding">تأمین مالی جمعی</option><option value="supplier-credit">اعتبار تأمین‌کننده</option><option value="credit-guarantee">ضمانت اعتباری</option><option value="pre-sale">پیش‌فروش سفارش‌محور</option></select></div>
+<div class="field"><label>مبلغ</label><input name="amountMinor" type="number" min="1" value="50000" required></div><div class="field"><label>کارمزد (واحد پایه)</label><input name="feeBps" type="number" min="0" max="5000" value="0"></div><div class="field"><label>نرخ بهره هر دور (واحد پایه)</label><input name="rateBps" type="number" min="0" max="5000" value="100"></div><div class="field"><label>مدت اجاره (دور)</label><input name="termTurns" type="number" min="1" max="120" value="6"></div><div class="field"><label>قسط هر دور</label><input name="periodicPaymentMinor" type="number" min="1" value="10000"></div><div class="field"><label>رقیق‌شدن مالکیت (واحد پایه)</label><input name="dilutionBps" type="number" min="1" max="9000" value="1000"></div><div class="field"><label>سهم از سود (واحد پایه)</label><input name="shareBps" type="number" min="1" max="9000" value="2000"></div><div class="field"><label>سقف سهم سود</label><input name="capMinor" type="number" min="1" value="100000"></div><div class="field"><label>مهلت اعتبار تأمین‌کننده (دور)</label><input name="dueTurns" type="number" min="1" max="12" value="2"></div>
+</div><div class="form-actions"><button type="submit">ثبت قرارداد تأمین مالی</button></div><p class="subnote">فقط پارامترهای مرتبط با سازوکار انتخاب‌شده استفاده می‌شوند. نرخ‌ها و مبالغ، اعداد آموزشی هستند و شرایط واقعی مؤسسه مالی نیستند.</p></form>
+<h3 class="finance-list-title">قراردادهای ثبت‌شده</h3><div id="financingAgreements" class="finance-agreements-list" aria-live="polite"></div></section>
 <section class="panel">
   <div class="panel-head"><h2 data-icon="◷">رویدادهای اخیر</h2><button id="inspectMarket" class="muted-button">بررسی تقاضای بازار · ۱ امتیاز</button></div>
   <div class="field" style="max-width:260px;margin-bottom:10px"><label for="sector">بخش بازار</label><select id="sector"><option value="general">عمومی</option><option value="supply">تأمین</option><option value="demand">تقاضا</option><option value="operations">عملیات</option><option value="trade">تجارت</option></select></div>
