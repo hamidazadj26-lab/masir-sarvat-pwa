@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#38251d">
 <meta name="description" content="بازی مدیریتی و مالی مسیر ثروت؛ شبیه‌سازی آموزشی تصمیم‌های کسب‌وکار">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./src/app.css?v=palette-20261231">
+<link rel="stylesheet" href="./src/app.css?v=palette-hierarchy-v6">
 <title>مسیر ثروت — بازی مدیریتی و مالی</title>
 </head>
 <body>
@@ -17,7 +17,15 @@
 </header>
 <section class="book-shell" id="gameBook" aria-label="کتاب بازی مسیر ثروت">
 <div class="book-spine" aria-hidden="true"></div>
-<div class="book-page is-active" data-book-page="map"><section class="panel">
+<div class="book-page is-active welcome-page" data-book-page="welcome"><section class="panel welcome-panel">
+<div class="welcome-kicker">بازی آموزشی تصمیم‌گیری اقتصادی</div><h2>از یک کسب‌وکار کوچک تا مدیریت یک مسیر تجاری</h2>
+<p class="welcome-lead">در نقش مدیر یک کسب‌وکار بازی کن؛ در بازار حرکت کن، کارت فرصت یا هزینه بگیر، پیامد انتخابت را ببین و پول و دارایی‌ات را مدیریت کن.</p>
+<div class="welcome-flow"><div><b>۱ · حرکت</b><span>یکی از ایستگاه‌های متصل را انتخاب کن.</span></div><div><b>۲ · کارت</b><span>فرصت خرید، سرمایه‌گذاری یا هزینه را بخوان.</span></div><div><b>۳ · تصمیم</b><span>پیامد را بررسی و انتخابت را ثبت کن.</span></div></div>
+<div class="welcome-facts"><span>۵ ایستگاه تجاری</span><span>۳۶ کارت متفاوت</span><span>۲ اقدام در هر دور</span></div>
+<p class="welcome-note">اعداد و رویدادها فرضی و آموزشی‌اند؛ این بازی به قیمت‌های واقعی بازار متصل نیست.</p>
+<button id="startGame" class="welcome-start" type="button">شروع بازی و دیدن نقشه ←</button>
+</section></div>
+<div class="book-page" data-book-page="map" hidden><section class="panel">
   <div class="panel-head"><div><h2 data-icon="⌖">نقشه بازی و مسیر ثروت</h2><p class="muted">در مسیر پنج ایستگاه حرکت کنید، فرصت‌ها را انتخاب کنید و پیامد تصمیم‌ها را ببینید.</p></div><span class="tag" id="campaignStatus">در جریان</span></div>
   <p>موقعیت فعلی: <strong id="currentPlace">بازار محلی</strong></p>
   <div class="cycle-board" aria-label="نقشه قابل لمس پنج ایستگاه بازار"><div class="cycle-center"><strong>چرخه تجارت</strong><span>حرکت در جهت مسیر</span><small>هر حرکت: ۱ اقدام</small></div><div class="map-links" id="mapLinks"></div></div>
@@ -50,7 +58,7 @@
   </section>
 </details></div>
 <nav class="book-navigation" aria-label="ورق زدن صفحات بازی">
-<button id="bookPrev" type="button" class="book-nav-secondary">صفحه قبل</button><span id="bookPageLabel" aria-live="polite">صفحه ۱ از ۵ · نقشه</span><button id="bookNext" type="button">ورق بزن ←</button></nav></section>
+<button id="bookPrev" type="button" class="book-nav-secondary">صفحه قبل</button><span id="bookPageLabel" aria-live="polite">صفحه ۱ از ۶ · شروع بازی</span><button id="bookNext" type="button">ورق بزن ←</button></nav></section>
 <section class="interaction-center" id="interactionCenter" aria-label="پنل‌های کمکی بازی">
 <div class="interaction-heading"><div><strong>میز همراه بازیکن</strong><small>ابزارهای کمکی، بدون دخالت در انتخاب شما</small></div><span class="tag">همراه بازی</span></div>
 <div class="interaction-tabs" role="tablist" aria-label="پنل‌های تعامل">
