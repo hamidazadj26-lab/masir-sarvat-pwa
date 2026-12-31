@@ -1052,3 +1052,13 @@ button .ui-icon{color:inherit;opacity:.98}
  .advisor-count{font-size:.66rem;padding:3px 6px}
  .advisor-point p,.advisor-question p,.advisor-caution p{font-size:.79rem}
 }
+
+
+/* Individual opportunity illustrations: warm, category-coded vector artwork. */
+.library-card-top{display:flex;align-items:center;gap:10px;min-height:76px;margin-bottom:8px}
+.library-illustration{display:inline-flex;flex:0 0 72px;width:72px;height:64px;align-items:center;justify-content:center;filter:drop-shadow(0 3px 4px rgba(49,29,13,.16))}
+.library-illustration svg{display:block;width:72px;height:64px;overflow:visible}
+.library-category{font-size:.76rem;font-weight:800;line-height:1.5;padding:5px 8px;border:1px solid #c8a56a;border-radius:999px;background:#fff4dc;color:#654326}
+.library-number{margin-inline-start:auto;align-self:flex-start;font-size:.72rem;font-weight:800;color:#87623b;background:#f4e2bd;border-radius:7px;padding:3px 6px}
+.library-card>h3{font-size:1rem;line-height:1.55;margin:0 0 4px}
+@media(max-width:420px){.library-card-top{gap:7px}.library-illustration{flex-basis:62px;width:62px;height:56px}.library-illustration svg{width:62px;height:56px}.library-category{font-size:.68rem;padding:4px 6px}}
