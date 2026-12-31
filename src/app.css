@@ -879,3 +879,46 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--fuchsia);outl
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* DESIGN SYSTEM V3 — cherry, olive and jade are distinct semantic accents.
+   Cherry = emphasis / selected states; olive = navigation / progress;
+   jade = positive outcomes / learning / completed states. */
+:root{
+  --cherry:#8F263D;
+  --cherry-bright:#B43A52;
+  --cherry-pale:#F4E1E5;
+  --jade:#087F68;
+  --jade-deep:#075B4D;
+  --jade-pale:#DDEFE8;
+  --olive:#687D08;
+  --olive-mid:#91A00B;
+}
+/* Cherry: a controlled accent on selected navigation and card framing. */
+.interaction-tab.is-selected{
+  background:linear-gradient(145deg,var(--cherry-bright),var(--cherry));
+  border-color:#D7A0A9;
+  box-shadow:inset 0 -3px 0 #E7B5BD;
+}
+.book-spine{background:linear-gradient(var(--cherry-pale),var(--cherry-bright),var(--cherry-pale))}
+.economic-card:not(.card-invest):not(.card-expense){border-top:4px solid var(--cherry)}
+.card-rationale{border-right-color:var(--cherry);background:linear-gradient(145deg,#FFF8E9,var(--cherry-pale))}
+.welcome-facts span{background:var(--cherry-pale);border-color:#C77A89;color:var(--cherry)}
+/* Jade: positive feedback and completed/learning states only. */
+.notice.success{
+  background:linear-gradient(145deg,#E8F5EE,var(--jade-pale));
+  border-color:var(--jade);
+  color:var(--jade-deep);
+}
+.notice.success strong,.notice.success b{color:var(--jade-deep)}
+.cycle-node.is-visited:not(.is-current){
+  background:linear-gradient(145deg,#E8F5EE,#CDE8DB);
+  border-color:var(--jade);
+}
+.cycle-node.is-visited:not(.is-current) .node-number{background:var(--jade);color:#fff}
+.guide-progress span{background:linear-gradient(90deg,var(--olive),var(--jade))}
+.welcome-flow>div:nth-child(2){
+  border-color:var(--jade);
+  background:linear-gradient(145deg,#F0F7E9,var(--jade-pale));
+}
+.welcome-flow>div:nth-child(2) b{color:var(--jade-deep)}
+/* Keep the three colour families balanced; none becomes a full-page wash. */
