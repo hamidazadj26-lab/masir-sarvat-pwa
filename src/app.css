@@ -818,3 +818,5 @@ a[href="#top"]{color:var(--fuchsia)}
 .accessibility-tools button{border-color:#087985;background:#72DDE0;color:#073B45}
 .accessibility-tools button[aria-pressed="true"]{background:#073B45;color:#F1FFFF}
 @media(prefers-reduced-motion:reduce){.map-link:hover,.welcome-flow>div:hover{transition:none}}
+
+/* Preview refresh: publish the verified turquoise surface palette. */
