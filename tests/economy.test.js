@@ -93,14 +93,14 @@ test("balance sheet detects a real equity mismatch", () => {
   const balanced = calculateBalanceSheet({
     cashMinor: 100, fixedAssetsMinor: 50, inventoryMinor: 20,
     receivablesMinor: 30, debtPrincipalMinor: 80,
-    otherLiabilitiesMinor: 20, equityMinor: 100
+    otherLiabilitiesMinor: 20, leaseLiabilitiesMinor: 10, deferredRevenueMinor: 10, equityMinor: 100
   });
   assert.equal(balanced.balanced, true);
   assert.equal(balanced.differenceMinor, 0);
   const broken = calculateBalanceSheet({
     cashMinor: 100, fixedAssetsMinor: 50, inventoryMinor: 20,
     receivablesMinor: 30, debtPrincipalMinor: 80,
-    otherLiabilitiesMinor: 20, equityMinor: 99
+    otherLiabilitiesMinor: 20, leaseLiabilitiesMinor: 10, deferredRevenueMinor: 10, equityMinor: 99
   });
   assert.equal(broken.balanced, false);
   assert.equal(broken.differenceMinor, 1);
