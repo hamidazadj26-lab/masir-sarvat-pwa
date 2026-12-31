@@ -353,7 +353,7 @@ function renderOpportunityGuide(card, net) {
  '<div class="guide-numbers">'+tile("خالص دوره‌ای مدل",money(net),"chart")+tile("بازگشت ساده سرمایه اولیه",recovery,"clock")+'</div>'+
  '<p class="guide-caveat">بازگشت ساده = سرمایه اولیه ÷ خالص دوره‌ای مدل‌شده؛ فقط شاخص آموزشی است. مالیات، استهلاک، سرمایه در گردش، زمان رسیدن به فروش، تأمین مالی و هزینه سیستم‌سازی بعدی در آن نیستند؛ تضمین بازده نیست.</p>'+
  '<div class="guide-story"><b>آزمون کم‌هزینه پیش از انتخاب</b><p>'+g.test+'</p></div>'+
- '<div class="guide-columns"><div class="guide-good"><b>'+iconSvg("check-circle")+' انتخاب وقتی منطقی‌تر است</b><p>'+g.fit+'</p></div><div class="guide-bad"><b>'+iconSvg("alert")+' مکث یا رد وقتی منطقی‌تر است</b><p>'+g.avoid+'</p></div></div>'+
+ '<div class="guide-columns"><div class="guide-good"><b>'+iconSvg("profit")+' انتخاب وقتی منطقی‌تر است</b><p>'+g.fit+'</p></div><div class="guide-bad"><b>'+iconSvg("alert")+' مکث یا رد وقتی منطقی‌تر است</b><p>'+g.avoid+'</p></div></div>'+
  '<div class="guide-risk"><b>'+iconSvg("shield")+' ریسک‌های اصلی</b><p>'+g.risk+'</p></div></section>';
 }
 function renderCard() {
