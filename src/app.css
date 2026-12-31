@@ -1062,3 +1062,19 @@ button .ui-icon{color:inherit;opacity:.98}
 .library-number{margin-inline-start:auto;align-self:flex-start;font-size:.72rem;font-weight:800;color:#87623b;background:#f4e2bd;border-radius:7px;padding:3px 6px}
 .library-card>h3{font-size:1rem;line-height:1.55;margin:0 0 4px}
 @media(max-width:420px){.library-card-top{gap:7px}.library-illustration{flex-basis:62px;width:62px;height:56px}.library-illustration svg{width:62px;height:56px}.library-category{font-size:.68rem;padding:4px 6px}}
+
+/* Opportunity cards behave like a shuffled, browsable deck. */
+.opportunity-deck-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#fff8e9,#f1e2c4)}
+.deck-actions{display:flex;gap:8px;flex-wrap:wrap}
+.deck-actions button{min-height:44px}
+.deck-status{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;font-weight:700;color:var(--wine,#4f1c2a)}
+#libraryCards{display:block}
+.opportunity-deck-card{max-width:760px;margin:0 auto 14px;border:2px solid var(--opportunity-border)!important;border-top:7px solid var(--opportunity-color)!important;background:linear-gradient(145deg,#fffdf7,var(--opportunity-tint))!important;box-shadow:0 8px 24px rgba(30,18,8,.18)}
+.opportunity-deck-card>h3{color:var(--opportunity-color);font-size:1.15rem}
+.opportunity-deck-card .library-illustration{filter:drop-shadow(0 3px 5px color-mix(in srgb,var(--opportunity-color),transparent 65%))}
+.opportunity-deck-card .library-category{border-color:var(--opportunity-border);background:var(--opportunity-tint);color:var(--opportunity-color)}
+.opportunity-select-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0 12px;padding:9px 11px;border:1px solid var(--opportunity-border);border-radius:10px;background:var(--opportunity-tint);color:var(--opportunity-color);font-size:.82rem;font-weight:700}
+.opportunity-select-row label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.opportunity-select-row input{width:21px;height:21px;accent-color:var(--opportunity-color)}
+.library-empty{padding:22px;text-align:center;background:var(--panel);border-radius:12px}
+@media(max-width:600px){.opportunity-deck-controls{padding:9px}.deck-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}.deck-actions [data-deck-shuffle]{grid-column:1/-1;grid-row:1}.deck-actions button{min-height:46px}.deck-status{justify-content:space-between;width:100%}.opportunity-deck-card{padding:12px}}
