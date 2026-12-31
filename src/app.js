@@ -24,22 +24,43 @@ const ICON_PATHS = {
  arrowLeft:'<path d="M19 12H5M12 19l-7-7 7-7"/>',
  arrowRight:'<path d="M5 12h14M12 5l7 7-7 7"/>',
  download:'<path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 17v4h16v-4"/>',
- eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'
+ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+ coin:'<circle cx="12" cy="12" r="9"/><path d="M15 8.5c-.7-.7-1.7-1-3-1-1.8 0-3 .9-3 2.2 0 3.2 6 1.4 6 4.3 0 1.3-1.2 2.5-3.2 2.5-1.4 0-2.6-.5-3.4-1.3M12 5.5v13"/>',
+ bank:'<path d="m3 9 9-6 9 6H3ZM5 10v8m4-8v8m6-8v8m4-8v8M3 21h18M2 18h20"/>',
+ profit:'<path d="M4 18 10 12l4 3 6-8"/><path d="M14 7h6v6"/><path d="M4 21h16"/>',
+ loss:'<path d="m4 7 6 6 4-3 6 8"/><path d="M14 18h6v-6"/><path d="M4 3v18"/>',
+ percent:'<circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="m19 5-14 14"/>',
+ invoice:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+ truck:'<path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/>',
+ factory:'<path d="M3 21V9l6 3V8l6 4V5h6v16H3Z"/><path d="M17 8h1M17 12h1M7 17h2m3 0h2"/>',
+ people:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1H3Z"/><path d="M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1h-3"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+ briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2"/>',
+ building:'<path d="M4 21V4l8-2v19M12 8h8v13M2 21h20"/><path d="M7 7h2m-2 4h2m-2 4h2m7-3h2m-2 4h2"/>',
+ receipt:'<path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Z"/><path d="M8 8h8M8 12h8M8 16h4"/>',
+ alert:'<path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5m0 3h.01"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>',
+ search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>'
 };
 function iconSvg(name){
  const paths=ICON_PATHS[name]||ICON_PATHS.compass;
- return '<svg class="ui-icon-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+paths+'</svg>';
+ return '<svg class="ui-icon-svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+paths+'</svg>';
+}
+function iconBadge(name, extra=''){
+ return '<span class="economic-icon-badge '+extra+'" aria-hidden="true">'+iconSvg(name)+'</span>';
 }
 function enhanceIconography(){
- const controls={startGame:'compass',bookPrev:'arrowRight',bookNext:'arrowLeft',endTurn:'refresh',openDecision:'scale',returnToMap:'compass',verifyActor:'shield',collectDue:'wallet',paySupplier:'wallet',inspectMarket:'chart',exportSave:'download',startNew:'refresh',fontToggle:'eye',contrastToggle:'eye',motionToggle:'refresh'};
+ const controls={startGame:'compass',bookPrev:'arrowRight',bookNext:'arrowLeft',endTurn:'refresh',openDecision:'scale',returnToMap:'compass',verifyActor:'shield',collectDue:'wallet',paySupplier:'wallet',inspectMarket:'search',exportSave:'download',startNew:'refresh',fontToggle:'eye',contrastToggle:'eye',motionToggle:'refresh'};
  Object.entries(controls).forEach(([id,icon])=>{const el=document.getElementById(id);if(el&&!el.dataset.iconEnhanced){el.insertAdjacentHTML('afterbegin','<span class="ui-icon" aria-hidden="true">'+iconSvg(icon)+'</span>');el.dataset.iconEnhanced='true';}});
  const tabIcons={guide:'book',coach:'scale',journal:'cards',learn:'compass',forecast:'chart',compare:'scale',history:'refresh',report:'chart'};
  document.querySelectorAll('[data-panel-tab]').forEach(el=>{const icon=tabIcons[el.dataset.panelTab];if(icon&&!el.dataset.iconEnhanced){el.insertAdjacentHTML('afterbegin','<span class="ui-icon" aria-hidden="true">'+iconSvg(icon)+'</span>');el.dataset.iconEnhanced='true';}});
- const metricIcons={cash:'wallet',equity:'chart',inventory:'package',receivables:'arrowLeft',payables:'arrowRight',debt:'scale'};
+ const metricIcons={cash:'wallet',equity:'chart',inventory:'package',receivables:'invoice',payables:'receipt',debt:'bank'};
  Object.entries(metricIcons).forEach(([id,icon])=>{const value=document.getElementById(id),label=value?.previousElementSibling;if(label&&!label.dataset.iconEnhanced){label.insertAdjacentHTML('afterbegin','<span class="metric-icon" aria-hidden="true">'+iconSvg(icon)+'</span>');label.dataset.iconEnhanced='true';}});
- const actionIcons={purchaseForm:'package',saleForm:'cart',loanForm:'wallet',debtForm:'scale'};
+ const actionIcons={purchaseForm:'package',saleForm:'cart',loanForm:'bank',debtForm:'invoice'};
  Object.entries(actionIcons).forEach(([id,icon])=>{const button=document.querySelector('#'+id+' button[type="submit"]');if(button&&!button.dataset.iconEnhanced){button.insertAdjacentHTML('afterbegin','<span class="ui-icon" aria-hidden="true">'+iconSvg(icon)+'</span>');button.dataset.iconEnhanced='true';}});
 }
+
 
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -307,14 +328,15 @@ function renderCard() {
   }
   $("#openDecision").disabled = false;
   const isExpense = card.type === "expense";
+  const cardIcon = isExpense ? "receipt" : card.type === "invest" ? "briefcase" : "package";
   const net = (card.monthlyRevenueMinor || 0) - (card.monthlyCostMinor || 0);
   const details = isExpense
-    ? '<p>هزینه: <strong>' + money(card.costMinor) + '</strong> واحد خرد · کارمزد تعویق: ' + (card.deferFeeBps / 100) + '%</p>'
-    : '<p>سرمایه اولیه: <strong>' + money(card.costMinor) + '</strong> · درآمد دوره‌ای: ' + money(card.monthlyRevenueMinor) + ' · هزینه دوره‌ای: ' + money(card.monthlyCostMinor) + '</p><p>خالص دوره‌ای پیش‌بینی‌شده: <strong>' + money(net) + '</strong> واحد خرد · ریسک: ' + esc(card.risk) + '</p>';
+    ? '<div class="economic-facts"><span>'+iconSvg("receipt")+'<b>هزینه</b><strong>' + money(card.costMinor) + '</strong></span><span>'+iconSvg("percent")+'<b>کارمزد تعویق</b><strong>' + (card.deferFeeBps / 100) + '%</strong></span></div>'
+    : '<div class="economic-facts"><span>'+iconSvg("coin")+'<b>سرمایه اولیه</b><strong>' + money(card.costMinor) + '</strong></span><span>'+iconSvg("profit")+'<b>درآمد دوره‌ای</b><strong>' + money(card.monthlyRevenueMinor) + '</strong></span><span>'+iconSvg("receipt")+'<b>هزینه دوره‌ای</b><strong>' + money(card.monthlyCostMinor) + '</strong></span><span>'+iconSvg("chart")+'<b>خالص دوره‌ای</b><strong>' + money(net) + '</strong></span><span>'+iconSvg("shield")+'<b>ریسک</b><strong>' + esc(card.risk) + '</strong></span></div>';
   const actions = isExpense
     ? '<button data-card-decision="accept"' + (state.player.actionPoints < 1 || state.player.cashMinor - state.player.reservedCashMinor < card.costMinor ? " disabled" : "") + '>پرداخت هزینه · ۱ اقدام</button><button class="muted-button" data-card-decision="defer"' + (state.player.actionPoints < 1 ? " disabled" : "") + '>تعویق با کارمزد · ۱ اقدام</button>'
     : '<button data-card-decision="accept"' + (state.player.actionPoints < 1 || state.player.cashMinor - state.player.reservedCashMinor < card.costMinor ? " disabled" : "") + '>پذیرش فرصت · ۱ اقدام</button>';
-  host.innerHTML = '<article class="economic-card card-' + esc(card.type) + '"><div class="card-topline"><span class="tag">' + esc(card.category) + '</span><span class="card-type">' + (isExpense ? "هزینه" : card.type === "invest" ? "سرمایه‌گذاری" : "خرید دارایی") + '</span></div><h3>' + esc(card.title) + '</h3><p>' + esc(card.description) + '</p>' + details + '<p class="card-rationale">منطق تصمیم: ' + esc(card.rationale) + '</p></article>';
+  host.innerHTML = '<article class="economic-card card-' + esc(card.type) + '"><div class="card-topline"><span class="tag">' + esc(card.category) + '</span><span class="card-type">' + (isExpense ? "هزینه" : card.type === "invest" ? "سرمایه‌گذاری" : "خرید دارایی") + '</span></div><div class="economic-card-heading">'+iconBadge(cardIcon)+'<div><h3>' + esc(card.title) + '</h3><p>' + esc(card.description) + '</p></div></div>' + details + '<p class="card-rationale">منطق تصمیم: ' + esc(card.rationale) + '</p></article>';
   $("#decisionActions").innerHTML = '<label class="decision-reflection-label" for="decisionReflection">دلیل انتخاب (اختیاری)</label><textarea id="decisionReflection" rows="2" maxlength="280" placeholder="مثلاً نقدینگی را برای فرصت بعدی نگه می‌دارم..."></textarea><div class="decision-choice-list">' + actions + (isExpense ? "" : '<button class="ghost-button" data-card-decision="decline">رد کردن فرصت</button>') + '</div>';
 }
 
