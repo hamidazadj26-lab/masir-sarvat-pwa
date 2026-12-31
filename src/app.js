@@ -475,13 +475,15 @@ $("#bookPrev").addEventListener("click", () => {
   const index = bookPageOrder.indexOf(bookPage);
   if (index > 0) flipBook(bookPageOrder[index - 1]);
 });
-$("#bookNext").addEventListener("click", () => {\n  if (bookPage === "welcome") return flipBook("map");
+$("#bookNext").addEventListener("click", () => {
+  if (bookPage === "welcome") return flipBook("map");
   if (bookPage === "event") return flipBook(state.market.currentCard ? "decision" : "finance");
   if (bookPage === "result") return flipBook("map");
   const index = bookPageOrder.indexOf(bookPage);
   if (index < bookPageOrder.length - 1) flipBook(bookPageOrder[index + 1]);
 });
-$("#startGame").addEventListener("click", () => flipBook("map"));\n$("#openDecision").addEventListener("click", () => {
+$("#startGame").addEventListener("click", () => flipBook("map"));
+$("#openDecision").addEventListener("click", () => {
   if (state.market.currentCard) flipBook("decision");
   else showNotice("در این ایستگاه کارت فعالی برای تصمیم‌گیری وجود ندارد.", "info");
 });
