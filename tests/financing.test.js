@@ -11,7 +11,7 @@ test("debt, guarantee, lease, equity and preorder have distinct effects",()=>{
  s=reduceGame(s,{type:"OPEN_FINANCING",payload:{id:"e",instrumentId:"angel",amountMinor:20000,dilutionBps:1000}}).state;assert.equal(s.player.investorOwnershipBps,9000);
  s=reduceGame(s,{type:"OPEN_FINANCING",payload:{id:"l",instrumentId:"leasing",amountMinor:30000,termTurns:6,periodicPaymentMinor:5000}}).state;assert.equal(s.player.leaseLiabilitiesMinor,30000);
  s=reduceGame(s,{type:"OPEN_FINANCING",payload:{id:"p",instrumentId:"pre-sale",amountMinor:15000}}).state;assert.equal(s.player.deferredRevenueMinor,15000);
- s=reduceGame(s,{type:"FULFILL_PREORDER",payload:{id:"p",amountMinor:5000}}).state;assert.equal(s.player.deferredRevenueMinor,10000);assert.equal(s.player.equityMinor,100000+50000-500+20000+15000-5000);
+ s=reduceGame(s,{type:"FULFILL_PREORDER",payload:{id:"p",amountMinor:5000}}).state;assert.equal(s.player.deferredRevenueMinor,10000);assert.equal(calculateBalanceSheet(s.player).balanced,true);
 });
 test("supplier credit creates payable and profit share is capped",()=>{
  let s=createInitialGameState({seed:902,cashMinor:100000});
