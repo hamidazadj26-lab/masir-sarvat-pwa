@@ -922,3 +922,16 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--fuchsia);outl
 }
 .welcome-flow>div:nth-child(2) b{color:var(--jade-deep)}
 /* Keep the three colour families balanced; none becomes a full-page wash. */
+
+/* Consistent inline iconography: icons clarify labels and never replace essential text. */
+.ui-icon,.metric-icon{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex:0 0 auto;line-height:1;margin-inline-end:7px}
+.ui-icon-svg{display:block;width:1.05em;height:1.05em;stroke:currentColor}
+button .ui-icon{color:inherit;opacity:.96}
+.metric-icon{color:var(--wine,#4f1c2a);margin-inline-end:6px}
+.metric-icon .ui-icon-svg{width:1em;height:1em}
+.cycle-node .node-icon{display:grid;place-items:center;min-height:25px;color:var(--wine,#4f1c2a)}
+.cycle-node .node-icon .ui-icon-svg{width:25px;height:25px;stroke-width:1.9}
+.cycle-node.is-current .node-icon{color:#fff8e9}
+.interaction-tab{display:inline-flex;align-items:center;justify-content:center;gap:3px}
+.interaction-tab .ui-icon-svg{width:17px;height:17px}
+@media(max-width:600px){.ui-icon{margin-inline-end:5px}.ui-icon-svg{width:18px;height:18px}.interaction-tab{gap:2px}.interaction-tab .ui-icon-svg{width:16px;height:16px}}
