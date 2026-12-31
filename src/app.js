@@ -195,7 +195,7 @@ function renderMap() {
     return '<button class="map-link cycle-node ' + node.position + (active ? ' is-current' : '') +
       (visited ? ' is-visited' : '') + '" data-move="' + node.id + '"' +
       (active ? ' aria-current="step"' : '') + (disabled ? ' disabled' : '') +
-      '><span class="node-number">' + node.step + '</span><span class="node-icon" aria-hidden="true">' + node.icon + '</span><strong>' + nodeNames[node.id] +
+      '><span class="node-number">' + node.step + '</span><span class="node-icon" aria-hidden="true">' + iconSvg(node.icon) + '</span><strong>' + nodeNames[node.id] +
       '</strong><small>' + node.role + '</small></button>';
   }).join("");
   $("#mapVisited").textContent = state.map.visitedNodeIds.map((id) => nodeNames[id] || id).join(" ← ");
