@@ -7,6 +7,40 @@ const BACKUP_KEY = SAVE_KEY + ".lastKnownGood";
 const LEGACY_KEYS = ["masirSarvatV4", "masirSarvatV2"];
 const $ = (selector) => document.querySelector(selector);
 const money = (value) => new Intl.NumberFormat("fa-IR").format(value || 0);
+const ICON_PATHS = {
+ store:'<path d="M3 10h18l-1.5-6h-15L3 10Z"/><path d="M5 10v10h14V10M9 20v-6h6v6"/><path d="M3 10a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/>',
+ package:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v9l9 5 9-5V8M12 13v9M7.5 5.5l9 5"/>',
+ tools:'<path d="m14 7 3-3 4 4-3 3M4 20l9-9M8 5a5 5 0 0 0 6 6l-7 7-4-4 7-7"/>',
+ handshake:'<path d="m3 12 4-4 4 2 3-2 7 4-7 7-4-3-3 2-4-6Z"/><path d="m11 10 4 3M8 8l3-3 4 1 2 2"/>',
+ cart:'<path d="M3 4h2l2.2 11h11.5L21 8H6"/><circle cx="9" cy="19" r="1.5"/><circle cx="18" cy="19" r="1.5"/>',
+ wallet:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 9V6a2 2 0 0 1 2-2h13M16 13h5"/><circle cx="16" cy="13" r=".7"/>',
+ chart:'<path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/>',
+ shield:'<path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/>',
+ compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>',
+ cards:'<rect x="5" y="4" width="13" height="16" rx="2"/><path d="M8 2h11a2 2 0 0 1 2 2v13M9 9h5M9 13h5"/>',
+ scale:'<path d="M12 3v18M5 6h14M7 6l-4 8h8L7 6ZM17 6l-4 8h8l-4-8ZM8 21h8"/>',
+ book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M4 17a2.5 2.5 0 0 1 2.5-2.5H20"/>',
+ refresh:'<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"/>',
+ arrowLeft:'<path d="M19 12H5M12 19l-7-7 7-7"/>',
+ arrowRight:'<path d="M5 12h14M12 5l7 7-7 7"/>',
+ download:'<path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 17v4h16v-4"/>',
+ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'
+};
+function iconSvg(name){
+ const paths=ICON_PATHS[name]||ICON_PATHS.compass;
+ return '<svg class="ui-icon-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+paths+'</svg>';
+}
+function enhanceIconography(){
+ const controls={startGame:'compass',bookPrev:'arrowRight',bookNext:'arrowLeft',endTurn:'refresh',openDecision:'scale',returnToMap:'compass',verifyActor:'shield',collectDue:'wallet',paySupplier:'wallet',inspectMarket:'chart',exportSave:'download',startNew:'refresh',fontToggle:'eye',contrastToggle:'eye',motionToggle:'refresh'};
+ Object.entries(controls).forEach(([id,icon])=>{const el=document.getElementById(id);if(el&&!el.dataset.iconEnhanced){el.insertAdjacentHTML('afterbegin','<span class="ui-icon" aria-hidden="true">'+iconSvg(icon)+'</span>');el.dataset.iconEnhanced='true';}});
+ const tabIcons={guide:'book',coach:'scale',journal:'cards',learn:'compass',forecast:'chart',compare:'scale',history:'refresh',report:'chart'};
+ document.querySelectorAll('[data-panel-tab]').forEach(el=>{const icon=tabIcons[el.dataset.panelTab];if(icon&&!el.dataset.iconEnhanced){el.insertAdjacentHTML('afterbegin','<span class="ui-icon" aria-hidden="true">'+iconSvg(icon)+'</span>');el.dataset.iconEnhanced='true';}});
+ const metricIcons={cash:'wallet',equity:'chart',inventory:'package',receivables:'arrowLeft',payables:'arrowRight',debt:'scale'};
+ Object.entries(metricIcons).forEach(([id,icon])=>{const value=document.getElementById(id),label=value?.previousElementSibling;if(label&&!label.dataset.iconEnhanced){label.insertAdjacentHTML('afterbegin','<span class="metric-icon" aria-hidden="true">'+iconSvg(icon)+'</span>');label.dataset.iconEnhanced='true';}});
+ const actionIcons={purchaseForm:'package',saleForm:'cart',loanForm:'wallet',debtForm:'scale'};
+ Object.entries(actionIcons).forEach(([id,icon])=>{const button=document.querySelector('#'+id+' button[type="submit"]');if(button&&!button.dataset.iconEnhanced){button.insertAdjacentHTML('afterbegin','<span class="ui-icon" aria-hidden="true">'+iconSvg(icon)+'</span>');button.dataset.iconEnhanced='true';}});
+}
+
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[char]));
@@ -146,11 +180,11 @@ function renderEvents(events) {
 function renderMap() {
   const current = state.map.nodes[state.map.currentNodeId];
   const route = [
-    { id: "local-market", position: "north", step: "۱", role: "بازار", icon: "🏪" },
-    { id: "supplier-lane", position: "east", step: "۲", role: "خرید", icon: "📦" },
-    { id: "workshop", position: "south-east", step: "۳", role: "عملیات", icon: "🛠️" },
-    { id: "trade-hub", position: "south-west", step: "۴", role: "سرمایه‌گذاری", icon: "🤝" },
-    { id: "customer-square", position: "west", step: "۵", role: "فروش", icon: "🛍️" }
+    { id: "local-market", position: "north", step: "۱", role: "بازار", icon: "store" },
+    { id: "supplier-lane", position: "east", step: "۲", role: "خرید", icon: "package" },
+    { id: "workshop", position: "south-east", step: "۳", role: "عملیات", icon: "tools" },
+    { id: "trade-hub", position: "south-west", step: "۴", role: "سرمایه‌گذاری", icon: "handshake" },
+    { id: "customer-square", position: "west", step: "۵", role: "فروش", icon: "cart" }
   ];
   $("#currentPlace").textContent = nodeNames[current.id] || current.title;
   $("#mapLinks").innerHTML = route.map((node) => {
@@ -330,6 +364,7 @@ function render() {
       element.disabled = true;
     });
   }
+  enhanceIconography();
 }
 
 function renderInteractionPanels() {
