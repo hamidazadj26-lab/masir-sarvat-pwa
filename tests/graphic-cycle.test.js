@@ -28,5 +28,9 @@ test("each station draws only the event category assigned to that stop", () => {
       assert.ok(types.includes(card.type), nodeId + " drew unexpected card type " + card.type);
     }
   }
-  assert.equal(CARD_DECK.length, 36);\n  assert.equal(new Set(CARD_DECK.map(card => card.id)).size, 36, "card IDs must be unique");\n  assert.ok(CARD_DECK.some(card => card.type === "buy"));\n  assert.ok(CARD_DECK.some(card => card.type === "invest"));\n  assert.ok(CARD_DECK.some(card => card.type === "expense"));
+  assert.equal(CARD_DECK.length, 36);
+  assert.equal(new Set(CARD_DECK.map(card => card.id)).size, 36, "card IDs must be unique");
+  assert.ok(CARD_DECK.some(card => card.type === "buy"));
+  assert.ok(CARD_DECK.some(card => card.type === "invest"));
+  assert.ok(CARD_DECK.some(card => card.type === "expense"));
 });
