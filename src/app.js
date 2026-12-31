@@ -316,27 +316,52 @@ function renderPayables() {
   ).join("") : '<p class="muted">بدهی سررسیدشده‌ای ندارید.</p>';
 }
 
+
+const OPPORTUNITY_GUIDES = Object.fromEntries([
+["used-van","فروشگاه‌های دارای سفارش تحویل|تعداد سفارش هفتگی، مسیر، سوخت، تعمیر و مشتریان متعهد را پیش از خرید ثبت کن.|خرابی خودروی دست‌دوم، سوخت، بیمه و روزهای کم‌سفارش|وقتی سفارش تکراری و درآمد هر مسیر از هزینه کامل آن بیشتر باشد.|وقتی سفارش قطعی نداری یا هزینه تعمیر و سوخت نقدینگی را می‌بلعد."],
+["repair-tools","مشتریان محلی با ابزار یا دستگاه خراب|مهارت لازم، قیمت رقبا، قطعات و تعداد سفارش واقعی ماهانه را بررسی کن.|کمبود مهارت یا قطعه و مسئولیت خسارت به وسیله مشتری|وقتی مهارت فنی و تقاضای واقعی وجود دارد و ابزار ظرفیت خدمت را بالا می‌برد.|وقتی مهارت، مشتری یا مسیر تأمین قطعه مشخص نیست."],
+["small-franchise","مشتریان واحد خدماتی موجود|فروش و هزینه واقعی، بدهی‌ها، قرارداد شراکت، حق نظارت و روش تقسیم سود را بررسی کن.|اطلاعات مالی ناقص، اختلاف شرکا و تعهد پنهان|وقتی اسناد قابل راستی‌آزمایی و قرارداد روشن داری.|وقتی فروش فقط شفاهی اعلام می‌شود یا سهم و اختیار مبهم است."],
+["cold-storage","تولیدکنندگان و توزیع‌کنندگان کالای نیازمند سردخانه|ظرفیت اشغال، فصل افت تقاضا، تعرفه، برق، تعمیر و قرارداد مشتری را بسنج.|سرمایه سنگین، قطعی برق، خرابی سرمایش و هزینه انرژی|وقتی مشتری لنگر، قرارداد ظرفیت و برق پشتیبان داری.|وقتی ظرفیت بدون مشتری می‌ماند یا تقاضا فقط حدس زده شده است."],
+["online-sales","خریداران یک گروه کالایی مشخص|با فهرست محدود کالا و سفارش‌گیری دستی، نرخ تبدیل و خرید تکراری را آزمایش کن.|هزینه جذب مشتری، مرجوعی، موجودی راکد و رقابت قیمتی|وقتی تأمین قابل اتکا و مشتری قابل دسترس داری و حاشیه پس از هزینه‌ها مثبت است.|وقتی فقط وب‌سایت داری و مسیر جذب مشتری یا مزیت عرضه نداری."],
+["delivery-contract","فروشگاه‌های دارای سفارش تکراری|حق واگذاری مسیر، مشتریان فعال، حجم سفارش و شرایط فسخ را تأیید کن.|مشتریان غیرفعال، تمرکز درآمد و هزینه نیروی انسانی|وقتی سفارش واقعی و قابل انتقال و قرارداد روشن است.|وقتی ارزش مسیر فقط بر اساس ادعای فروشنده تعیین شده است."],
+["handcart","بازارها، انبارها و فروشندگان خرد|تعداد جابه‌جایی روزانه، نرخ قابل دریافت، دوام و محدودیت مسیر را آزمایش کن.|ظرفیت محدود، فرسودگی، ایمنی و تقاضای کم|وقتی چند مشتری یا محل پرتردد نزدیک وجود دارد.|وقتی مشتری برای حمل پولی نمی‌پردازد یا بار از ظرفیت وسیله بیشتر است."],
+["workbench","تعمیرکاران، مونتاژکاران و کارگاه‌های کوچک|ابعاد، تحمل بار، ایمنی و سفارش‌هایی را که به علت کمبود میز رد می‌شوند مشخص کن.|خرید نامتناسب با فضا یا نبود سفارش اضافی|وقتی کمبود میز گلوگاه واقعی عملیات است.|وقتی ظرفیت فعلی خالی است و خرید فقط هزینه را بالا می‌برد."],
+["spare-parts-stock","تعمیرگاه‌ها و مصرف‌کنندگان قطعات پرمصرف|اقلام پرتکرار را از سوابق سفارش و تعمیرکاران استخراج و موجودی محدود آزمایش کن.|قطعه تقلبی یا ناسازگار، خواب سرمایه و نوسان تأمین|وقتی گردش هر قلم و اصالت تأمین‌کننده قابل بررسی است.|وقتی مشخصات فنی و اصالت کالا روشن نیست یا اقلام کندگردش‌اند."],
+["packing-machine","تولیدکنندگان و فروشندگان نیازمند بسته‌بندی|سرعت واقعی، مواد مصرفی، اپراتور، خرابی و سفارش قابل‌افزایش را اندازه بگیر.|توقف دستگاه، قطعات مصرفی و ظرفیت بلااستفاده|وقتی بسته‌بندی گلوگاه فعلی است و دستگاه با محصول سازگار است.|وقتی حجم سفارش کافی یا خدمات پس از فروش وجود ندارد."],
+["market-stall","رهگذران و خریداران محلی همان گروه محصول|رفت‌وآمد محل را در چند ساعت بشمار؛ فروش آزمایشی، مجوز و اجاره را بررسی کن.|مکان نامناسب، اجاره، مجوز و تقاضای فصلی|وقتی تقاضای حضوری و شرایط محل با آزمون میدانی تأیید شده است.|وقتی مکان فقط شلوغ به نظر می‌رسد و فروش آزمایشی نداری."],
+["used-laptop","کاربران داخلی کسب‌وکار برای ثبت سفارش و حسابداری|سلامت باتری و قطعات، هزینه تعمیر و کارهایی که بهبود می‌یابند را بسنج.|خرابی دستگاه دست‌دوم و نبود اثر اقتصادی روشن|وقتی کار اداری گلوگاه است و دستگاه سالم و متناسب است.|وقتی ابزار موجود نیاز را پوشش می‌دهد و اثر اقتصادی مشخصی وجود ندارد."],
+["repair-bench","مشتریان دارای دستگاه نیازمند تعمیر تخصصی|مهارت تخصصی، قطعات، نرخ خرابی رایج و سفارش‌های واقعی را بررسی کن.|خطای تعمیر، مسئولیت خسارت و وابستگی به مهارت فرد|وقتی تخصص قابل اثبات و سفارش تکراری وجود دارد.|وقتی تجربه کافی یا قطعه قابل اتکا نداری."],
+["local-delivery","فروشگاه‌های دارای سفارش پرتعداد در محدوده کوچک|اجرای دستی آزمایشی؛ زمان تحویل، سفارش به‌ازای پیک و هزینه هر توقف را ثبت کن.|هزینه نیروی انسانی، تأخیر، بیمه و پراکندگی سفارش|وقتی تراکم سفارش و حاشیه هر تحویل مثبت است.|وقتی سفارش‌ها پراکنده‌اند یا هزینه پیک از کرایه بیشتر است."],
+["training-course","افراد نیازمند مهارت کاربردی مشخص|پیش‌ثبت‌نام، پیش‌فروش، نمونه جلسه و نتیجه یادگیری را بسنج.|اعتبار مدرس، جذب هنرجو و عدم تکمیل دوره|وقتی مدرس صلاحیت دارد و افراد حاضرند ثبت‌نام کنند.|وقتی فقط علاقه شفاهی وجود دارد و تعهد پرداخت یا حضور نیست."],
+["online-catalog","خریداران و همکاران نیازمند مشخصات و قیمت کالا|درخواست قیمت، تماس مؤثر و سفارش منتسب به کاتالوگ را ثبت کن.|اطلاعات قدیمی، موجودی نادرست و نبود بازدیدکننده|وقتی محصول مشخص و کانال توزیع کاتالوگ داری.|وقتی اطلاعات مرتب تغییر می‌کند و مسئول به‌روزرسانی نداری."],
+["bulk-supplier","خریداران عمده با سفارش یا مصرف تکراری|پیش از خرید، سفارش مشتری، حداقل خرید، کیفیت، زمان تحویل و حمل را تأیید کن.|قفل‌شدن سرمایه، افت قیمت و کیفیت نامطمئن|وقتی خریدار واقعی و مسیر فروش پیش از تعهد خرید روشن است.|وقتی تخفیف حجمی تنها دلیل تصمیم است و مشتری قطعی نداری."],
+["quality-testing","کارگاه‌هایی که خطا و مرجوعی برایشان پرهزینه است|نرخ خطای فعلی و هزینه مرجوعی را با یک دوره آزمایشی مقایسه کن.|دقت ناکافی، کالیبراسیون و پذیرش‌نشدن نتیجه آزمون|وقتی هزینه خطا از هزینه آزمون بیشتر است و ابزار دقت کافی دارد.|وقتی خطا نادر است یا ابزار معیار فنی معتبر ندارد."],
+["marketing-campaign","مشتریان بالقوه یک محصول در محدوده مشخص|با بودجه محدود، سرنخ واجدشرایط، سفارش پرداخت‌شده و هزینه جذب را بسنج.|بازدید بدون خرید و هزینه جذب بالاتر از حاشیه سود|وقتی پیشنهاد فروش و ثبت سفارش آماده و نتیجه قابل ردیابی است.|وقتی محصول یا پاسخ‌گویی آماده نیست و نتیجه قابل انتساب نیست."],
+["solar-backup","کارگاه‌هایی که قطعی برق متوقفشان می‌کند|مدت قطعی، توان بار ضروری، ظرفیت، نصب و ارزش سفارش ازدست‌رفته را محاسبه کن.|هزینه اولیه، باتری، نگهداری و ظرفیت ناکافی|وقتی خسارت توقف مستند و ظرفیت متناسب انتخاب شده است.|وقتی قطعی نادر است یا هزینه سامانه از زیان قابل پیشگیری بیشتر است."],
+["customer-support","مشتریان فعلی و خریداران بالقوه کسب‌وکار|زمان پاسخ، درخواست ازدست‌رفته، شکایت و خرید مجدد را قبل و بعد ثبت کن.|هزینه نیروی پاسخ‌گو و پیچیدگی ابزار|وقتی درخواست‌ها زیادند و پیگیری دستی باعث از دست رفتن فروش می‌شود.|وقتی حجم درخواست کم است یا فرایند پاسخ‌گویی تعریف نشده."],
+["safety-equipment","کارکنان و افراد حاضر در محیط عملیاتی|خطر محل، استاندارد مرتبط، تناسب تجهیز و بازرسی را بررسی کن.|تجهیز نامتناسب، استفاده نادرست و حس امنیت کاذب|وقتی خطر مشخص و تجهیز متناسب انتخاب شده است.|وقتی وسیله جایگزین آموزش و کنترل خطر شده است."]
+].map(([id,line])=>[id,(()=>{const [customer,test,risk,fit,avoid]=line.split("|");return{customer,test,risk,fit,avoid}})()]));
+function renderOpportunityGuide(card, net) {
+ const g=OPPORTUNITY_GUIDES[card.id];
+ if(!g) return '<p class="guide-warning">پرونده تشریحی این فرصت هنوز تکمیل نشده است.</p>';
+ const recovery=net>0?new Intl.NumberFormat("fa-IR",{maximumFractionDigits:1}).format(card.costMinor/net)+" دوره":"با ارقام فعلی بازگشت ساده محاسبه نمی‌شود";
+ const tile=(label,value,ico)=>'<div class="decision-number"><span>'+iconSvg(ico)+'</span><small>'+label+'</small><strong>'+value+'</strong></div>';
+ const revenue=card.monthlyRevenueMinor>0?"در مدل بازی برای این کارت درآمد دوره‌ای "+money(card.monthlyRevenueMinor)+" و هزینه دوره‌ای "+money(card.monthlyCostMinor)+" فرض شده است. این فرض آموزشی است و باید با سفارش، قیمت و هزینه واقعی اعتبارسنجی شود.":"در مدل این کارت درآمد دوره‌ای مستقیمی ثبت نشده؛ ارزش آن باید از صرفه‌جویی، کاهش ریسک یا اثر غیرمستقیم سنجیده شود.";
+ return '<section class="opportunity-guide" aria-label="پرونده تشریحی فرصت"><div class="guide-heading">'+iconSvg("book")+'<div><b>پرونده تصمیم این فرصت</b><small>سناریوی آموزشی فرضی؛ نه داده بازار واقعی</small></div></div>'+
+ '<div class="guide-story"><b>مشتری هدف پیشنهادی</b><p>'+g.customer+'</p></div>'+
+ '<div class="guide-story"><b>راه ایجاد درآمد یا ارزش</b><p>'+revenue+'</p></div>'+
+ '<div class="guide-numbers">'+tile("خالص دوره‌ای مدل",money(net),"chart")+tile("بازگشت ساده سرمایه اولیه",recovery,"clock")+'</div>'+
+ '<p class="guide-caveat">بازگشت ساده = سرمایه اولیه ÷ خالص دوره‌ای مدل‌شده؛ فقط شاخص آموزشی است. مالیات، استهلاک، سرمایه در گردش، زمان رسیدن به فروش، تأمین مالی و هزینه سیستم‌سازی بعدی در آن نیستند؛ تضمین بازده نیست.</p>'+
+ '<div class="guide-story"><b>آزمون کم‌هزینه پیش از انتخاب</b><p>'+g.test+'</p></div>'+
+ '<div class="guide-columns"><div class="guide-good"><b>'+iconSvg("check-circle")+' انتخاب وقتی منطقی‌تر است</b><p>'+g.fit+'</p></div><div class="guide-bad"><b>'+iconSvg("alert")+' مکث یا رد وقتی منطقی‌تر است</b><p>'+g.avoid+'</p></div></div>'+
+ '<div class="guide-risk"><b>'+iconSvg("shield")+' ریسک‌های اصلی</b><p>'+g.risk+'</p></div></section>';
+}
 function renderCard() {
   const card = state.market.currentCard;
   const host = $("#currentCard");
   $("#stageTitle").textContent = nodeNames[state.map.currentNodeId] || state.map.nodes[state.map.currentNodeId]?.title || "ایستگاه فعلی";
   if (!card) {
-    host.innerHTML = '<p class="muted">در این ایستگاه کارت رویداد تازه‌ای وجود ندارد. می‌توانید به نقشه برگردید یا وضعیت مالی را ببینید.</p>';
-    $("#decisionActions").innerHTML = '<p class="muted">برای این ایستگاه تصمیم کارتی در دسترس نیست.</p>';
-    $("#openDecision").disabled = true;
-    return;
-  }
-  $("#openDecision").disabled = false;
-  const isExpense = card.type === "expense";
-  const cardIcon = isExpense ? "receipt" : card.type === "invest" ? "briefcase" : "package";
-  const net = (card.monthlyRevenueMinor || 0) - (card.monthlyCostMinor || 0);
-  const details = isExpense
-    ? '<div class="economic-facts"><span>'+iconSvg("receipt")+'<b>هزینه</b><strong>' + money(card.costMinor) + '</strong></span><span>'+iconSvg("percent")+'<b>کارمزد تعویق</b><strong>' + (card.deferFeeBps / 100) + '%</strong></span></div>'
-    : '<div class="economic-facts"><span>'+iconSvg("coin")+'<b>سرمایه اولیه</b><strong>' + money(card.costMinor) + '</strong></span><span>'+iconSvg("profit")+'<b>درآمد دوره‌ای</b><strong>' + money(card.monthlyRevenueMinor) + '</strong></span><span>'+iconSvg("receipt")+'<b>هزینه دوره‌ای</b><strong>' + money(card.monthlyCostMinor) + '</strong></span><span>'+iconSvg("chart")+'<b>خالص دوره‌ای</b><strong>' + money(net) + '</strong></span><span>'+iconSvg("shield")+'<b>ریسک</b><strong>' + esc(card.risk) + '</strong></span></div>';
-  const actions = isExpense
-    ? '<button data-card-decision="accept"' + (state.player.actionPoints < 1 || state.player.cashMinor - state.player.reservedCashMinor < card.costMinor ? " disabled" : "") + '>پرداخت هزینه · ۱ اقدام</button><button class="muted-button" data-card-decision="defer"' + (state.player.actionPoints < 1 ? " disabled" : "") + '>تعویق با کارمزد · ۱ اقدام</button>'
-    : '<button data-card-decision="accept"' + (state.player.actionPoints < 1 || state.player.cashMinor - state.player.reservedCashMinor < card.costMinor ? " disabled" : "") + '>پذیرش فرصت · ۱ اقدام</button>';
-  host.innerHTML = '<article class="economic-card card-' + esc(card.type) + '"><div class="card-topline"><span class="tag">' + esc(card.category) + '</span><span class="card-type">' + (isExpense ? "هزینه" : card.type === "invest" ? "سرمایه‌گذاری" : "خرید دارایی") + '</span></div><div class="economic-card-heading">'+iconBadge(cardIcon)+'<div><h3>' + esc(card.title) + '</h3><p>' + esc(card.description) + '</p></div></div>' + details + '<p class="card-rationale">منطق تصمیم: ' + esc(card.rationale) + '</p></article>';
+    host.innerHTML = '<article class="economic-card card-' + esc(card.type) + '"><div class="card-topline"><span class="tag">' + esc(card.category) + '</span><span class="card-type">' + (isExpense ? "هزینه" : card.type === "invest" ? "سرمایه‌گذاری" : "خرید دارایی") + '</span></div><div class="economic-card-heading">'+iconBadge(cardIcon)+'<div><h3>' + esc(card.title) + '</h3><p>' + esc(card.description) + '</p></div></div>' + details + (isExpense ? '<p class="card-rationale">منطق تصمیم: ' + esc(card.rationale) + '</p>' : renderOpportunityGuide(card, net)) + '</article>';
   $("#decisionActions").innerHTML = '<label class="decision-reflection-label" for="decisionReflection">دلیل انتخاب (اختیاری)</label><textarea id="decisionReflection" rows="2" maxlength="280" placeholder="مثلاً نقدینگی را برای فرصت بعدی نگه می‌دارم..."></textarea><div class="decision-choice-list">' + actions + (isExpense ? "" : '<button class="ghost-button" data-card-decision="decline">رد کردن فرصت</button>') + '</div>';
 }
 
