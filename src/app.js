@@ -361,7 +361,22 @@ function renderCard() {
   const host = $("#currentCard");
   $("#stageTitle").textContent = nodeNames[state.map.currentNodeId] || state.map.nodes[state.map.currentNodeId]?.title || "ایستگاه فعلی";
   if (!card) {
-    host.innerHTML = '<article class="economic-card card-' + esc(card.type) + '"><div class="card-topline"><span class="tag">' + esc(card.category) + '</span><span class="card-type">' + (isExpense ? "هزینه" : card.type === "invest" ? "سرمایه‌گذاری" : "خرید دارایی") + '</span></div><div class="economic-card-heading">'+iconBadge(cardIcon)+'<div><h3>' + esc(card.title) + '</h3><p>' + esc(card.description) + '</p></div></div>' + details + (isExpense ? '<p class="card-rationale">منطق تصمیم: ' + esc(card.rationale) + '</p>' : renderOpportunityGuide(card, net)) + '</article>';
+    host.innerHTML = '<p class="muted">در این ایستگاه کارت رویداد تازه‌ای وجود ندارد. می‌توانید به نقشه برگردید یا وضعیت مالی را ببینید.</p>';
+    $("#decisionActions").innerHTML = '<p class="muted">برای این ایستگاه تصمیم کارتی در دسترس نیست.</p>';
+    $("#openDecision").disabled = true;
+    return;
+  }
+  $("#openDecision").disabled = false;
+  const isExpense = card.type === "expense";
+  const cardIcon = isExpense ? "receipt" : card.type === "invest" ? "briefcase" : "package";
+  const net = (card.monthlyRevenueMinor || 0) - (card.monthlyCostMinor || 0);
+  const details = isExpense
+    ? '<div class="economic-facts"><span>'+iconSvg("receipt")+'<b>هزینه</b><strong>' + money(card.costMinor) + '</strong></span><span>'+iconSvg("percent")+'<b>کارمزد تعویق</b><strong>' + (card.deferFeeBps / 100) + '%</strong></span></div>'
+    : '<div class="economic-facts"><span>'+iconSvg("coin")+'<b>سرمایه اولیه</b><strong>' + money(card.costMinor) + '</strong></span><span>'+iconSvg("profit")+'<b>درآمد دوره‌ای مدل</b><strong>' + money(card.monthlyRevenueMinor) + '</strong></span><span>'+iconSvg("receipt")+'<b>هزینه دوره‌ای مدل</b><strong>' + money(card.monthlyCostMinor) + '</strong></span><span>'+iconSvg("chart")+'<b>خالص دوره‌ای مدل</b><strong>' + money(net) + '</strong></span><span>'+iconSvg("shield")+'<b>ریسک مدل</b><strong>' + esc(card.risk) + '</strong></span></div>';
+  const actions = isExpense
+    ? '<button data-card-decision="accept"' + (state.player.actionPoints < 1 || state.player.cashMinor - state.player.reservedCashMinor < card.costMinor ? " disabled" : "") + '>پرداخت هزینه · ۱ اقدام</button><button class="muted-button" data-card-decision="defer"' + (state.player.actionPoints < 1 ? " disabled" : "") + '>تعویق با کارمزد · ۱ اقدام</button>'
+    : '<button data-card-decision="accept"' + (state.player.actionPoints < 1 || state.player.cashMinor - state.player.reservedCashMinor < card.costMinor ? " disabled" : "") + '>پذیرش فرصت · ۱ اقدام</button>';
+  host.innerHTML = '<article class="economic-card card-' + esc(card.type) + '"><div class="card-topline"><span class="tag">' + esc(card.category) + '</span><span class="card-type">' + (isExpense ? "هزینه" : card.type === "invest" ? "سرمایه‌گذاری" : "خرید دارایی") + '</span></div><div class="economic-card-heading">'+iconBadge(cardIcon)+'<div><h3>' + esc(card.title) + '</h3><p>' + esc(card.description) + '</p></div></div>' + details + (isExpense ? '<p class="card-rationale">منطق تصمیم: ' + esc(card.rationale) + '</p>' : renderOpportunityGuide(card, net)) + '</article>';
   $("#decisionActions").innerHTML = '<label class="decision-reflection-label" for="decisionReflection">دلیل انتخاب (اختیاری)</label><textarea id="decisionReflection" rows="2" maxlength="280" placeholder="مثلاً نقدینگی را برای فرصت بعدی نگه می‌دارم..."></textarea><div class="decision-choice-list">' + actions + (isExpense ? "" : '<button class="ghost-button" data-card-decision="decline">رد کردن فرصت</button>') + '</div>';
 }
 
