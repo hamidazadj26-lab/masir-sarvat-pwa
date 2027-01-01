@@ -1083,3 +1083,19 @@ button .ui-icon{color:inherit;opacity:.98}
 .opportunity-select-row input{width:21px;height:21px;accent-color:var(--opportunity-color)}
 .library-empty{padding:22px;text-align:center;background:var(--panel);border-radius:12px}
 @media(max-width:600px){.opportunity-deck-controls{padding:9px}.deck-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}.deck-actions [data-deck-shuffle]{grid-column:1/-1;grid-row:1}.deck-actions button{min-height:46px}.deck-status{justify-content:space-between;width:100%}.opportunity-deck-card{padding:12px}}
+
+
+/* Six concise, flip-through pages inside each opportunity dossier. */
+.opportunity-detail-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0 10px}
+.opportunity-detail-nav button{min-height:42px;padding:7px 8px;background:#fff8e8;color:var(--opportunity-color);border:1px solid var(--opportunity-border);font-size:.78rem}
+.opportunity-detail-nav button[aria-pressed="true"]{background:var(--opportunity-color);color:#fff8e8;border-color:var(--opportunity-color)}
+.opportunity-detail-pages{min-height:230px;padding:13px;border:1px solid var(--opportunity-border);border-radius:12px;background:rgba(255,255,255,.72)}
+.opportunity-detail-page[hidden]{display:none!important}
+.opportunity-detail-page h4{margin:0 0 10px;color:var(--opportunity-color);font-size:1rem}
+.opportunity-detail-page p{margin:8px 0;line-height:1.85;font-size:.88rem}
+.opportunity-detail-page p+p{padding-top:7px;border-top:1px solid rgba(120,90,45,.14)}
+.opportunity-detail-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.opportunity-detail-pager button{min-height:42px;padding:7px 12px;font-size:.82rem}
+.opportunity-detail-pager span{font-size:.78rem;font-weight:700;color:var(--opportunity-color)}
+.opportunity-detail-page .advisor-council{margin-top:12px}
+@media(max-width:420px){.opportunity-detail-nav{gap:5px}.opportunity-detail-nav button{font-size:.72rem;padding:6px 3px}.opportunity-detail-pages{padding:10px;min-height:250px}.opportunity-detail-page p{font-size:.84rem}}
