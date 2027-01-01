@@ -1068,7 +1068,7 @@ button .ui-icon{color:inherit;opacity:.98}
 .deck-actions{display:flex;gap:8px;flex-wrap:wrap}
 .deck-actions button{min-height:44px}
 .deck-status{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;font-weight:700;color:var(--wine,#4f1c2a)}
-#libraryCards{display:block}
+#libraryCards{display:block;touch-action:pan-y}
 @keyframes opportunityPageNext{0%{opacity:.35;transform:perspective(1100px) rotateY(-17deg) translateX(18px)}100%{opacity:1;transform:perspective(1100px) rotateY(0) translateX(0)}}
 @keyframes opportunityPagePrev{0%{opacity:.35;transform:perspective(1100px) rotateY(17deg) translateX(-18px)}100%{opacity:1;transform:perspective(1100px) rotateY(0) translateX(0)}}
 .opportunity-deck-card.is-turn-next{transform-origin:right center;animation:opportunityPageNext .38s cubic-bezier(.2,.7,.2,1)}
