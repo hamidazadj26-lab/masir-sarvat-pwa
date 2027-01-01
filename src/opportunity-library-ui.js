@@ -125,18 +125,49 @@ if (root) {
         </div>
         <p class="advisor-disclaimer">این پنل جایگزین بررسی بازار، حسابداری، مشاوره حقوقی یا ارزیابی مستقل نیست. نام اشخاص برای معرفی لنز تحلیلی استفاده شده است؛ هیچ‌یک به‌عنوان مشاور واقعی بازی یا تأییدکننده فرصت معرفی نمی‌شوند.</p>
       </details>`;
+    let deckOrder = OPPORTUNITY_LIBRARY.map(item => item.id);
+    let deckIndex = 0;
+    let turnDirection = "";
+    const selectedIds = new Set();
+    const controls = document.createElement("div");
+    controls.className = "opportunity-deck-controls";
+    controls.innerHTML = `
+      <div class="deck-actions">
+        <button type="button" data-deck-prev aria-label="فرصت قبلی">‹ قبلی</button>
+        <button type="button" data-deck-shuffle>🔀 بر زدن کارت‌ها</button>
+        <button type="button" data-deck-next aria-label="فرصت بعدی">بعدی ›</button>
+      </div>
+      <div class="deck-status" aria-live="polite"><span data-deck-position></span><span data-deck-selected></span><span>برای ورق زدن، کارت را به چپ یا راست بکشید</span></div>`;
+    grid.parentNode.insertBefore(controls, grid);
+    const prevButton = controls.querySelector("[data-deck-prev]");
+    const nextButton = controls.querySelector("[data-deck-next]");
+    const shuffleButton = controls.querySelector("[data-deck-shuffle]");
     const render = () => {
-      const items = OPPORTUNITY_LIBRARY.filter(item =>
+      const filtered = OPPORTUNITY_LIBRARY.filter(item =>
         (active === "all" || item.category === active) &&
         (query === "" || [item.title,item.sector,item.customer,item.model,item.validation].join(" ").toLocaleLowerCase("fa").includes(query))
       );
-      count.textContent = new Intl.NumberFormat("fa-IR").format(items.length) + " کارت";
-      grid.innerHTML = items.map(item => `
-        <article class="library-card library-${item.category}">
+      const ordered = deckOrder.map(id => filtered.find(item => item.id === id)).filter(Boolean);
+      if (deckIndex >= ordered.length) deckIndex = Math.max(0, ordered.length - 1);
+      count.textContent = new Intl.NumberFormat("fa-IR").format(ordered.length) + " کارت";
+      controls.querySelector("[data-deck-position]").textContent = ordered.length ? `کارت ${new Intl.NumberFormat("fa-IR").format(deckIndex + 1)} از ${new Intl.NumberFormat("fa-IR").format(ordered.length)}` : "موردی پیدا نشد";
+      controls.querySelector("[data-deck-selected]").textContent = `انتخاب‌شده: ${new Intl.NumberFormat("fa-IR").format(selectedIds.size)}`;
+      prevButton.disabled = deckIndex <= 0 || !ordered.length;
+      nextButton.disabled = deckIndex >= ordered.length - 1 || !ordered.length;
+      const item = ordered[deckIndex];
+      grid.innerHTML = item ? (() => {
+        const stableIndex = OPPORTUNITY_LIBRARY.findIndex(entry => entry.id === item.id);
+        const hue = (stableIndex * 137.508) % 360;
+        return `
+        <article class="library-card library-${item.category} opportunity-deck-card ${turnDirection ? `is-turn-${turnDirection}` : ""}" style="--opportunity-hue:${hue};--opportunity-color:hsl(${hue} 58% 38%);--opportunity-tint:hsl(${hue} 70% 94%);--opportunity-border:hsl(${hue} 48% 65%)">
           <div class="library-card-top">
             ${opportunityIllustration(item)}
             <span class="library-category">${esc(labels[item.category])}</span>
             <span class="library-number">#${esc(item.id.slice(-2))}</span>
+          </div>
+          <div class="opportunity-select-row">
+            <label><input type="checkbox" data-opportunity-select="${esc(item.id)}" ${selectedIds.has(item.id) ? "checked" : ""}> انتخاب این فرصت</label>
+            <span>رنگ اختصاصی این کارت</span>
           </div>
           <h3>${esc(item.title)}</h3>
           <p class="library-sector">${esc(item.sector)}</p>
@@ -151,15 +182,62 @@ if (root) {
           </dl>
           <p class="library-caveat">${esc(item.caveat)}</p>
           ${advisorPanel(item)}
-        </article>`).join("");
+        </article>`;
+      })() : '<p class="library-empty">با این فیلتر یا عبارت جست‌وجو فرصتی پیدا نشد.</p>';
+      const checkbox = grid.querySelector("[data-opportunity-select]");
+      if (checkbox) checkbox.addEventListener("change", () => {
+        const id = checkbox.dataset.opportunitySelect;
+        checkbox.checked ? selectedIds.add(id) : selectedIds.delete(id);
+        render();
+      });
       tabs.forEach(tab => {
         const selected = tab.dataset.libraryFilter === active;
         tab.classList.toggle("is-selected", selected);
         tab.setAttribute("aria-pressed", String(selected));
       });
     };
-    tabs.forEach(tab => tab.addEventListener("click", () => { active = tab.dataset.libraryFilter; render(); }));
-    search.addEventListener("input", () => { query = search.value.trim().toLocaleLowerCase("fa"); render(); });
+    const moveDeck = direction => {
+      const filtered = OPPORTUNITY_LIBRARY.filter(item =>
+        (active === "all" || item.category === active) &&
+        (query === "" || [item.title,item.sector,item.customer,item.model,item.validation].join(" ").toLocaleLowerCase("fa").includes(query))
+      );
+      const ordered = deckOrder.map(id => filtered.find(item => item.id === id)).filter(Boolean);
+      const nextIndex = deckIndex + (direction === "next" ? 1 : -1);
+      if (nextIndex < 0 || nextIndex >= ordered.length) return;
+      deckIndex = nextIndex;
+      turnDirection = direction;
+      render();
+      const card = grid.querySelector(".opportunity-deck-card");
+      if (card) card.addEventListener("animationend", () => { turnDirection = ""; }, { once: true });
+    };
+    prevButton.addEventListener("click", () => moveDeck("prev"));
+    nextButton.addEventListener("click", () => moveDeck("next"));
+    let swipeStart = null;
+    grid.addEventListener("pointerdown", event => {
+      if (event.target.closest("button,input,summary,a,select,textarea")) { swipeStart = null; return; }
+      swipeStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+      if (grid.setPointerCapture) grid.setPointerCapture(event.pointerId);
+    });
+    grid.addEventListener("pointerup", event => {
+      if (!swipeStart || swipeStart.id !== event.pointerId) return;
+      const dx = event.clientX - swipeStart.x;
+      const dy = event.clientY - swipeStart.y;
+      swipeStart = null;
+      if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+      // RTL: a left swipe advances to the next card.
+      moveDeck(dx < 0 ? "next" : "prev");
+    });
+    grid.addEventListener("pointercancel", () => { swipeStart = null; });
+    shuffleButton.addEventListener("click", () => {
+      for (let i = deckOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deckOrder[i], deckOrder[j]] = [deckOrder[j], deckOrder[i]];
+      }
+      deckIndex = 0;
+      render();
+    });
+    tabs.forEach(tab => tab.addEventListener("click", () => { active = tab.dataset.libraryFilter; deckIndex = 0; render(); }));
+    search.addEventListener("input", () => { query = search.value.trim().toLocaleLowerCase("fa"); deckIndex = 0; render(); });
     render();
   }
 }
