@@ -137,7 +137,7 @@ if (root) {
         <button type="button" data-deck-shuffle>🔀 بر زدن کارت‌ها</button>
         <button type="button" data-deck-next aria-label="فرصت بعدی">بعدی ›</button>
       </div>
-      <div class="deck-status" aria-live="polite"><span data-deck-position></span><span data-deck-selected></span></div>`;
+      <div class="deck-status" aria-live="polite"><span data-deck-position></span><span data-deck-selected></span><span>برای ورق زدن، کارت را به چپ یا راست بکشید</span></div>`;
     grid.parentNode.insertBefore(controls, grid);
     const prevButton = controls.querySelector("[data-deck-prev]");
     const nextButton = controls.querySelector("[data-deck-next]");
@@ -216,6 +216,7 @@ if (root) {
     grid.addEventListener("pointerdown", event => {
       if (event.target.closest("button,input,summary,a,select,textarea")) { swipeStart = null; return; }
       swipeStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+      if (grid.setPointerCapture) grid.setPointerCapture(event.pointerId);
     });
     grid.addEventListener("pointerup", event => {
       if (!swipeStart || swipeStart.id !== event.pointerId) return;
