@@ -127,6 +127,7 @@ if (root) {
       </details>`;
     let deckOrder = OPPORTUNITY_LIBRARY.map(item => item.id);
     let deckIndex = 0;
+    let detailPage = 0;
     let turnDirection = "";
     const selectedIds = new Set();
     const controls = document.createElement("div");
@@ -171,19 +172,62 @@ if (root) {
           </div>
           <h3>${esc(item.title)}</h3>
           <p class="library-sector">${esc(item.sector)}</p>
-          <dl class="library-details">
-            <div><dt>مشتری / طرف اصلی</dt><dd>${esc(item.customer)}</dd></div>
-            <div><dt>مدل درآمد / سازوکار</dt><dd>${esc(item.model)}</dd></div>
-            <div><dt>آزمون یا بررسی پیش از انتخاب</dt><dd>${esc(item.validation)}</dd></div>
-            <div><dt>مثال تشریحی آموزشی</dt><dd>${esc(item.example)}</dd></div>
-            <div><dt>چه زمانی انتخاب شود؟</dt><dd>${esc(item.chooseWhen)}</dd></div>
-            <div><dt>چه زمانی کنار گذاشته شود؟</dt><dd>${esc(item.avoidWhen)}</dd></div>
-            <div><dt>ریسک‌های اصلی</dt><dd>${esc(item.risks)}</dd></div>
-          </dl>
-          <p class="library-caveat">${esc(item.caveat)}</p>
-          ${advisorPanel(item)}
+          ${(() => {
+            const costChecklist = item.category === "digital"
+              ? "ابزار و نرم‌افزار؛ تولید یا خرید موجودی (در صورت وجود)؛ تبلیغات و جذب مشتری؛ بسته‌بندی، ارسال و کارمزد پرداخت؛ سرمایه در گردش و پشتیبانی."
+              : item.category === "finance"
+                ? "کارمزد تشکیل پرونده؛ هزینه مالی قراردادی؛ وثیقه، ضمانت و بیمه؛ هزینه حقوقی و اسناد؛ جریمه یا هزینه تأخیر و هزینه فرصت وثیقه."
+                : "قیمت خرید یا اجاره؛ مالیات و عوارض؛ تعمیر و بازسازی؛ تجهیز و بیمه؛ نگهداری و شارژ؛ خالی‌ماندن و هزینه فروش یا خروج.";
+            const financePage = item.category === "finance"
+              ? `<p>این کارت یک ابزار تأمین مالی است، نه کسب‌وکار درآمدزا. ابزار مالی به‌خودی‌خود فروش ایجاد نمی‌کند؛ باید نشان دهد چه نیاز نقدی را پوشش می‌دهد و بازپرداخت از کدام جریان نقدی انجام می‌شود.</p><p><b>محاسبه لازم:</b> هزینه کل تأمین مالی = همه کارمزدها + هزینه قراردادی + هزینه وثیقه/ضمانت و اسناد + هزینه‌های جانبی.</p>`
+              : item.category === "property"
+                ? `<p>منبع درآمد می‌تواند اجاره، بهره‌برداری یا فروش باشد؛ نوع درآمد و زمان وصول باید برای ملک مشخص شود.</p><p><b>محاسبه لازم:</b> سود خالص دوره = درآمد وصول‌شده − تعمیر و نگهداری − مالیات و بیمه − هزینه مدیریت − خالی‌ماندن و سایر هزینه‌ها.</p>`
+                : `<p>درآمد بر اساس مدل پیشنهادی کارت ایجاد می‌شود: <b>${esc(item.model)}</b>.</p><p><b>محاسبه لازم:</b> سود عملیاتی = فروش وصول‌شده − هزینه متغیر − هزینه ثابت − هزینه جذب مشتری و ارائه خدمت. حاشیه هر واحد و نقطه سربه‌سر را جداگانه محاسبه کنید.</p>`;
+            return `
+          <nav class="opportunity-detail-nav" aria-label="صفحات پرونده فرصت">
+            ${["معرفی","بازار","سرمایه","اقتصاد","ریسک","اجرا"].map((label,index) => `<button type="button" data-detail-page="${index}" aria-pressed="${detailPage===index}">${index+1}. ${label}</button>`).join("")}
+          </nav>
+          <div class="opportunity-detail-pages" aria-live="polite">
+            <section class="opportunity-detail-page" data-detail-panel="0" ${detailPage===0?"":"hidden"}>
+              <h4>۱. معرفی فرصت</h4><p><b>حوزه:</b> ${esc(item.sector)}</p><p><b>سازوکار / مدل درآمد:</b> ${esc(item.model)}</p>
+              <p>این پرونده یک چارچوب اولیه برای ارزیابی است؛ عنوان فرصت به‌تنهایی به معنی اثبات سودآوری یا مناسب‌بودن آن نیست.</p>
+            </section>
+            <section class="opportunity-detail-page" data-detail-panel="1" ${detailPage===1?"":"hidden"}>
+              <h4>۲. مشتری، بازار و شواهد تقاضا</h4><p><b>مشتری / طرف اصلی:</b> ${esc(item.customer)}</p><p><b>آزمون تقاضا:</b> ${esc(item.validation)}</p>
+              <p><b>اطلاعات تکمیل‌نشده:</b> اندازه بازار، تعداد مشتریان بالقوه، شواهد سفارش یا پرداخت، رقبا و سهم بازار در داده فعلی این کارت ارائه نشده است؛ پیش از تصمیم باید مستقل بررسی شود.</p>
+            </section>
+            <section class="opportunity-detail-page" data-detail-panel="2" ${detailPage===2?"":"hidden"}>
+              <h4>۳. سرمایه اولیه و هزینه‌ها</h4><p><b>سرمایه اولیه عددی:</b> در داده معتبر فعلی مشخص نشده است؛ عدد فرضی درج نمی‌شود.</p>
+              <p><b>اقلامی که باید قیمت‌گذاری شوند:</b> ${costChecklist}</p><p><b>هزینه ثابت و متغیر:</b> هنوز تفکیک و مستند نشده‌اند. پیش از شروع، حداقل سه برآورد مستند و سناریوی افزایش هزینه تهیه کنید.</p>
+            </section>
+            <section class="opportunity-detail-page" data-detail-panel="3" ${detailPage===3?"":"hidden"}>
+              <h4>۴. درآمد، سود خالص و زمان بازگشت</h4>${financePage}
+              <p><b>درآمد عددی، سود خالص و زمان بازگشت سرمایه:</b> برای این کارت داده قابل اتکا وجود ندارد و فعلاً قابل محاسبه نیست.</p>
+              <p><b>زمان تا نخستین درآمد:</b> نامشخص؛ باید با چرخه واقعی فروش، تحویل و وصول برآورد شود.</p>
+            </section>
+            <section class="opportunity-detail-page" data-detail-panel="4" ${detailPage===4?"":"hidden"}>
+              <h4>۵. ریسک‌ها و رقابت</h4><p><b>ریسک‌های اصلی:</b> ${esc(item.risks)}</p><p><b>چه زمانی کنار گذاشته شود؟</b> ${esc(item.avoidWhen)}</p>
+              <p><b>محدودیت این پرونده:</b> ${esc(item.caveat)}</p><p><b>رقبا و مزیت رقابتی:</b> داده اختصاصی این فرصت هنوز بررسی نشده؛ نام رقیب یا مزیت تأییدنشده درج نمی‌شود.</p>
+            </section>
+            <section class="opportunity-detail-page" data-detail-panel="5" ${detailPage===5?"":"hidden"}>
+              <h4>۶. برنامه اجرا و پیامد انتخاب</h4><p><b>مثال تشریحی:</b> ${esc(item.example)}</p><p><b>چه زمانی انتخاب شود؟</b> ${esc(item.chooseWhen)}</p>
+              <p><b>گام نخست:</b> آزمون کوچک مندرج در بخش بازار را انجام دهید و نتیجه را با سفارش، پرداخت، قرارداد یا سند قابل راستی‌آزمایی ثبت کنید. تا پیش از آن، تعهد مالی بزرگ ایجاد نکنید.</p>
+              ${advisorPanel(item)}
+            </section>
+          </div>
+          <div class="opportunity-detail-pager"><button type="button" data-detail-prev ${detailPage===0?"disabled":""}>صفحه قبل</button><span data-detail-indicator>صفحه ${detailPage+1} از ۶</span><button type="button" data-detail-next ${detailPage===5?"disabled":""}>صفحه بعد</button></div>
+          `;
+          })()}
         </article>`;
       })() : '<p class="library-empty">با این فیلتر یا عبارت جست‌وجو فرصتی پیدا نشد.</p>';
+      grid.querySelectorAll("[data-detail-page]").forEach(button => button.addEventListener("click", () => {
+        detailPage = Number(button.dataset.detailPage);
+        render();
+      }));
+      const detailPrev = grid.querySelector("[data-detail-prev]");
+      const detailNext = grid.querySelector("[data-detail-next]");
+      if (detailPrev) detailPrev.addEventListener("click", () => { if (detailPage > 0) { detailPage--; render(); } });
+      if (detailNext) detailNext.addEventListener("click", () => { if (detailPage < 5) { detailPage++; render(); } });
       const checkbox = grid.querySelector("[data-opportunity-select]");
       if (checkbox) checkbox.addEventListener("change", () => {
         const id = checkbox.dataset.opportunitySelect;
@@ -205,6 +249,7 @@ if (root) {
       const nextIndex = deckIndex + (direction === "next" ? 1 : -1);
       if (nextIndex < 0 || nextIndex >= ordered.length) return;
       deckIndex = nextIndex;
+      detailPage = 0;
       turnDirection = direction;
       render();
       const card = grid.querySelector(".opportunity-deck-card");
@@ -237,7 +282,7 @@ if (root) {
       render();
     });
     tabs.forEach(tab => tab.addEventListener("click", () => { active = tab.dataset.libraryFilter; deckIndex = 0; render(); }));
-    search.addEventListener("input", () => { query = search.value.trim().toLocaleLowerCase("fa"); deckIndex = 0; render(); });
+    search.addEventListener("input", () => { query = search.value.trim().toLocaleLowerCase("fa"); deckIndex = 0; detailPage = 0; render(); });
     render();
   }
 }
