@@ -1069,6 +1069,11 @@ button .ui-icon{color:inherit;opacity:.98}
 .deck-actions button{min-height:44px}
 .deck-status{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;font-weight:700;color:var(--wine,#4f1c2a)}
 #libraryCards{display:block}
+@keyframes opportunityPageNext{0%{opacity:.35;transform:perspective(1100px) rotateY(-17deg) translateX(18px)}100%{opacity:1;transform:perspective(1100px) rotateY(0) translateX(0)}}
+@keyframes opportunityPagePrev{0%{opacity:.35;transform:perspective(1100px) rotateY(17deg) translateX(-18px)}100%{opacity:1;transform:perspective(1100px) rotateY(0) translateX(0)}}
+.opportunity-deck-card.is-turn-next{transform-origin:right center;animation:opportunityPageNext .38s cubic-bezier(.2,.7,.2,1)}
+.opportunity-deck-card.is-turn-prev{transform-origin:left center;animation:opportunityPagePrev .38s cubic-bezier(.2,.7,.2,1)}
+@media(prefers-reduced-motion:reduce){.opportunity-deck-card.is-turn-next,.opportunity-deck-card.is-turn-prev{animation:none}}
 .opportunity-deck-card{max-width:760px;margin:0 auto 14px;border:2px solid var(--opportunity-border)!important;border-top:7px solid var(--opportunity-color)!important;background:linear-gradient(145deg,#fffdf7,var(--opportunity-tint))!important;box-shadow:0 8px 24px rgba(30,18,8,.18)}
 .opportunity-deck-card>h3{color:var(--opportunity-color);font-size:1.15rem}
 .opportunity-deck-card .library-illustration{filter:drop-shadow(0 3px 5px rgba(30,18,8,.18))}
