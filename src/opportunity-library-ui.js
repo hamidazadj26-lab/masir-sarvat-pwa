@@ -127,6 +127,7 @@ if (root) {
       </details>`;
     let deckOrder = OPPORTUNITY_LIBRARY.map(item => item.id);
     let deckIndex = 0;
+    let turnDirection = "";
     const selectedIds = new Set();
     const controls = document.createElement("div");
     controls.className = "opportunity-deck-controls";
@@ -158,7 +159,7 @@ if (root) {
         const stableIndex = OPPORTUNITY_LIBRARY.findIndex(entry => entry.id === item.id);
         const hue = (stableIndex * 137.508) % 360;
         return `
-        <article class="library-card library-${item.category} opportunity-deck-card" style="--opportunity-hue:${hue};--opportunity-color:hsl(${hue} 58% 38%);--opportunity-tint:hsl(${hue} 70% 94%);--opportunity-border:hsl(${hue} 48% 65%)">
+        <article class="library-card library-${item.category} opportunity-deck-card ${turnDirection ? `is-turn-${turnDirection}` : ""}" style="--opportunity-hue:${hue};--opportunity-color:hsl(${hue} 58% 38%);--opportunity-tint:hsl(${hue} 70% 94%);--opportunity-border:hsl(${hue} 48% 65%)">
           <div class="library-card-top">
             ${opportunityIllustration(item)}
             <span class="library-category">${esc(labels[item.category])}</span>
@@ -195,8 +196,37 @@ if (root) {
         tab.setAttribute("aria-pressed", String(selected));
       });
     };
-    prevButton.addEventListener("click", () => { deckIndex = Math.max(0, deckIndex - 1); render(); });
-    nextButton.addEventListener("click", () => { deckIndex += 1; render(); });
+    const moveDeck = direction => {
+      const filtered = OPPORTUNITY_LIBRARY.filter(item =>
+        (active === "all" || item.category === active) &&
+        (query === "" || [item.title,item.sector,item.customer,item.model,item.validation].join(" ").toLocaleLowerCase("fa").includes(query))
+      );
+      const ordered = deckOrder.map(id => filtered.find(item => item.id === id)).filter(Boolean);
+      const nextIndex = deckIndex + (direction === "next" ? 1 : -1);
+      if (nextIndex < 0 || nextIndex >= ordered.length) return;
+      deckIndex = nextIndex;
+      turnDirection = direction;
+      render();
+      const card = grid.querySelector(".opportunity-deck-card");
+      if (card) card.addEventListener("animationend", () => { turnDirection = ""; }, { once: true });
+    };
+    prevButton.addEventListener("click", () => moveDeck("prev"));
+    nextButton.addEventListener("click", () => moveDeck("next"));
+    let swipeStart = null;
+    grid.addEventListener("pointerdown", event => {
+      if (event.target.closest("button,input,summary,a,select,textarea")) { swipeStart = null; return; }
+      swipeStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    });
+    grid.addEventListener("pointerup", event => {
+      if (!swipeStart || swipeStart.id !== event.pointerId) return;
+      const dx = event.clientX - swipeStart.x;
+      const dy = event.clientY - swipeStart.y;
+      swipeStart = null;
+      if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+      // RTL: a left swipe advances to the next card.
+      moveDeck(dx < 0 ? "next" : "prev");
+    });
+    grid.addEventListener("pointercancel", () => { swipeStart = null; });
     shuffleButton.addEventListener("click", () => {
       for (let i = deckOrder.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
