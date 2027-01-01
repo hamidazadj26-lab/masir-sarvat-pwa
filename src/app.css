@@ -1099,3 +1099,6 @@ button .ui-icon{color:inherit;opacity:.98}
 .opportunity-detail-pager span{font-size:.78rem;font-weight:700;color:var(--opportunity-color)}
 .opportunity-detail-page .advisor-council{margin-top:12px}
 @media(max-width:420px){.opportunity-detail-nav{gap:5px}.opportunity-detail-nav button{font-size:.72rem;padding:6px 3px}.opportunity-detail-pages{padding:10px;min-height:250px}.opportunity-detail-page p{font-size:.84rem}}
+
+/* Keep closed advisor accordions compact inside flip-through pages. */
+.advisor-council:not([open])> :not(summary){display:none!important}
