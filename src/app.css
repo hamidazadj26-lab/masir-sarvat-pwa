@@ -1102,3 +1102,8 @@ button .ui-icon{color:inherit;opacity:.98}
 
 /* Keep closed advisor accordions compact inside flip-through pages. */
 .advisor-council:not([open])> :not(summary){display:none!important}
+
+/* Compact the advisor disclosure when it sits inside a mobile dossier page. */
+.opportunity-detail-page .advisor-council>summary{min-height:54px;padding:8px;gap:7px}
+.opportunity-detail-page .advisor-council>summary small{display:none}
+.opportunity-detail-page .advisor-council .advisor-count{display:none}
